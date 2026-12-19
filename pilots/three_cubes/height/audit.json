@@ -1,0 +1,129 @@
+{
+  "toolchain": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "roots": [
+    "SignedCubes.height_114",
+    "ThreeCubes.survivors_114",
+    "SignedCubes.height_390",
+    "ThreeCubes.survivors_390",
+    "SignedCubes.height_627",
+    "ThreeCubes.survivors_627",
+    "SignedCubes.height_633",
+    "ThreeCubes.survivors_633",
+    "SignedCubes.height_732",
+    "ThreeCubes.survivors_732",
+    "SignedCubes.height_921",
+    "ThreeCubes.survivors_921",
+    "SignedCubes.height_975",
+    "ThreeCubes.survivors_975"
+  ],
+  "lean": "PASS",
+  "nanoda": "PASS",
+  "export": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+      "version": "4.37.0"
+    }
+  },
+  "declarations": 5763,
+  "nanoda_version": "nanoda_bin 0.4.31",
+  "results": {
+    "114": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.height_114",
+      "statement": "SignedCubes.GlobalBound 114 411264"
+    },
+    "survivors_114": {
+      "status": "PROVED",
+      "theorem": "ThreeCubes.survivors_114",
+      "statement": "ThreeCubes.Survives 114 38"
+    },
+    "390": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.height_390",
+      "statement": "SignedCubes.GlobalBound 390 463104"
+    },
+    "survivors_390": {
+      "status": "PROVED",
+      "theorem": "ThreeCubes.survivors_390",
+      "statement": "ThreeCubes.Survives 390 130"
+    },
+    "627": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.height_627",
+      "statement": "SignedCubes.GlobalBound 627 507456"
+    },
+    "survivors_627": {
+      "status": "PROVED",
+      "theorem": "ThreeCubes.survivors_627",
+      "statement": "ThreeCubes.Survives 627 209"
+    },
+    "633": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.height_633",
+      "statement": "SignedCubes.GlobalBound 633 507456"
+    },
+    "survivors_633": {
+      "status": "PROVED",
+      "theorem": "ThreeCubes.survivors_633",
+      "statement": "ThreeCubes.Survives 633 211"
+    },
+    "732": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.height_732",
+      "statement": "SignedCubes.GlobalBound 732 523584"
+    },
+    "survivors_732": {
+      "status": "PROVED",
+      "theorem": "ThreeCubes.survivors_732",
+      "statement": "ThreeCubes.Survives 732 244"
+    },
+    "921": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.height_921",
+      "statement": "SignedCubes.GlobalBound 921 546624"
+    },
+    "survivors_921": {
+      "status": "PROVED",
+      "theorem": "ThreeCubes.survivors_921",
+      "statement": "ThreeCubes.Survives 921 307"
+    },
+    "975": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.height_975",
+      "statement": "SignedCubes.GlobalBound 975 561600"
+    },
+    "survivors_975": {
+      "status": "PROVED",
+      "theorem": "ThreeCubes.survivors_975",
+      "statement": "ThreeCubes.Survives 975 325"
+    }
+  },
+  "modules": [
+    "Case0",
+    "Case1",
+    "Case2",
+    "Case3",
+    "Case4",
+    "Case5",
+    "Case6",
+    "Case7",
+    "Case8",
+    "Case9",
+    "Case10",
+    "Case11",
+    "Case12",
+    "Case13"
+  ]
+}

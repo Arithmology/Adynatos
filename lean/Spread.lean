@@ -59,9 +59,11 @@ theorem orderedSpread {L G m a b c r t v : ℤ} (sh : Shape L G a b c)
   unfold spreadLimit
   nlinarith only [prod,mul_le_mul_of_nonneg_left y hm.le]
 
-theorem spread {L G m a b c : ℤ} {p n : ℕ} (sh : Shape L G a b c)
-    (hl : 0≤L) (hm : 0<m) (prime : Nat.Prime p)
-    (eq : a*b*c=m*(p:ℤ)^n) : a*b*c ≤ spreadLimit L G m := by
+/-- Order the prime-power contributions without choosing a largest factor. -/
+theorem onPrimePower {L G m a b c : ℤ} {p n : ℕ} (sh : Shape L G a b c)
+    (prime : Nat.Prime p) (eq : a*b*c=m*(p:ℤ)^n) (P : ℤ → Prop)
+    (step : ∀ {a b c r t v : ℤ}, Shape L G a b c → 0<r → 0<t → 0<v →
+      r∣t → t∣v → r∣a → t∣b → v∣c → a*b*c=m*(r*t*v) → P (a*b*c)) : P (a*b*c) := by
   have ha := sh.1
   have hb := sh.2.1
   have hc := sh.2.2.1
@@ -95,24 +97,30 @@ theorem spread {L G m a b c : ℤ} {p n : ℕ} (sh : Shape L G a b c)
     rw [←Int.natCast_mul,←Int.natCast_mul,e,Int.natCast_pow]
   rcases le_total i j with ij|ji
   · rcases le_total j k with jk|kj
-    · exact orderedSpread sh hl hm (pos _) (pos _) (pos _) (chain ij) (chain jk) da db dc pr
+    · exact step sh (pos _) (pos _) (pos _) (chain ij) (chain jk) da db dc pr
     rcases le_total i k with ik|ki
     · rw [mul_right_comm a b c]
-      exact orderedSpread (swapBC sh) hl hm (pos _) (pos _) (pos _) (chain ik) (chain kj) da dc db
+      exact step (swapBC sh) (pos _) (pos _) (pos _) (chain ik) (chain kj) da dc db
         (by linear_combination pr)
     rw [show a*b*c=c*a*b by ring]
-    exact orderedSpread (swapAB (swapBC sh)) hl hm (pos _) (pos _) (pos _) (chain ki) (chain ij)
+    exact step (swapAB (swapBC sh)) (pos _) (pos _) (pos _) (chain ki) (chain ij)
       dc da db (by linear_combination pr)
   rcases le_total i k with ik|ki
   · rw [mul_comm a b]
-    exact orderedSpread (swapAB sh) hl hm (pos _) (pos _) (pos _) (chain ji) (chain ik)
+    exact step (swapAB sh) (pos _) (pos _) (pos _) (chain ji) (chain ik)
       db da dc (by linear_combination pr)
   rcases le_total j k with jk|kj
   · rw [show a*b*c=b*c*a by ring]
-    exact orderedSpread (swapBC (swapAB sh)) hl hm (pos _) (pos _) (pos _) (chain jk) (chain ki)
+    exact step (swapBC (swapAB sh)) (pos _) (pos _) (pos _) (chain jk) (chain ki)
       db dc da (by linear_combination pr)
   rw [show a*b*c=c*b*a by ring]
-  exact orderedSpread (swapAB (swapBC (swapAB sh))) hl hm (pos _) (pos _) (pos _) (chain kj) (chain ji)
+  exact step (swapAB (swapBC (swapAB sh))) (pos _) (pos _) (pos _) (chain kj) (chain ji)
     dc db da (by linear_combination pr)
+
+theorem spread {L G m a b c : ℤ} {p n : ℕ} (sh : Shape L G a b c)
+    (hl : 0≤L) (hm : 0<m) (prime : Nat.Prime p)
+    (eq : a*b*c=m*(p:ℤ)^n) : a*b*c ≤ spreadLimit L G m :=
+  onPrimePower sh prime eq (fun N => N ≤ spreadLimit L G m)
+    (fun h => orderedSpread h hl hm)
 
 end Adynatos

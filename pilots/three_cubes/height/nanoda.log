@@ -1,0 +1,35 @@
+theorem SignedCubes.height_114 : SignedCubes.GlobalBound (OfNat.ofNat 114) (OfNat.ofNat 411264) := _
+
+theorem ThreeCubes.survivors_114 : ThreeCubes.Survives (OfNat.ofNat 114) (OfNat.ofNat 38) := _
+
+theorem SignedCubes.height_390 : SignedCubes.GlobalBound (OfNat.ofNat 390) (OfNat.ofNat 463104) := _
+
+theorem ThreeCubes.survivors_390 : ThreeCubes.Survives (OfNat.ofNat 390) (OfNat.ofNat 130) := _
+
+theorem SignedCubes.height_627 : SignedCubes.GlobalBound (OfNat.ofNat 627) (OfNat.ofNat 507456) := _
+
+theorem ThreeCubes.survivors_627 : ThreeCubes.Survives (OfNat.ofNat 627) (OfNat.ofNat 209) := _
+
+theorem SignedCubes.height_633 : SignedCubes.GlobalBound (OfNat.ofNat 633) (OfNat.ofNat 507456) := _
+
+theorem ThreeCubes.survivors_633 : ThreeCubes.Survives (OfNat.ofNat 633) (OfNat.ofNat 211) := _
+
+theorem SignedCubes.height_732 : SignedCubes.GlobalBound (OfNat.ofNat 732) (OfNat.ofNat 523584) := _
+
+theorem ThreeCubes.survivors_732 : ThreeCubes.Survives (OfNat.ofNat 732) (OfNat.ofNat 244) := _
+
+theorem SignedCubes.height_921 : SignedCubes.GlobalBound (OfNat.ofNat 921) (OfNat.ofNat 546624) := _
+
+theorem ThreeCubes.survivors_921 : ThreeCubes.Survives (OfNat.ofNat 921) (OfNat.ofNat 307) := _
+
+theorem SignedCubes.height_975 : SignedCubes.GlobalBound (OfNat.ofNat 975) (OfNat.ofNat 561600) := _
+
+theorem ThreeCubes.survivors_975 : ThreeCubes.Survives (OfNat.ofNat 975) (OfNat.ofNat 325) := _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 5763 declarations with no errors

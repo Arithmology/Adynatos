@@ -1,0 +1,91 @@
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Reduction
+
+Sieve
+
+Rules
+
+Descent
+
+Spread
+
+Height
+
+Cone
+
+Product
+
+Global
+
+Survival
+
+Links
+'AdynatosClaim_coprime_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_coprime_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_inherit_mod' depends on axioms: [propext]
+'AdynatosClaim_merge_mod' depends on axioms: [propext]
+'AdynatosClaim_weak_mod' depends on axioms: [propext]
+
+LocalForms
+
+CubesTrial
+
+PriorModular
+'simultaneous_114' depends on axioms: [propext, Classical.choice, Quot.sound]
+'simultaneous_390' depends on axioms: [propext, Classical.choice, Quot.sound]
+'simultaneous_627' depends on axioms: [propext, Classical.choice, Quot.sound]
+'simultaneous_633' depends on axioms: [propext, Classical.choice, Quot.sound]
+'simultaneous_732' depends on axioms: [propext, Classical.choice, Quot.sound]
+'simultaneous_921' depends on axioms: [propext, Classical.choice, Quot.sound]
+'simultaneous_975' depends on axioms: [propext, Classical.choice, Quot.sound]
+'impossible_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'impossible_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'represented_3' depends on axioms: [propext]
+'represented_6' depends on axioms: [propext]
+'represented_42' depends on axioms: [propext]
+
+Survivors
+
+Case0
+
+Case1
+
+Case2
+
+Case3
+
+Case4
+
+Case5
+
+Case6
+
+Case7
+
+Case8
+
+Case9
+
+Case10
+
+Case11
+
+Case12
+
+Case13
+
+Claims
+'SignedCubes.height_114' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCubes.survivors_114' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.height_390' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCubes.survivors_390' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.height_627' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCubes.survivors_627' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.height_633' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCubes.survivors_633' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.height_732' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCubes.survivors_732' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.height_921' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCubes.survivors_921' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.height_975' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeCubes.survivors_975' depends on axioms: [propext, Classical.choice, Quot.sound]

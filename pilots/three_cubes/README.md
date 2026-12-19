@@ -4,6 +4,49 @@
 
 **The verified result rules out one method of proving impossibility.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## Global cofactor test
+
+**All seven cases remain UNKNOWN.** [Lean and Nanoda checked 14 theorems](height/audit.json), one necessary condition and one limitation per target. The argument has no upper bound on the signed integer bases.
+
+Write $S=x+y+z$, $s=|S|$ and $N=|(x+y)(y+z)(z+x)|=|S^3-k|/3$. For **every** prime power dividing $N$, let $m$ be the positive integer left after removing it. In addition to the earlier $s<51m^2$, every solution must satisfy
+
+$$s^3\le C_k m^4.$$
+
+Thus the lower bound on $m$ grows as $s^{3/4}$, up from $s^{1/2}$. The table gives one example per target passing the earlier cofactor inequality and failing this one. The [arithmetic test](../../test_heights.py) checks that $N/m$ is prime in each example. Other tests may also reject these totals.
+
+| Target | $C_k$ | Example $S$ | $m$ |
+|---:|---:|---:|---:|
+| 114 | 411264 | −1926 | 10 |
+| 390 | 463104 | −1740 | 10 |
+| 627 | 507456 | −1629 | 8 |
+| 633 | 507456 | −1407 | 8 |
+| 732 | 523584 | −5172 | 20 |
+| 921 | 546624 | 2451 | 10 |
+| 975 | 561600 | −1689 | 8 |
+
+### How the bound was found
+
+The [general search](../../engine/heights.py) divides a polynomial by a power of a variable linear form and clears denominators. For a supported sparse remainder, it checks possible zeros and searches integer weights from 1 to 32 for a bound on a sum of squares. The [Lean rule](../../lean/Height.lean) checks the identity, the exceptional values and the inequalities. The [pilot](global_bound.py) supplies the polynomial, sign choices and previously proved estimates. The search works within these templates.
+
+Here the [reduction](../../Product.lean) gives $N=abc$, $s\ge205$ and $3N=s^3-K$ with $K=\pm k$. The three positive factors have a largest member exceeding the other two combined by $2s$. Order the contributions of a chosen prime power by divisibility and call the middle contribution $t$. If $s>2m$, then $a\le2m$, $ab\le 2mt$, $t\mid 2s+a$ and $t^2\mid N$. The search found
+
+$$12N-(2s+a)^2(s-a)=3sa^2+a^3-4K.$$
+
+The right side is nonzero and has absolute value at most $Hsa^2$ for the computed $H$. Since $t^2$ divides it, this bounds $b^2$ by $4Hm^2s$. Combining $c\le b+3s$ with the earlier cofactor bound controls $c^2$ by a constant times $sm^2$. Finally $s^3\le4abc$ and $t\le3s$ give $s^2\le24mc$. Squaring and cancelling $s$ gives the result. The case $s\le2m$ follows directly.
+
+### Why these tests still leave a gap
+
+For **every finite list of positive moduli**, [the second theorem](Survivors.lean) gives arbitrarily large positive totals $S=3T$ passing both earlier congruences with a common witness and satisfying $S^3\le m^4$ for every prime power removed from the required value $9T^3-k/3$. This is stronger than the new cofactor test. The product of the witness factors only agrees with that required value modulo the chosen moduli. No exact representation follows.
+
+The [construction](../../lean/Survival.lean) takes $R$ equal to three times the product of the moduli. It multiplies a sufficiently large admissible total by $1+27R^3k^2$ to obtain $w$, then sets $S=w+R(w^3-k)$. Both steps preserve the required residues. The factors $w^3-k$ and $1+R(S^2+Sw+w^2)$ of $S^3-k$ are coprime. Removing any one prime power leaves at least the smaller factor before dividing by three. This argument concerns the tests above. It leaves the exact additive constraint on the factors unresolved.
+
+Replay the saved export or rebuild it from the repository root.
+
+```sh
+python3 -BS recheck.py pilots/three_cubes/height
+python3 -BS pilots/three_cubes/global_bound.py --out replay_global
+```
+
 ## Updated search
 
 The [new regression test](../../test_discovery.py) runs the original controls and auxiliary statements again. Adynatos now finds modulus 9 for 4 and 5, leaves the three representable controls UNKNOWN, and proves all six auxiliary statements, including the missing power-divisibility argument. The original evidence below is preserved as the baseline.

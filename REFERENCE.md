@@ -126,6 +126,7 @@ The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seve
 
 ### 2026-12-19
 
+- [Global cofactor bounds](https://github.com/Arithmology/Adynatos/pull/3) strengthened a necessary condition in the three-cubes pilot. [The pilot results](pilots/three_cubes/README.md#global-cofactor-test) show what the new test rules out and where it falls short.
 - [Intermediate premises and modular contradictions](https://github.com/Arithmology/Adynatos/pull/1) added backward search for missing premises and a Lean checker for disjoint integer residues.
 - [Initial import](https://github.com/Arithmology/Adynatos/commit/d78a5e1f7a1572540343c5f673f85773e4c71a33) included the theorem engine, proof catalogue, structured arithmetic certificates and three-cubes pilot.
 
