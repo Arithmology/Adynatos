@@ -1,0 +1,70 @@
+theorem SignedCubes.total_114_234 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 114) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 234) :=
+  _
+
+theorem SignedCubes.total_114_4104 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 114) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 4104) :=
+  _
+
+theorem SignedCubes.total_390_312 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 390) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 312) :=
+  _
+
+theorem SignedCubes.total_627_423 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 627) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 423) :=
+  _
+
+theorem SignedCubes.total_633_267 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 633) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 267) :=
+  _
+
+theorem SignedCubes.total_732_552 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 732) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 552) :=
+  _
+
+theorem SignedCubes.total_732_2928 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 732) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 2928) :=
+  _
+
+theorem SignedCubes.total_921_237 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 921) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 237) :=
+  _
+
+theorem SignedCubes.total_975_489 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 975) →
+  Ne (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 489) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 4965 declarations with no errors

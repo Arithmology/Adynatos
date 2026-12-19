@@ -1,0 +1,107 @@
+{
+  "quadratic": {
+    "kind": "balance",
+    "offset": [
+      0,
+      1
+    ],
+    "product": [
+      1,
+      0,
+      1
+    ],
+    "moduli": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      9
+    ]
+  },
+  "variable_offset": {
+    "kind": "balance",
+    "offset": [
+      1,
+      0,
+      1
+    ],
+    "product": [
+      1,
+      0,
+      1
+    ],
+    "moduli": [
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "cubic": {
+    "kind": "balance",
+    "offset": [
+      1,
+      1
+    ],
+    "product": [
+      5,
+      1,
+      0,
+      3
+    ],
+    "moduli": [
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "assigned_3": {
+    "kind": "assignment",
+    "offset": 2,
+    "divisor": 3,
+    "quotient": 10
+  },
+  "assigned_13": {
+    "kind": "assignment",
+    "offset": 4,
+    "divisor": 13,
+    "quotient": 351
+  },
+  "witness_at_1": {
+    "kind": "balance",
+    "offset": [
+      0,
+      1
+    ],
+    "product": [
+      2,
+      1
+    ],
+    "moduli": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      9,
+      13,
+      16,
+      19,
+      27
+    ]
+  },
+  "witness_2_3_7": {
+    "kind": "assignment",
+    "offset": 2,
+    "divisor": 7,
+    "quotient": 6
+  },
+  "witness_6_10_17": {
+    "kind": "assignment",
+    "offset": 1,
+    "divisor": 3,
+    "quotient": 340
+  }
+}

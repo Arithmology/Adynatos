@@ -1,0 +1,26 @@
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Claims
+'AdynatosClaim_even_add' depends on axioms: [propext]
+'AdynatosClaim_even_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_sqrt_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_prime_square' depends on axioms: [propext]
+'AdynatosClaim_odd_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_coprime_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_even_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_odd_plus_one' depends on axioms: [propext, Classical.choice]
+'AdynatosClaim_positive_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_mod_diff' depends on axioms: [propext]
+'AdynatosClaim_mod_reverse' depends on axioms: [propext]
+'AdynatosClaim_image' does not depend on any axioms
+Claims.lean:72:50: warning: `Set.subset_eq_empty` has been deprecated: Use `Set.eq_empty_of_subset` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵s̵u̵b̵s̵e̵t̵_̵e̵q̵_̵e̵m̵p̵t̵y̵S̲e̲t̲.̲e̲q̲_̲e̲m̲p̲t̲y̲_̲o̲f̲_̲s̲u̲b̲s̲e̲t̲
+'AdynatosClaim_set_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_set_inter' depends on axioms: [propext, Quot.sound]
+'AdynatosClaim_fun_injective' does not depend on any axioms
+'AdynatosClaim_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_involution' depends on axioms: [Quot.sound]
+'AdynatosClaim_list_left' does not depend on any axioms
+'AdynatosClaim_list_nested' does not depend on any axioms
+'AdynatosClaim_order' depends on axioms: [propext]

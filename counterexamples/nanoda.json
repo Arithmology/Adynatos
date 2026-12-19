@@ -1,0 +1,21 @@
+{
+  "use_stdin": true,
+  "num_threads": 2,
+  "stack_size_bytes": 67108864,
+  "nat_extension": true,
+  "string_extension": true,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "print_success_message": true,
+  "pp_declars": [
+    "reject_control_prime",
+    "reject_control_even",
+    "reject_control_quotient",
+    "reject_control_set"
+  ],
+  "pp_to_stdout": true
+}

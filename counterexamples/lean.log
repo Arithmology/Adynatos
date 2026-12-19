@@ -1,0 +1,6 @@
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Claims
+'reject_control_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'reject_control_even' depends on axioms: [propext]
+'reject_control_quotient' depends on axioms: [propext]
+'reject_control_set' does not depend on any axioms

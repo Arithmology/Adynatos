@@ -1,0 +1,38 @@
+{
+  "roots": [],
+  "lean": "NO_CLAIMS",
+  "nanoda": "NO_CLAIMS",
+  "round_limit": 3,
+  "results": {
+    "cube_114": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 114 → False",
+      "status": "UNKNOWN"
+    },
+    "cube_390": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 390 → False",
+      "status": "UNKNOWN"
+    },
+    "cube_627": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 627 → False",
+      "status": "UNKNOWN"
+    },
+    "cube_633": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 633 → False",
+      "status": "UNKNOWN"
+    },
+    "cube_732": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 732 → False",
+      "status": "UNKNOWN"
+    },
+    "cube_921": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 921 → False",
+      "status": "UNKNOWN"
+    },
+    "cube_975": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 975 → False",
+      "status": "UNKNOWN"
+    }
+  },
+  "proved": 0,
+  "unknown": 7
+}

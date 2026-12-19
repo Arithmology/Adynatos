@@ -1,0 +1,8 @@
+{
+  "coprime_left": "∀ d e v n : ℕ, d.Coprime e → 0 < n → v ∣ d^n → ¬ v.Coprime e → False",
+  "coprime_right": "∀ u d v n : ℕ, u.Coprime d → 0 < n → v ∣ d^n → ¬ u.Coprime v → False",
+  "inherit_mod": "∀ m n a b : ℤ, m ∣ n → a ≡ b [ZMOD n] → ¬ m ∣ b-a → False",
+  "power_mod": "∀ a b m : ℤ, a ≡ b [ZMOD m] → ¬ m ∣ b^3-a^3 → False",
+  "merge_mod": "∀ a b c m : ℤ, a ≡ b [ZMOD m] → b ≡ c [ZMOD m] → ¬ m ∣ c-a → False",
+  "weak_mod": "∀ a b m n : ℤ, m ∣ n → a ≡ b [ZMOD n] → ¬ a ≡ b [ZMOD m] → False"
+}

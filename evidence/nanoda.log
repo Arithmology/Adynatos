@@ -1,0 +1,294 @@
+theorem SignedCubes.additive_114 :
+  And (SignedCubes.AdditiveResult (OfNat.ofNat 114) (OfNat.ofNat 38))
+    (And
+      (forall (x y z : Int),
+      Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 114) →
+      Membership.mem (List.cons (OfNat.ofNat 0) List.nil)
+        (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 2)))
+      (And
+        (forall (x y z : Int),
+        Eq
+            (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+              (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 114) →
+        Membership.mem
+          (List.cons (OfNat.ofNat 0)
+            (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 2) (List.cons (OfNat.ofNat 3) List.nil))))
+          (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 5)))
+        (And
+          (forall (x y z : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 114) →
+          Membership.mem
+            (List.cons (OfNat.ofNat 1)
+              (List.cons (OfNat.ofNat 2)
+                (List.cons (OfNat.ofNat 3)
+                  (List.cons (OfNat.ofNat 4) (List.cons (OfNat.ofNat 5) (List.cons (OfNat.ofNat 6) List.nil))))))
+            (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 7)))
+          (And
+            (forall (x y z : Int),
+            Eq
+                (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                  (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 114) →
+            Membership.mem (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 3) (List.cons (OfNat.ofNat 6) List.nil)))
+              (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 9)))
+            (And
+              (forall (x y z j : Int),
+              Eq
+                  (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                    (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 114) →
+              Eq (HAdd.hAdd (HAdd.hAdd x y) z)
+                  (HMul.hMul (OfNat.ofNat 114) (HPow.hPow (HMul.hMul (OfNat.ofNat 2) j) (OfNat.ofNat 2))) →
+              Membership.mem
+                (List.cons (OfNat.ofNat 1)
+                  (List.cons (OfNat.ofNat 2)
+                    (List.cons (OfNat.ofNat 3)
+                      (List.cons (OfNat.ofNat 4) (List.cons (OfNat.ofNat 5) (List.cons (OfNat.ofNat 6) List.nil))))))
+                (HMod.hMod j (OfNat.ofNat 7)))
+              (forall (x y z j : Int),
+              Eq
+                  (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                    (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 114) →
+              Eq (HAdd.hAdd (HAdd.hAdd x y) z)
+                  (HMul.hMul (OfNat.ofNat 114) (HPow.hPow (HMul.hMul (OfNat.ofNat 2) j) (OfNat.ofNat 2))) →
+              Membership.mem
+                (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 3) (List.cons (OfNat.ofNat 6) List.nil)))
+                (HMod.hMod j (OfNat.ofNat 9)))))))) :=
+  _
+
+theorem SignedCubes.additive_390 :
+  And (SignedCubes.AdditiveResult (OfNat.ofNat 390) (OfNat.ofNat 130))
+    (And
+      (forall (x y z : Int),
+      Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 390) →
+      Membership.mem (List.cons (OfNat.ofNat 0) List.nil)
+        (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 2)))
+      (And
+        (forall (x y z : Int),
+        Eq
+            (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+              (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 390) →
+        Membership.mem
+          (List.cons (OfNat.ofNat 1)
+            (List.cons (OfNat.ofNat 2)
+              (List.cons (OfNat.ofNat 3)
+                (List.cons (OfNat.ofNat 4) (List.cons (OfNat.ofNat 5) (List.cons (OfNat.ofNat 6) List.nil))))))
+          (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 7)))
+        (And
+          (forall (x y z : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 390) →
+          Membership.mem (List.cons (OfNat.ofNat 2) (List.cons (OfNat.ofNat 5) (List.cons (OfNat.ofNat 8) List.nil)))
+            (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 9)))
+          (forall (x y z j : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 390) →
+          Ne (HAdd.hAdd (HAdd.hAdd x y) z)
+            (HMul.hMul (OfNat.ofNat 390) (HPow.hPow (HMul.hMul (OfNat.ofNat 2) j) (OfNat.ofNat 2))))))) :=
+  _
+
+theorem SignedCubes.additive_627 :
+  And (SignedCubes.AdditiveResult (OfNat.ofNat 627) (OfNat.ofNat 209))
+    (And
+      (forall (x y z : Int),
+      Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 627) →
+      Membership.mem (List.cons (OfNat.ofNat 1) List.nil)
+        (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 2)))
+      (And
+        (forall (x y z : Int),
+        Eq
+            (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+              (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 627) →
+        Membership.mem
+          (List.cons (OfNat.ofNat 0)
+            (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 2) (List.cons (OfNat.ofNat 4) List.nil))))
+          (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 5)))
+        (And
+          (forall (x y z : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 627) →
+          Membership.mem (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 3) (List.cons (OfNat.ofNat 6) List.nil)))
+            (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 9)))
+          (forall (x y z j : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 627) →
+          Ne (HAdd.hAdd (HAdd.hAdd x y) z)
+            (HMul.hMul (OfNat.ofNat 627) (HPow.hPow (HMul.hMul (OfNat.ofNat 2) j) (OfNat.ofNat 2))))))) :=
+  _
+
+theorem SignedCubes.additive_633 :
+  And (SignedCubes.AdditiveResult (OfNat.ofNat 633) (OfNat.ofNat 211))
+    (And
+      (forall (x y z : Int),
+      Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 633) →
+      Membership.mem (List.cons (OfNat.ofNat 1) List.nil)
+        (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 2)))
+      (And
+        (forall (x y z : Int),
+        Eq
+            (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+              (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 633) →
+        Membership.mem
+          (List.cons (OfNat.ofNat 0)
+            (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 3) (List.cons (OfNat.ofNat 4) List.nil))))
+          (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 5)))
+        (And
+          (forall (x y z : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 633) →
+          Membership.mem (List.cons (OfNat.ofNat 2) (List.cons (OfNat.ofNat 5) (List.cons (OfNat.ofNat 8) List.nil)))
+            (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 9)))
+          (forall (x y z j : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 633) →
+          Ne (HAdd.hAdd (HAdd.hAdd x y) z)
+            (HMul.hMul (OfNat.ofNat 633) (HPow.hPow (HMul.hMul (OfNat.ofNat 2) j) (OfNat.ofNat 2))))))) :=
+  _
+
+theorem SignedCubes.additive_732 :
+  And (SignedCubes.AdditiveResult (OfNat.ofNat 732) (OfNat.ofNat 244))
+    (And
+      (forall (x y z : Int),
+      Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 732) →
+      Membership.mem (List.cons (OfNat.ofNat 0) List.nil)
+        (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 2)))
+      (And
+        (forall (x y z : Int),
+        Eq
+            (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+              (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 732) →
+        Membership.mem
+          (List.cons (OfNat.ofNat 0)
+            (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 2) (List.cons (OfNat.ofNat 4) List.nil))))
+          (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 5)))
+        (And
+          (forall (x y z : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 732) →
+          Membership.mem
+            (List.cons (OfNat.ofNat 1)
+              (List.cons (OfNat.ofNat 4)
+                (List.cons (OfNat.ofNat 10)
+                  (List.cons (OfNat.ofNat 13) (List.cons (OfNat.ofNat 19) (List.cons (OfNat.ofNat 22) List.nil))))))
+            (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 27)))
+          (forall (x y z j : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 732) →
+          Eq (HAdd.hAdd (HAdd.hAdd x y) z)
+              (HMul.hMul (OfNat.ofNat 732) (HPow.hPow (HMul.hMul (OfNat.ofNat 2) j) (OfNat.ofNat 2))) →
+          Membership.mem
+            (List.cons (OfNat.ofNat 1)
+              (List.cons (OfNat.ofNat 4)
+                (List.cons (OfNat.ofNat 5)
+                  (List.cons (OfNat.ofNat 8)
+                    (List.cons (OfNat.ofNat 10)
+                      (List.cons (OfNat.ofNat 13)
+                        (List.cons (OfNat.ofNat 14)
+                          (List.cons (OfNat.ofNat 17)
+                            (List.cons (OfNat.ofNat 19)
+                              (List.cons (OfNat.ofNat 22)
+                                (List.cons (OfNat.ofNat 23) (List.cons (OfNat.ofNat 26) List.nil))))))))))))
+            (HMod.hMod j (OfNat.ofNat 27)))))) :=
+  _
+
+theorem SignedCubes.additive_921 :
+  And (SignedCubes.AdditiveResult (OfNat.ofNat 921) (OfNat.ofNat 307))
+    (And
+      (forall (x y z : Int),
+      Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 921) →
+      Membership.mem (List.cons (OfNat.ofNat 1) List.nil)
+        (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 2)))
+      (And
+        (forall (x y z : Int),
+        Eq
+            (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+              (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 921) →
+        Membership.mem
+          (List.cons (OfNat.ofNat 0)
+            (List.cons (OfNat.ofNat 2) (List.cons (OfNat.ofNat 3) (List.cons (OfNat.ofNat 4) List.nil))))
+          (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 5)))
+        (And
+          (forall (x y z : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 921) →
+          Membership.mem
+            (List.cons (OfNat.ofNat 4)
+              (List.cons (OfNat.ofNat 7)
+                (List.cons (OfNat.ofNat 13)
+                  (List.cons (OfNat.ofNat 16) (List.cons (OfNat.ofNat 22) (List.cons (OfNat.ofNat 25) List.nil))))))
+            (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 27)))
+          (forall (x y z j : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 921) →
+          Ne (HAdd.hAdd (HAdd.hAdd x y) z)
+            (HMul.hMul (OfNat.ofNat 921) (HPow.hPow (HMul.hMul (OfNat.ofNat 2) j) (OfNat.ofNat 2))))))) :=
+  _
+
+theorem SignedCubes.additive_975 :
+  And (SignedCubes.AdditiveResult (OfNat.ofNat 975) (OfNat.ofNat 325))
+    (And
+      (forall (x y z : Int),
+      Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 975) →
+      Membership.mem (List.cons (OfNat.ofNat 1) List.nil)
+        (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 2)))
+      (And
+        (forall (x y z : Int),
+        Eq
+            (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+              (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 975) →
+        Membership.mem
+          (List.cons (OfNat.ofNat 1)
+            (List.cons (OfNat.ofNat 2)
+              (List.cons (OfNat.ofNat 3)
+                (List.cons (OfNat.ofNat 4) (List.cons (OfNat.ofNat 5) (List.cons (OfNat.ofNat 6) List.nil))))))
+          (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 7)))
+        (And
+          (forall (x y z : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 975) →
+          Membership.mem
+            (List.cons (OfNat.ofNat 1)
+              (List.cons (OfNat.ofNat 4)
+                (List.cons (OfNat.ofNat 10)
+                  (List.cons (OfNat.ofNat 13) (List.cons (OfNat.ofNat 19) (List.cons (OfNat.ofNat 22) List.nil))))))
+            (HMod.hMod (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd x y) z) (OfNat.ofNat 3)) (OfNat.ofNat 27)))
+          (forall (x y z j : Int),
+          Eq
+              (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+                (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 975) →
+          Ne (HAdd.hAdd (HAdd.hAdd x y) z)
+            (HMul.hMul (OfNat.ofNat 975) (HPow.hPow (HMul.hMul (OfNat.ofNat 2) j) (OfNat.ofNat 2))))))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 5827 declarations with no errors

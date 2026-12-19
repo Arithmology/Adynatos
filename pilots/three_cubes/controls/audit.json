@@ -1,0 +1,30 @@
+{
+  "roots": [],
+  "lean": "NO_CLAIMS",
+  "nanoda": "NO_CLAIMS",
+  "round_limit": 3,
+  "results": {
+    "test_4": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 4 → False",
+      "status": "UNKNOWN"
+    },
+    "test_5": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 5 → False",
+      "status": "UNKNOWN"
+    },
+    "test_3": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 3 → False",
+      "status": "UNKNOWN"
+    },
+    "test_6": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 6 → False",
+      "status": "UNKNOWN"
+    },
+    "test_42": {
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3 = 42 → False",
+      "status": "UNKNOWN"
+    }
+  },
+  "proved": 0,
+  "unknown": 5
+}

@@ -1,0 +1,9 @@
+{
+  "product_114": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-38 → False",
+  "product_390": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-130 → False",
+  "product_627": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-209 → False",
+  "product_633": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-211 → False",
+  "product_732": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-244 → False",
+  "product_921": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-307 → False",
+  "product_975": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-325 → False"
+}

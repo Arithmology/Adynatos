@@ -1,0 +1,53 @@
+{
+  "toolchain": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "roots": [
+    "reject_control_prime",
+    "reject_control_even",
+    "reject_control_quotient",
+    "reject_control_set"
+  ],
+  "lean": "PASS",
+  "nanoda": "PASS",
+  "export": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+      "version": "4.37.0"
+    }
+  },
+  "declarations": 2021,
+  "nanoda_version": "nanoda_bin 0.4.31",
+  "results": {
+    "control_prime": {
+      "status": "PROVED",
+      "theorem": "reject_control_prime",
+      "statement": "¬ (∀ n : ℕ, 0 < n → ¬ n.Prime → False)"
+    },
+    "control_even": {
+      "status": "PROVED",
+      "theorem": "reject_control_even",
+      "statement": "¬ (∀ a b : ℕ, Even (a+b) → Odd a → False)"
+    },
+    "control_quotient": {
+      "status": "PROVED",
+      "theorem": "reject_control_quotient",
+      "statement": "¬ (∀ a b : ℕ, a ∣ b → ¬ b ∣ a → False)"
+    },
+    "control_set": {
+      "status": "PROVED",
+      "theorem": "reject_control_set",
+      "statement": "¬ (∀ (s t : Set ℕ), s ⊆ t → t.Nonempty → s = ∅ → False)"
+    }
+  }
+}

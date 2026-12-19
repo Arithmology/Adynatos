@@ -1,0 +1,7 @@
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Claims
+'AdynatosClaim_coprime_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_coprime_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_inherit_mod' depends on axioms: [propext]
+'AdynatosClaim_merge_mod' depends on axioms: [propext]
+'AdynatosClaim_weak_mod' depends on axioms: [propext]

@@ -1,0 +1,102 @@
+{
+  "toolchain": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "roots": [
+    "Certified.result0",
+    "Certified.result1",
+    "Certified.result2",
+    "Certified.result3",
+    "Certified.result4"
+  ],
+  "lean": "PASS",
+  "nanoda": "PASS",
+  "export": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+      "version": "4.37.0"
+    }
+  },
+  "declarations": 4751,
+  "nanoda_version": "nanoda_bin 0.4.31",
+  "results": {
+    "quadratic": {
+      "status": "IMPOSSIBLE",
+      "theorem": "Certified.result0",
+      "statement": "ExcludedBalance [0, 1] [1, 0, 1]",
+      "parts": [
+        {
+          "rule": "balance",
+          "modulus": 4
+        }
+      ]
+    },
+    "variable_offset": {
+      "status": "IMPOSSIBLE",
+      "theorem": "Certified.result1",
+      "statement": "ExcludedBalance [1, 0, 1] [1, 0, 1]",
+      "parts": [
+        {
+          "rule": "balance",
+          "modulus": 3
+        }
+      ]
+    },
+    "cubic": {
+      "status": "IMPOSSIBLE",
+      "theorem": "Certified.result2",
+      "statement": "ExcludedBalance [1, 1] [5, 1, 0, 3]",
+      "parts": [
+        {
+          "rule": "balance",
+          "modulus": 4
+        }
+      ]
+    },
+    "assigned_3": {
+      "status": "IMPOSSIBLE",
+      "theorem": "Certified.result3",
+      "statement": "¬ Assigned 2 3 10",
+      "parts": [
+        {
+          "rule": "assignment",
+          "limit": 2
+        }
+      ]
+    },
+    "assigned_13": {
+      "status": "IMPOSSIBLE",
+      "theorem": "Certified.result4",
+      "statement": "¬ Assigned 4 13 351",
+      "parts": [
+        {
+          "rule": "assignment",
+          "limit": 7
+        }
+      ]
+    },
+    "witness_at_1": {
+      "status": "UNKNOWN",
+      "reason": "open branch"
+    },
+    "witness_2_3_7": {
+      "status": "UNKNOWN",
+      "reason": "open branch"
+    },
+    "witness_6_10_17": {
+      "status": "UNKNOWN",
+      "reason": "open branch"
+    }
+  },
+  "modules": []
+}

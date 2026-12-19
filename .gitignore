@@ -1,0 +1,8 @@
+/local.json
+.lake/
+*.olean
+*.olean.*
+*.ilean
+__pycache__/
+*.pyc
+.DS_Store

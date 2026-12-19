@@ -1,0 +1,22 @@
+{
+  "use_stdin": true,
+  "num_threads": 2,
+  "stack_size_bytes": 67108864,
+  "nat_extension": true,
+  "string_extension": true,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "print_success_message": true,
+  "pp_declars": [
+    "AdynatosClaim_coprime_left",
+    "AdynatosClaim_coprime_right",
+    "AdynatosClaim_inherit_mod",
+    "AdynatosClaim_merge_mod",
+    "AdynatosClaim_weak_mod"
+  ],
+  "pp_to_stdout": true
+}

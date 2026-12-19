@@ -1,0 +1,29 @@
+{
+  "use_stdin": true,
+  "num_threads": 2,
+  "stack_size_bytes": 67108864,
+  "nat_extension": true,
+  "string_extension": true,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "print_success_message": true,
+  "pp_declars": [
+    "simultaneous_114",
+    "simultaneous_390",
+    "simultaneous_627",
+    "simultaneous_633",
+    "simultaneous_732",
+    "simultaneous_921",
+    "simultaneous_975",
+    "impossible_4",
+    "impossible_5",
+    "represented_3",
+    "represented_6",
+    "represented_42"
+  ],
+  "pp_to_stdout": true
+}

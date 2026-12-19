@@ -1,0 +1,27 @@
+theorem Certified.result0 :
+  Adynatos.ExcludedBalance (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 1) List.nil))
+    (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 1) List.nil))) :=
+  _
+
+theorem Certified.result1 :
+  Adynatos.ExcludedBalance (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 1) List.nil)))
+    (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 1) List.nil))) :=
+  _
+
+theorem Certified.result2 :
+  Adynatos.ExcludedBalance (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 1) List.nil))
+    (List.cons (OfNat.ofNat 5)
+      (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 3) List.nil)))) :=
+  _
+
+theorem Certified.result3 : Not (Adynatos.Assigned (OfNat.ofNat 2) (OfNat.ofNat 3) (OfNat.ofNat 10)) := _
+
+theorem Certified.result4 : Not (Adynatos.Assigned (OfNat.ofNat 4) (OfNat.ofNat 13) (OfNat.ofNat 351)) := _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 4751 declarations with no errors

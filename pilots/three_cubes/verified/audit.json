@@ -1,0 +1,102 @@
+{
+  "toolchain": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "roots": [
+    "simultaneous_114",
+    "simultaneous_390",
+    "simultaneous_627",
+    "simultaneous_633",
+    "simultaneous_732",
+    "simultaneous_921",
+    "simultaneous_975",
+    "impossible_4",
+    "impossible_5",
+    "represented_3",
+    "represented_6",
+    "represented_42"
+  ],
+  "lean": "PASS",
+  "nanoda": "PASS",
+  "export": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+      "version": "4.37.0"
+    }
+  },
+  "declarations": 3475,
+  "nanoda_version": "nanoda_bin 0.4.31",
+  "results": {
+    "simultaneous_114": {
+      "status": "PROVED",
+      "theorem": "simultaneous_114",
+      "statement": "Passes 114 38"
+    },
+    "simultaneous_390": {
+      "status": "PROVED",
+      "theorem": "simultaneous_390",
+      "statement": "Passes 390 130"
+    },
+    "simultaneous_627": {
+      "status": "PROVED",
+      "theorem": "simultaneous_627",
+      "statement": "Passes 627 209"
+    },
+    "simultaneous_633": {
+      "status": "PROVED",
+      "theorem": "simultaneous_633",
+      "statement": "Passes 633 211"
+    },
+    "simultaneous_732": {
+      "status": "PROVED",
+      "theorem": "simultaneous_732",
+      "statement": "Passes 732 244"
+    },
+    "simultaneous_921": {
+      "status": "PROVED",
+      "theorem": "simultaneous_921",
+      "statement": "Passes 921 307"
+    },
+    "simultaneous_975": {
+      "status": "PROVED",
+      "theorem": "simultaneous_975",
+      "statement": "Passes 975 325"
+    },
+    "impossible_4": {
+      "status": "PROVED",
+      "theorem": "impossible_4",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=4 → False"
+    },
+    "impossible_5": {
+      "status": "PROVED",
+      "theorem": "impossible_5",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=5 → False"
+    },
+    "represented_3": {
+      "status": "PROVED",
+      "theorem": "represented_3",
+      "statement": "∃ x y z : ℤ, x^3+y^3+z^3=3"
+    },
+    "represented_6": {
+      "status": "PROVED",
+      "theorem": "represented_6",
+      "statement": "∃ x y z : ℤ, x^3+y^3+z^3=6"
+    },
+    "represented_42": {
+      "status": "PROVED",
+      "theorem": "represented_42",
+      "statement": "∃ x y z : ℤ, x^3+y^3+z^3=42"
+    }
+  },
+  "scope": "Seven simultaneous modular solvability theorems and five controls"
+}

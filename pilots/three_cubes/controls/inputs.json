@@ -1,0 +1,7 @@
+{
+  "test_4": "∀ x y z : ℤ, x^3+y^3+z^3 = 4 → False",
+  "test_5": "∀ x y z : ℤ, x^3+y^3+z^3 = 5 → False",
+  "test_3": "∀ x y z : ℤ, x^3+y^3+z^3 = 3 → False",
+  "test_6": "∀ x y z : ℤ, x^3+y^3+z^3 = 6 → False",
+  "test_42": "∀ x y z : ℤ, x^3+y^3+z^3 = 42 → False"
+}

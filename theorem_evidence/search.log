@@ -1,0 +1,25 @@
+Anchored 14444 19621
+ADYNATOS {"depth":1,"id":"even_add","term":"fun a b a_1 a_2 a_3 => a_3 (Even.add a_1 a_2)","used":["Even.add"]}
+ADYNATOS {"depth":2,"id":"even_odd","term":"fun a b a_1 a_2 a_3 => Nat.not_even_iff_odd.mpr a_3 (Even.add a_1 a_2)","used":["Even.add","Nat.not_even_iff_odd [mpr]"]}
+ADYNATOS {"depth":2,"id":"sqrt_prime","term":"fun n a a_1 => a_1 (Nat.sqrt_lt_self (Nat.Prime.one_lt a))","used":["Nat.Prime.one_lt","Nat.sqrt_lt_self"]}
+ADYNATOS {"depth":2,"id":"prime_square","term":"fun n a a_1 => a_1 (lt_mul_right (Nat.Prime.pos a) (Nat.Prime.one_lt a))","used":["Nat.Prime.pos","Nat.Prime.one_lt","lt_mul_right"]}
+ADYNATOS {"depth":1,"id":"odd_prime","term":"fun n a a_1 a_2 =>\n  a_2\n    ((Nat.coprime_primes a\n          (have checked : Nat.Prime 2 := of_decide_eq_true (id (Eq.refl true));\n          checked)).mpr\n      a_1)","used":["Nat.coprime_primes [mpr]"]}
+ADYNATOS {"depth":2,"id":"coprime_next","term":"fun n a a_1 => a_1 (Odd.add_one (Nat.Coprime.odd_of_right a))","used":["Nat.Coprime.odd_of_right","Odd.add_one"]}
+ADYNATOS {"depth":2,"id":"even_pow","term":"fun n a a_1 =>\n  Nat.not_odd_iff_even.mpr a\n    ((Nat.odd_pow_iff\n          (have checked : 2 ≠ 0 := of_decide_eq_true (id (Eq.refl true));\n          checked)).mp\n      a_1)","used":["Nat.odd_pow_iff [mp]","Nat.not_odd_iff_even [mpr]"]}
+ADYNATOS {"depth":1,"id":"odd_plus_one","term":"fun n a a_1 => a_1 (Odd.add_one a)","used":["Odd.add_one"]}
+ADYNATOS {"depth":2,"id":"positive_sqrt","term":"fun n a a_1 => a_1 (Nat.sqrt_pos.mpr (Nat.Prime.pos a))","used":["Nat.Prime.pos","Nat.sqrt_pos [mpr]"]}
+ADYNATOS {"depth":1,"id":"mod_diff","term":"fun m a b a_1 a_2 => a_2 (Int.ModEq.dvd a_1)","used":["Int.ModEq.dvd"]}
+ADYNATOS {"depth":2,"id":"mod_reverse","term":"fun m a b a_1 a_2 => a_2 (Int.ModEq.dvd (Int.ModEq.symm a_1))","used":["Int.ModEq.symm","Int.ModEq.dvd"]}
+ADYNATOS {"depth":1,"id":"image","term":"fun α β f s a a_1 => a_1 (Set.Nonempty.image f a)","used":["Set.Nonempty.image"]}
+ADYNATOS {"depth":2,"id":"set_chain","term":"fun α s t a a_1 a_2 => Set.Nonempty.ne_empty a (Set.subset_eq_empty a_1 a_2)","used":["Set.subset_eq_empty","Set.Nonempty.ne_empty"]}
+ADYNATOS {"depth":2,"id":"set_inter","term":"fun α s t a a_1 => Set.not_nonempty_iff_eq_empty.mpr a_1 (Set.Nonempty.left a)","used":["Set.Nonempty.left","Set.not_nonempty_iff_eq_empty [mpr]"]}
+ADYNATOS {"depth":2,"id":"fun_injective","term":"fun α β g f a a_1 => a_1 (Function.RightInverse.injective (Function.LeftInverse.rightInverse a))","used":["Function.LeftInverse.rightInverse","Function.RightInverse.injective"]}
+ADYNATOS {"depth":3,"id":"preimage","term":"fun α β g f a a_1 =>\n  a_1 (Function.Injective.preimage_surjective (Function.RightInverse.injective (Function.LeftInverse.rightInverse a)))","used":["Function.LeftInverse.rightInverse","Function.RightInverse.injective","Function.Injective.preimage_surjective"]}
+ADYNATOS {"depth":2,"id":"involution","term":"fun α f a a_1 => a_1 (Function.Involutive.surjective (Function.Involutive.preimage a))","used":["Function.Involutive.preimage","Function.Involutive.surjective"]}
+ADYNATOS {"depth":1,"id":"list_left","term":"fun α l r a a_1 => a_1 (List.Nodup.of_append_left a)","used":["List.Nodup.of_append_left"]}
+ADYNATOS {"depth":2,"id":"list_nested","term":"fun α l m r a a_1 => a_1 (List.Nodup.of_append_right (List.Nodup.of_append_left a))","used":["List.Nodup.of_append_left","List.Nodup.of_append_right"]}
+ADYNATOS {"depth":1,"id":"order","term":"fun α [LinearOrder α] x y z a a_1 a_2 => a_2 (LT.lt.trans' a_1 a)","used":["LT.lt.trans'"]}
+ADYNATOS {"depth":0,"id":"control_prime","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"control_even","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"control_quotient","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"control_set","term":null,"used":null}

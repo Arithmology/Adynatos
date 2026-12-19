@@ -1,0 +1,78 @@
+{
+  "lean": "PASS",
+  "conditional": 11109,
+  "iff": 5865,
+  "total": 29446,
+  "union": 15627,
+  "directions": 21492,
+  "pairs": 17849,
+  "ordered_name_pairs": 16412,
+  "first": 13866,
+  "second": 1531,
+  "participants": 13951,
+  "unpaired": 1676,
+  "roots": 39341,
+  "most_frequent_followers": [
+    [
+      "PLift.up.congr_simp",
+      2770
+    ],
+    [
+      "Relation.SymmGen.of_le",
+      1531
+    ],
+    [
+      "Relation.SymmGen.of_lt",
+      881
+    ],
+    [
+      "existsUnique_prop",
+      496
+    ],
+    [
+      "Set.Subset.antisymm_iff",
+      313
+    ],
+    [
+      "Prop.codisjoint_iff",
+      293
+    ],
+    [
+      "Nat.modEq_zero_iff",
+      236
+    ],
+    [
+      "Set.eqOn_univ",
+      187
+    ],
+    [
+      "Set.pair_sdiff_right",
+      175
+    ],
+    [
+      "Set.singleton_subset_iff",
+      138
+    ]
+  ],
+  "export": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+      "version": "4.37.0"
+    }
+  },
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "declarations": 83449,
+  "nanoda": "PASS",
+  "nanoda_version": "nanoda_bin 0.4.31"
+}

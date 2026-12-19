@@ -1,0 +1,9 @@
+{
+  "cube_114": "∀ x y z : ℤ, x^3+y^3+z^3 = 114 → False",
+  "cube_390": "∀ x y z : ℤ, x^3+y^3+z^3 = 390 → False",
+  "cube_627": "∀ x y z : ℤ, x^3+y^3+z^3 = 627 → False",
+  "cube_633": "∀ x y z : ℤ, x^3+y^3+z^3 = 633 → False",
+  "cube_732": "∀ x y z : ℤ, x^3+y^3+z^3 = 732 → False",
+  "cube_921": "∀ x y z : ℤ, x^3+y^3+z^3 = 921 → False",
+  "cube_975": "∀ x y z : ℤ, x^3+y^3+z^3 = 975 → False"
+}

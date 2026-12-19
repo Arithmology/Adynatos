@@ -1,0 +1,65 @@
+{
+  "114_234": {
+    "target": 114,
+    "total": 234,
+    "scope": "general",
+    "excluded_total": "SignedCubes.total_114_234",
+    "full_target": "UNKNOWN"
+  },
+  "114_4104": {
+    "target": 114,
+    "total": 4104,
+    "scope": "previous_family",
+    "excluded_total": "SignedCubes.total_114_4104",
+    "full_target": "UNKNOWN"
+  },
+  "390_312": {
+    "target": 390,
+    "total": 312,
+    "scope": "general",
+    "excluded_total": "SignedCubes.total_390_312",
+    "full_target": "UNKNOWN"
+  },
+  "627_423": {
+    "target": 627,
+    "total": 423,
+    "scope": "general",
+    "excluded_total": "SignedCubes.total_627_423",
+    "full_target": "UNKNOWN"
+  },
+  "633_267": {
+    "target": 633,
+    "total": 267,
+    "scope": "general",
+    "excluded_total": "SignedCubes.total_633_267",
+    "full_target": "UNKNOWN"
+  },
+  "732_552": {
+    "target": 732,
+    "total": 552,
+    "scope": "general",
+    "excluded_total": "SignedCubes.total_732_552",
+    "full_target": "UNKNOWN"
+  },
+  "732_2928": {
+    "target": 732,
+    "total": 2928,
+    "scope": "previous_family",
+    "excluded_total": "SignedCubes.total_732_2928",
+    "full_target": "UNKNOWN"
+  },
+  "921_237": {
+    "target": 921,
+    "total": 237,
+    "scope": "general",
+    "excluded_total": "SignedCubes.total_921_237",
+    "full_target": "UNKNOWN"
+  },
+  "975_489": {
+    "target": 975,
+    "total": 489,
+    "scope": "general",
+    "excluded_total": "SignedCubes.total_975_489",
+    "full_target": "UNKNOWN"
+  }
+}

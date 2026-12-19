@@ -1,0 +1,96 @@
+{
+  "toolchain": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "roots": [
+    "AdynatosClaim_coprime_left",
+    "AdynatosClaim_coprime_right",
+    "AdynatosClaim_inherit_mod",
+    "AdynatosClaim_merge_mod",
+    "AdynatosClaim_weak_mod"
+  ],
+  "lean": "PASS",
+  "nanoda": "PASS",
+  "export": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+      "version": "4.37.0"
+    }
+  },
+  "declarations": 1174,
+  "nanoda_version": "nanoda_bin 0.4.31",
+  "proof_format": "lean_terms",
+  "round_limit": 3,
+  "results": {
+    "coprime_left": {
+      "statement": "∀ d e v n : ℕ, d.Coprime e → 0 < n → v ∣ d^n → ¬ v.Coprime e → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_coprime_left",
+      "depth": 2,
+      "term": "fun d e v n a a_1 a_2 a_3 => a_3 (Nat.Coprime.of_dvd_left a_2 ((Nat.coprime_pow_left_iff a_1 d e).mpr a))",
+      "used": [
+        "Nat.coprime_pow_left_iff [mpr]",
+        "Nat.Coprime.of_dvd_left"
+      ]
+    },
+    "coprime_right": {
+      "statement": "∀ u d v n : ℕ, u.Coprime d → 0 < n → v ∣ d^n → ¬ u.Coprime v → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_coprime_right",
+      "depth": 2,
+      "term": "fun u d v n a a_1 a_2 a_3 => a_3 (Nat.Coprime.of_dvd_right a_2 ((Nat.coprime_pow_right_iff a_1 u d).mpr a))",
+      "used": [
+        "Nat.coprime_pow_right_iff [mpr]",
+        "Nat.Coprime.of_dvd_right"
+      ]
+    },
+    "inherit_mod": {
+      "statement": "∀ m n a b : ℤ, m ∣ n → a ≡ b [ZMOD n] → ¬ m ∣ b-a → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_inherit_mod",
+      "depth": 2,
+      "term": "fun m n a b a_1 a_2 a_3 => a_3 (Int.ModEq.dvd (Int.ModEq.of_dvd a_1 a_2))",
+      "used": [
+        "Int.ModEq.of_dvd",
+        "Int.ModEq.dvd"
+      ]
+    },
+    "power_mod": {
+      "statement": "∀ a b m : ℤ, a ≡ b [ZMOD m] → ¬ m ∣ b^3-a^3 → False",
+      "status": "UNKNOWN"
+    },
+    "merge_mod": {
+      "statement": "∀ a b c m : ℤ, a ≡ b [ZMOD m] → b ≡ c [ZMOD m] → ¬ m ∣ c-a → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_merge_mod",
+      "depth": 2,
+      "term": "fun a b c m a_1 a_2 a_3 => a_3 (Int.ModEq.dvd (Int.ModEq.trans a_1 a_2))",
+      "used": [
+        "Int.ModEq.trans",
+        "Int.ModEq.dvd"
+      ]
+    },
+    "weak_mod": {
+      "statement": "∀ a b m n : ℤ, m ∣ n → a ≡ b [ZMOD n] → ¬ a ≡ b [ZMOD m] → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_weak_mod",
+      "depth": 1,
+      "term": "fun a b m n a_1 a_2 a_3 => a_3 (Int.ModEq.of_dvd a_1 a_2)",
+      "used": [
+        "Int.ModEq.of_dvd"
+      ]
+    }
+  },
+  "proved": 5,
+  "unknown": 1
+}

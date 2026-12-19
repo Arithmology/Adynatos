@@ -1,0 +1,25 @@
+Anchored 14444 19621
+ADYNATOS {"depth":1,"id":"even_add","term":"fun a b a_1 a_2 a_3 => a_3 (Even.add a_1 a_2)","used":["Even.add"]}
+ADYNATOS {"depth":0,"id":"even_odd","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"sqrt_prime","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"prime_square","term":null,"used":null}
+ADYNATOS {"depth":1,"id":"odd_prime","term":"fun n a a_1 a_2 =>\n  a_2\n    ((Nat.coprime_primes a\n          (have checked : Nat.Prime 2 := of_decide_eq_true (id (Eq.refl true));\n          checked)).mpr\n      a_1)","used":["Nat.coprime_primes [mpr]"]}
+ADYNATOS {"depth":0,"id":"coprime_next","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"even_pow","term":null,"used":null}
+ADYNATOS {"depth":1,"id":"odd_plus_one","term":"fun n a a_1 => a_1 (Odd.add_one a)","used":["Odd.add_one"]}
+ADYNATOS {"depth":0,"id":"positive_sqrt","term":null,"used":null}
+ADYNATOS {"depth":1,"id":"mod_diff","term":"fun m a b a_1 a_2 => a_2 (Int.ModEq.dvd a_1)","used":["Int.ModEq.dvd"]}
+ADYNATOS {"depth":0,"id":"mod_reverse","term":null,"used":null}
+ADYNATOS {"depth":1,"id":"image","term":"fun α β f s a a_1 => a_1 (Set.Nonempty.image f a)","used":["Set.Nonempty.image"]}
+ADYNATOS {"depth":0,"id":"set_chain","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"set_inter","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"fun_injective","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"preimage","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"involution","term":null,"used":null}
+ADYNATOS {"depth":1,"id":"list_left","term":"fun α l r a a_1 => a_1 (List.Nodup.of_append_left a)","used":["List.Nodup.of_append_left"]}
+ADYNATOS {"depth":0,"id":"list_nested","term":null,"used":null}
+ADYNATOS {"depth":1,"id":"order","term":"fun α [LinearOrder α] x y z a a_1 a_2 => a_2 (LT.lt.trans' a_1 a)","used":["LT.lt.trans'"]}
+ADYNATOS {"depth":0,"id":"control_prime","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"control_even","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"control_quotient","term":null,"used":null}
+ADYNATOS {"depth":0,"id":"control_set","term":null,"used":null}

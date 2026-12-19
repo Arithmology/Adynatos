@@ -1,0 +1,37 @@
+{
+  "use_stdin": true,
+  "num_threads": 2,
+  "stack_size_bytes": 67108864,
+  "nat_extension": true,
+  "string_extension": true,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "print_success_message": true,
+  "pp_declars": [
+    "AdynatosClaim_even_add",
+    "AdynatosClaim_even_odd",
+    "AdynatosClaim_sqrt_prime",
+    "AdynatosClaim_prime_square",
+    "AdynatosClaim_odd_prime",
+    "AdynatosClaim_coprime_next",
+    "AdynatosClaim_even_pow",
+    "AdynatosClaim_odd_plus_one",
+    "AdynatosClaim_positive_sqrt",
+    "AdynatosClaim_mod_diff",
+    "AdynatosClaim_mod_reverse",
+    "AdynatosClaim_image",
+    "AdynatosClaim_set_chain",
+    "AdynatosClaim_set_inter",
+    "AdynatosClaim_fun_injective",
+    "AdynatosClaim_preimage",
+    "AdynatosClaim_involution",
+    "AdynatosClaim_list_left",
+    "AdynatosClaim_list_nested",
+    "AdynatosClaim_order"
+  ],
+  "pp_to_stdout": true
+}

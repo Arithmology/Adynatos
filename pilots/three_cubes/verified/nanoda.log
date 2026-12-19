@@ -1,0 +1,71 @@
+theorem simultaneous_114 : ThreeCubes.Passes (OfNat.ofNat 114) (OfNat.ofNat 38) := _
+
+theorem simultaneous_390 : ThreeCubes.Passes (OfNat.ofNat 390) (OfNat.ofNat 130) := _
+
+theorem simultaneous_627 : ThreeCubes.Passes (OfNat.ofNat 627) (OfNat.ofNat 209) := _
+
+theorem simultaneous_633 : ThreeCubes.Passes (OfNat.ofNat 633) (OfNat.ofNat 211) := _
+
+theorem simultaneous_732 : ThreeCubes.Passes (OfNat.ofNat 732) (OfNat.ofNat 244) := _
+
+theorem simultaneous_921 : ThreeCubes.Passes (OfNat.ofNat 921) (OfNat.ofNat 307) := _
+
+theorem simultaneous_975 : ThreeCubes.Passes (OfNat.ofNat 975) (OfNat.ofNat 325) := _
+
+theorem impossible_4 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 4) →
+  False :=
+  _
+
+theorem impossible_5 :
+  forall (x y z : Int),
+  Eq (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3))) (HPow.hPow z (OfNat.ofNat 3)))
+      (OfNat.ofNat 5) →
+  False :=
+  _
+
+theorem represented_3 :
+  Exists
+    (fun (x : Int) =>
+    Exists
+      (fun (y : Int) =>
+      Exists
+        (fun (z : Int) =>
+        Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 3)))) :=
+  _
+
+theorem represented_6 :
+  Exists
+    (fun (x : Int) =>
+    Exists
+      (fun (y : Int) =>
+      Exists
+        (fun (z : Int) =>
+        Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 6)))) :=
+  _
+
+theorem represented_42 :
+  Exists
+    (fun (x : Int) =>
+    Exists
+      (fun (y : Int) =>
+      Exists
+        (fun (z : Int) =>
+        Eq
+          (HAdd.hAdd (HAdd.hAdd (HPow.hPow x (OfNat.ofNat 3)) (HPow.hPow y (OfNat.ofNat 3)))
+            (HPow.hPow z (OfNat.ofNat 3))) (OfNat.ofNat 42)))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 3475 declarations with no errors

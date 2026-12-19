@@ -1,0 +1,42 @@
+theorem AdynatosClaim_even_add (a b : Nat) (a._@._internal._hyg.0 : Even a) (a._@._internal._hyg.0 : Even b)
+  (a._@._internal._hyg.0 : Not (Even (HAdd.hAdd a b))) :
+  False :=
+  _
+
+theorem AdynatosClaim_odd_prime (n : Nat) (a._@._internal._hyg.0 : Nat.Prime n)
+  (a._@._internal._hyg.0 : Ne n (OfNat.ofNat 2)) (a._@._internal._hyg.0 : Not (Nat.Coprime n (OfNat.ofNat 2))) :
+  False :=
+  _
+
+theorem AdynatosClaim_odd_plus_one (n : Nat) (a._@._internal._hyg.0 : Odd n)
+  (a._@._internal._hyg.0 : Not (Even (HAdd.hAdd n (OfNat.ofNat 1)))) :
+  False :=
+  _
+
+theorem AdynatosClaim_mod_diff (m a b : Int) (a._@._internal._hyg.0 : Int.ModEq m a b)
+  (a._@._internal._hyg.0 : Not (Dvd.dvd m (HSub.hSub b a))) :
+  False :=
+  _
+
+theorem AdynatosClaim_image (α β : Type 0) (f : α → β) (s : Set α) (a._@._internal._hyg.0 : Set.Nonempty s)
+  (a._@._internal._hyg.0 : Not (Set.Nonempty (Set.image f s))) :
+  False :=
+  _
+
+theorem AdynatosClaim_list_left (α : Type 0) (l r : List α) (a._@._internal._hyg.0 : List.Nodup (HAppend.hAppend l r))
+  (a._@._internal._hyg.0 : Not (List.Nodup l)) :
+  False :=
+  _
+
+theorem AdynatosClaim_order (α : Type 0) :
+  forall [inst._@.Claims.3540121397._hygCtx._hyg.5 : LinearOrder α] (x y z : α),
+  LT.lt x y → LT.lt y z → Not (LT.lt x z) → False :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 3987 declarations with no errors

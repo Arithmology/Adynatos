@@ -1,0 +1,94 @@
+{
+  "toolchain": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "roots": [
+    "SignedCubes.total_114_234",
+    "SignedCubes.total_114_4104",
+    "SignedCubes.total_390_312",
+    "SignedCubes.total_627_423",
+    "SignedCubes.total_633_267",
+    "SignedCubes.total_732_552",
+    "SignedCubes.total_732_2928",
+    "SignedCubes.total_921_237",
+    "SignedCubes.total_975_489"
+  ],
+  "lean": "PASS",
+  "nanoda": "PASS",
+  "export": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+      "version": "4.37.0"
+    }
+  },
+  "declarations": 4965,
+  "nanoda_version": "nanoda_bin 0.4.31",
+  "results": {
+    "114_234": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_114_234",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=114 → x+y+z≠234"
+    },
+    "114_4104": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_114_4104",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=114 → x+y+z≠4104"
+    },
+    "390_312": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_390_312",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=390 → x+y+z≠312"
+    },
+    "627_423": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_627_423",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=627 → x+y+z≠423"
+    },
+    "633_267": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_633_267",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=633 → x+y+z≠267"
+    },
+    "732_552": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_732_552",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=732 → x+y+z≠552"
+    },
+    "732_2928": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_732_2928",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=732 → x+y+z≠2928"
+    },
+    "921_237": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_921_237",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=921 → x+y+z≠237"
+    },
+    "975_489": {
+      "status": "PROVED",
+      "theorem": "SignedCubes.total_975_489",
+      "statement": "∀ x y z : ℤ, x^3+y^3+z^3=975 → x+y+z≠489"
+    }
+  },
+  "modules": [
+    "Case0",
+    "Case1",
+    "Case2",
+    "Case3",
+    "Case4",
+    "Case5",
+    "Case6",
+    "Case7",
+    "Case8"
+  ]
+}

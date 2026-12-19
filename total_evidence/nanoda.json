@@ -1,0 +1,26 @@
+{
+  "use_stdin": true,
+  "num_threads": 2,
+  "stack_size_bytes": 67108864,
+  "nat_extension": true,
+  "string_extension": true,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "print_success_message": true,
+  "pp_declars": [
+    "SignedCubes.total_114_234",
+    "SignedCubes.total_114_4104",
+    "SignedCubes.total_390_312",
+    "SignedCubes.total_627_423",
+    "SignedCubes.total_633_267",
+    "SignedCubes.total_732_552",
+    "SignedCubes.total_732_2928",
+    "SignedCubes.total_921_237",
+    "SignedCubes.total_975_489"
+  ],
+  "pp_to_stdout": true
+}

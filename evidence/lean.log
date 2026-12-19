@@ -1,0 +1,51 @@
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Reduction
+
+Sieve
+
+Rules
+
+Descent
+
+Spread
+
+Gap
+
+Allocation
+
+Pin
+
+Balance
+
+Cone
+
+Product
+
+Joint
+
+Exact
+
+Distance
+
+Case0
+
+Case1
+
+Case2
+
+Case3
+
+Case4
+
+Case5
+
+Case6
+
+Claims
+'SignedCubes.additive_114' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.additive_390' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.additive_627' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.additive_633' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.additive_732' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.additive_921' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedCubes.additive_975' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,17 @@
+theorem reject_control_prime : Not (forall (n : Nat), LT.lt (OfNat.ofNat 0) n → Not (Nat.Prime n) → False) := _
+
+theorem reject_control_even : Not (forall (a b : Nat), Even (HAdd.hAdd a b) → Odd a → False) := _
+
+theorem reject_control_quotient : Not (forall (a b : Nat), Dvd.dvd a b → Not (Dvd.dvd b a) → False) := _
+
+theorem reject_control_set :
+  Not (forall (s t : Set Nat), LE.le s t → Set.Nonempty t → Eq s EmptyCollection.emptyCollection → False) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 2021 declarations with no errors

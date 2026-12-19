@@ -1,0 +1,284 @@
+{
+  "toolchain": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "roots": [
+    "AdynatosClaim_even_add",
+    "AdynatosClaim_even_odd",
+    "AdynatosClaim_sqrt_prime",
+    "AdynatosClaim_prime_square",
+    "AdynatosClaim_odd_prime",
+    "AdynatosClaim_coprime_next",
+    "AdynatosClaim_even_pow",
+    "AdynatosClaim_odd_plus_one",
+    "AdynatosClaim_positive_sqrt",
+    "AdynatosClaim_mod_diff",
+    "AdynatosClaim_mod_reverse",
+    "AdynatosClaim_image",
+    "AdynatosClaim_set_chain",
+    "AdynatosClaim_set_inter",
+    "AdynatosClaim_fun_injective",
+    "AdynatosClaim_preimage",
+    "AdynatosClaim_involution",
+    "AdynatosClaim_list_left",
+    "AdynatosClaim_list_nested",
+    "AdynatosClaim_order"
+  ],
+  "lean": "PASS",
+  "nanoda": "PASS",
+  "export": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+      "version": "4.37.0"
+    }
+  },
+  "declarations": 4642,
+  "nanoda_version": "nanoda_bin 0.4.31",
+  "proof_format": "lean_terms",
+  "round_limit": 3,
+  "results": {
+    "even_add": {
+      "statement": "∀ a b : ℕ, Even a → Even b → ¬ Even (a+b) → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_even_add",
+      "depth": 1,
+      "term": "fun a b a_1 a_2 a_3 => a_3 (Even.add a_1 a_2)",
+      "used": [
+        "Even.add"
+      ]
+    },
+    "even_odd": {
+      "statement": "∀ a b : ℕ, Even a → Even b → Odd (a+b) → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_even_odd",
+      "depth": 2,
+      "term": "fun a b a_1 a_2 a_3 => Nat.not_even_iff_odd.mpr a_3 (Even.add a_1 a_2)",
+      "used": [
+        "Even.add",
+        "Nat.not_even_iff_odd [mpr]"
+      ]
+    },
+    "sqrt_prime": {
+      "statement": "∀ n : ℕ, n.Prime → ¬ n.sqrt < n → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_sqrt_prime",
+      "depth": 2,
+      "term": "fun n a a_1 => a_1 (Nat.sqrt_lt_self (Nat.Prime.one_lt a))",
+      "used": [
+        "Nat.Prime.one_lt",
+        "Nat.sqrt_lt_self"
+      ]
+    },
+    "prime_square": {
+      "statement": "∀ n : ℕ, n.Prime → ¬ n < n*n → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_prime_square",
+      "depth": 2,
+      "term": "fun n a a_1 => a_1 (lt_mul_right (Nat.Prime.pos a) (Nat.Prime.one_lt a))",
+      "used": [
+        "Nat.Prime.pos",
+        "Nat.Prime.one_lt",
+        "lt_mul_right"
+      ]
+    },
+    "odd_prime": {
+      "statement": "∀ n : ℕ, n.Prime → n ≠ 2 → ¬ n.Coprime 2 → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_odd_prime",
+      "depth": 1,
+      "term": "fun n a a_1 a_2 =>\n  a_2\n    ((Nat.coprime_primes a\n          (have checked : Nat.Prime 2 := of_decide_eq_true (id (Eq.refl true));\n          checked)).mpr\n      a_1)",
+      "used": [
+        "Nat.coprime_primes [mpr]"
+      ]
+    },
+    "coprime_next": {
+      "statement": "∀ n : ℕ, n.Coprime 2 → ¬ Even (n+1) → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_coprime_next",
+      "depth": 2,
+      "term": "fun n a a_1 => a_1 (Odd.add_one (Nat.Coprime.odd_of_right a))",
+      "used": [
+        "Nat.Coprime.odd_of_right",
+        "Odd.add_one"
+      ]
+    },
+    "even_pow": {
+      "statement": "∀ n : ℕ, Even n → Odd (n^2) → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_even_pow",
+      "depth": 2,
+      "term": "fun n a a_1 =>\n  Nat.not_odd_iff_even.mpr a\n    ((Nat.odd_pow_iff\n          (have checked : 2 ≠ 0 := of_decide_eq_true (id (Eq.refl true));\n          checked)).mp\n      a_1)",
+      "used": [
+        "Nat.odd_pow_iff [mp]",
+        "Nat.not_odd_iff_even [mpr]"
+      ]
+    },
+    "odd_plus_one": {
+      "statement": "∀ n : ℕ, Odd n → ¬ Even (n+1) → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_odd_plus_one",
+      "depth": 1,
+      "term": "fun n a a_1 => a_1 (Odd.add_one a)",
+      "used": [
+        "Odd.add_one"
+      ]
+    },
+    "positive_sqrt": {
+      "statement": "∀ n : ℕ, n.Prime → ¬ 0 < n.sqrt → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_positive_sqrt",
+      "depth": 2,
+      "term": "fun n a a_1 => a_1 (Nat.sqrt_pos.mpr (Nat.Prime.pos a))",
+      "used": [
+        "Nat.Prime.pos",
+        "Nat.sqrt_pos [mpr]"
+      ]
+    },
+    "mod_diff": {
+      "statement": "∀ m a b : ℤ, a ≡ b [ZMOD m] → ¬ m ∣ b-a → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_mod_diff",
+      "depth": 1,
+      "term": "fun m a b a_1 a_2 => a_2 (Int.ModEq.dvd a_1)",
+      "used": [
+        "Int.ModEq.dvd"
+      ]
+    },
+    "mod_reverse": {
+      "statement": "∀ m a b : ℤ, a ≡ b [ZMOD m] → ¬ m ∣ a-b → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_mod_reverse",
+      "depth": 2,
+      "term": "fun m a b a_1 a_2 => a_2 (Int.ModEq.dvd (Int.ModEq.symm a_1))",
+      "used": [
+        "Int.ModEq.symm",
+        "Int.ModEq.dvd"
+      ]
+    },
+    "image": {
+      "statement": "∀ (α β : Type) (f : α → β) (s : Set α), s.Nonempty → ¬ (f '' s).Nonempty → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_image",
+      "depth": 1,
+      "term": "fun α β f s a a_1 => a_1 (Set.Nonempty.image f a)",
+      "used": [
+        "Set.Nonempty.image"
+      ]
+    },
+    "set_chain": {
+      "statement": "∀ (α : Type) (s t : Set α), s.Nonempty → s ⊆ t → t = ∅ → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_set_chain",
+      "depth": 2,
+      "term": "fun α s t a a_1 a_2 => Set.Nonempty.ne_empty a (Set.subset_eq_empty a_1 a_2)",
+      "used": [
+        "Set.subset_eq_empty",
+        "Set.Nonempty.ne_empty"
+      ]
+    },
+    "set_inter": {
+      "statement": "∀ (α : Type) (s t : Set α), (s ∩ t).Nonempty → s = ∅ → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_set_inter",
+      "depth": 2,
+      "term": "fun α s t a a_1 => Set.not_nonempty_iff_eq_empty.mpr a_1 (Set.Nonempty.left a)",
+      "used": [
+        "Set.Nonempty.left",
+        "Set.not_nonempty_iff_eq_empty [mpr]"
+      ]
+    },
+    "fun_injective": {
+      "statement": "∀ (α β : Type) (g : β → α) (f : α → β), Function.LeftInverse g f → ¬ Function.Injective f → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_fun_injective",
+      "depth": 2,
+      "term": "fun α β g f a a_1 => a_1 (Function.RightInverse.injective (Function.LeftInverse.rightInverse a))",
+      "used": [
+        "Function.LeftInverse.rightInverse",
+        "Function.RightInverse.injective"
+      ]
+    },
+    "preimage": {
+      "statement": "∀ (α β : Type) (g : β → α) (f : α → β), Function.LeftInverse g f → ¬ Function.Surjective (Set.preimage f) → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_preimage",
+      "depth": 3,
+      "term": "fun α β g f a a_1 =>\n  a_1 (Function.Injective.preimage_surjective (Function.RightInverse.injective (Function.LeftInverse.rightInverse a)))",
+      "used": [
+        "Function.LeftInverse.rightInverse",
+        "Function.RightInverse.injective",
+        "Function.Injective.preimage_surjective"
+      ]
+    },
+    "involution": {
+      "statement": "∀ (α : Type) (f : α → α), Function.Involutive f → ¬ Function.Surjective (Set.preimage f) → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_involution",
+      "depth": 2,
+      "term": "fun α f a a_1 => a_1 (Function.Involutive.surjective (Function.Involutive.preimage a))",
+      "used": [
+        "Function.Involutive.preimage",
+        "Function.Involutive.surjective"
+      ]
+    },
+    "list_left": {
+      "statement": "∀ (α : Type) (l r : List α), (l ++ r).Nodup → ¬ l.Nodup → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_list_left",
+      "depth": 1,
+      "term": "fun α l r a a_1 => a_1 (List.Nodup.of_append_left a)",
+      "used": [
+        "List.Nodup.of_append_left"
+      ]
+    },
+    "list_nested": {
+      "statement": "∀ (α : Type) (l m r : List α), ((l ++ m) ++ r).Nodup → ¬ m.Nodup → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_list_nested",
+      "depth": 2,
+      "term": "fun α l m r a a_1 => a_1 (List.Nodup.of_append_right (List.Nodup.of_append_left a))",
+      "used": [
+        "List.Nodup.of_append_left",
+        "List.Nodup.of_append_right"
+      ]
+    },
+    "order": {
+      "statement": "∀ (α : Type) [LinearOrder α] (x y z : α), x < y → y < z → ¬ x < z → False",
+      "status": "PROVED",
+      "theorem": "AdynatosClaim_order",
+      "depth": 1,
+      "term": "fun α [LinearOrder α] x y z a a_1 a_2 => a_2 (LT.lt.trans' a_1 a)",
+      "used": [
+        "LT.lt.trans'"
+      ]
+    },
+    "control_prime": {
+      "statement": "∀ n : ℕ, 0 < n → ¬ n.Prime → False",
+      "status": "UNKNOWN"
+    },
+    "control_even": {
+      "statement": "∀ a b : ℕ, Even (a+b) → Odd a → False",
+      "status": "UNKNOWN"
+    },
+    "control_quotient": {
+      "statement": "∀ a b : ℕ, a ∣ b → ¬ b ∣ a → False",
+      "status": "UNKNOWN"
+    },
+    "control_set": {
+      "statement": "∀ (s t : Set ℕ), s ⊆ t → t.Nonempty → s = ∅ → False",
+      "status": "UNKNOWN"
+    }
+  },
+  "proved": 20,
+  "unknown": 4
+}

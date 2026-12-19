@@ -1,0 +1,7 @@
+Anchored 14444 19621
+ADYNATOS {"depth":2,"id":"coprime_left","term":"fun d e v n a a_1 a_2 a_3 => a_3 (Nat.Coprime.of_dvd_left a_2 ((Nat.coprime_pow_left_iff a_1 d e).mpr a))","used":["Nat.coprime_pow_left_iff [mpr]","Nat.Coprime.of_dvd_left"]}
+ADYNATOS {"depth":2,"id":"coprime_right","term":"fun u d v n a a_1 a_2 a_3 => a_3 (Nat.Coprime.of_dvd_right a_2 ((Nat.coprime_pow_right_iff a_1 u d).mpr a))","used":["Nat.coprime_pow_right_iff [mpr]","Nat.Coprime.of_dvd_right"]}
+ADYNATOS {"depth":2,"id":"inherit_mod","term":"fun m n a b a_1 a_2 a_3 => a_3 (Int.ModEq.dvd (Int.ModEq.of_dvd a_1 a_2))","used":["Int.ModEq.of_dvd","Int.ModEq.dvd"]}
+ADYNATOS {"depth":0,"id":"power_mod","term":null,"used":null}
+ADYNATOS {"depth":2,"id":"merge_mod","term":"fun a b c m a_1 a_2 a_3 => a_3 (Int.ModEq.dvd (Int.ModEq.trans a_1 a_2))","used":["Int.ModEq.trans","Int.ModEq.dvd"]}
+ADYNATOS {"depth":1,"id":"weak_mod","term":"fun a b m n a_1 a_2 a_3 => a_3 (Int.ModEq.of_dvd a_1 a_2)","used":["Int.ModEq.of_dvd"]}

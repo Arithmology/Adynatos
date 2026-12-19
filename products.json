@@ -1,0 +1,7 @@
+{
+ "linear_offset": {"kind":"product","offset":[0,1],"product":[0,0,0,1],"common":1,"cofactor":1,"min":4},
+ "nonprimitive": {"kind":"product","offset":[1,2],"product":[45,0,30,0,5],"common":2,"cofactor":5,"min":12},
+ "quadratic_offset": {"kind":"product","offset":[0,0,1],"product":[0,0,0,0,0,0,2],"common":1,"cofactor":2,"min":3},
+ "witness_1_1_4": {"kind":"product","offset":[0,1],"product":[0,0,1],"common":1,"cofactor":1,"min":2},
+ "witness_2_4_8": {"kind":"product","offset":[2],"product":[0,0,0,1],"common":2,"cofactor":1,"min":4}
+}

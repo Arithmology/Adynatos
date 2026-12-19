@@ -1,0 +1,38 @@
+{
+  "roots": [],
+  "lean": "NO_CLAIMS",
+  "nanoda": "NO_CLAIMS",
+  "round_limit": 3,
+  "results": {
+    "product_114": {
+      "statement": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-38 → False",
+      "status": "UNKNOWN"
+    },
+    "product_390": {
+      "statement": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-130 → False",
+      "status": "UNKNOWN"
+    },
+    "product_627": {
+      "statement": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-209 → False",
+      "status": "UNKNOWN"
+    },
+    "product_633": {
+      "statement": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-211 → False",
+      "status": "UNKNOWN"
+    },
+    "product_732": {
+      "statement": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-244 → False",
+      "status": "UNKNOWN"
+    },
+    "product_921": {
+      "statement": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-307 → False",
+      "status": "UNKNOWN"
+    },
+    "product_975": {
+      "statement": "∀ t a b : ℤ, a*b*(a+b+6*t) = 9*t^3-325 → False",
+      "status": "UNKNOWN"
+    }
+  },
+  "proved": 0,
+  "unknown": 7
+}

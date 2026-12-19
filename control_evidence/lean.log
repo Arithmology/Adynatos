@@ -1,0 +1,31 @@
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Reduction
+
+Sieve
+
+Zero
+
+Orbit
+
+Chunks
+
+Adynatos
+
+Rules
+
+Gap
+
+Spread
+
+FactorRule
+
+Balance
+
+Allocation
+
+Claims
+'Certified.result0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Certified.result1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Certified.result2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Certified.result3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Certified.result4' depends on axioms: [propext, Classical.choice, Quot.sound]

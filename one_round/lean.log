@@ -1,0 +1,9 @@
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Claims
+'AdynatosClaim_even_add' depends on axioms: [propext]
+'AdynatosClaim_odd_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AdynatosClaim_odd_plus_one' depends on axioms: [propext, Classical.choice]
+'AdynatosClaim_mod_diff' depends on axioms: [propext]
+'AdynatosClaim_image' does not depend on any axioms
+'AdynatosClaim_list_left' does not depend on any axioms
+'AdynatosClaim_order' depends on axioms: [propext]
