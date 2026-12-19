@@ -47,3 +47,30 @@ lake env python3 -BS recheck.py "$run/reuse"
 ```
 
 Read `Steps.lean` for the generated descent theorems, `Claims.lean` for the final claims and `audit.json` for proof paths. If pretty-printed terms fail to elaborate on their own, the exporter records the rendering errors and recompiles the tactic proofs. Only the final audited and replayed proofs count.
+
+## Integral descent by substitution
+
+The [search](../engine/dilation.py) starts from polynomial equalities extracted by Lean. It looks for a coordinate that has the same residue $b$ modulo a prime $p$ in every modular solution. The [Lean checker](../lean/Dilation.lean) certifies that the coordinate has the form $p u+b$. The search substitutes, divides out the common coefficient and repeats. It needs no sign assumptions.
+
+When the polynomial returns, the accumulated substitution has the form $x_i=s_i u_i+b_i$. The generated proof uses the height
+
+$$H(x)=\sum_{s_i>1} ((s_i-1)x_i+b_i)^2.$$
+
+Every summand of $H(x)$ is $s_i^2$ times the corresponding summand of $H(u)$. A solution of positive height would give a smaller one of positive height. [Well-founded descent](../lean/Jump.lean) therefore forces every solution to have height zero. The resulting lemma must still imply the requested conclusion.
+
+The search considers two to four integer variables, degrees three through eight, at most 24 initial terms and at most 32 after substitution. Each chain uses one of 2, 3, 5 or 7 for at most six rounds. It tries the prime and then its square, subject to a limit of 1,024 residue assignments per test. It stops at the first return. A partial chain supplies no theorem.
+
+| [Example](dilation.json) | Result | Witness against the nearby false claim |
+|---|---|---|
+| $x^3+2y^3+4z^3+4xyz=0$ | Only the origin | $(1,0,-1)$ |
+| $x^3+2y^6+4z^6=0$ | Only the origin | $(-2,0,1)$ |
+| $(x+1)^3+2y^3+4z^3=0$ | $x=-1$ | $(-1,0,0)$ |
+| $x^4+2y^4=4z^4+8w^4$ | Only the origin | $(1,0,1,0)$ |
+
+The previous engine at `980a69e`, standalone Grind, Grind with suggestions and Aesop each proved zero of the four examples. Lean and Nanoda verified all four generated proofs. No configuration proved a false control. These are development examples. The [cube pilot](../pilots/three_cubes/README.md#global-descent) explains why the corresponding chains stop there.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/dilation.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json
+lake env python3 -BS recheck.py "$run/all/proofs"
+```

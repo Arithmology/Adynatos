@@ -1,0 +1,10 @@
+{
+  "mixed_cubic": "∀ x y z : ℤ, x^3+2*y^3+4*z^3+4*x*y*z=0 → ¬ (x=0 ∧ y=0 ∧ z=0) → False",
+  "unequal_degrees": "∀ x y z : ℤ, x^3+2*y^6+4*z^6=0 → ¬ (x=0 ∧ y=0 ∧ z=0) → False",
+  "translated": "∀ x y z : ℤ, (x+1)^3+2*y^3+4*z^3=0 → x≠ -1 → False",
+  "quartic": "∀ x y z w : ℤ, x^4+2*y^4=4*z^4+8*w^4 → ¬ (x=0 ∧ y=0 ∧ z=0 ∧ w=0) → False",
+  "control_mixed_cubic": "∀ x y z : ℤ, x^3+2*y^3+1*z^3+4*x*y*z=0 → ¬ (x=0 ∧ y=0 ∧ z=0) → False",
+  "control_unequal_degrees": "∀ x y z : ℤ, x^3+2*y^6+8*z^6=0 → ¬ (x=0 ∧ y=0 ∧ z=0) → False",
+  "control_translated": "∀ x y z : ℤ, (x+1)^3+2*y^3+4*z^3=0 → x≠0 → False",
+  "control_quartic": "∀ x y z w : ℤ, x^4+2*y^4=1*z^4+8*w^4 → ¬ (x=0 ∧ y=0 ∧ z=0 ∧ w=0) → False"
+}

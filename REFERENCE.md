@@ -51,7 +51,7 @@ A branch maintains a queue of new facts, a set of proposition expressions with a
 
 On the last batch attempt, or directly in `adynatos`, Lean’s [Grind](https://lean-lang.org/doc/reference/latest/The--grind--tactic/) can close a goal, prove intermediate equalities, or use up to 24 short derived facts alongside the hypotheses. A query allows eight branches, three E-matching rounds and 100 instances. The search proposes up to 12 equalities among ten terms in contexts with order constraints. It also decomposes conjunctions, tests the integers 0, 1 and −1 against denied existentials and subtracts pairs of the first five input integer equations. These results enter the same queue as indexed theorems. Disjunctions and existentials in the context allow up to three nested case splits. All branches must close.
 
-The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) from elaborated integer equations. `Steps.lean` contains those proofs. The Lean tactic accepts `using Name` followed by zero-based binder positions to specialize a theorem already in scope. It can take multiple such arguments. Each specialization has a proof and leaves the original claim unchanged.
+The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) from elaborated integer equations. `Steps.lean` contains those proofs. After quadratic descent the driver can try [forced affine substitutions](benchmarks/README.md#integral-descent-by-substitution). `dilation.json` records those attempts, including partial chains. Only a closed chain with a Lean proof can supply a lemma. The Lean tactic accepts `using Name` followed by zero-based binder positions to specialize a theorem already in scope. It can take multiple such arguments. Each specialization has a proof and leaves the original claim unchanged.
 
 `--facts` loads a trusted local export from `engine/prove.py --lean DIR --nanoda`. It checks the hashes, replays the prior export with Nanoda and recompiles its Lean sources. Only named `Certified.result` proofs enter the search. Use this flag only with trusted files, since recompilation executes Lean metaprograms. Earlier `UNKNOWN` outcomes supply no facts. Every new successful claim goes through the usual axiom audit and independent export check.
 
@@ -148,6 +148,8 @@ The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seve
 
 ### 2026-12-19
 
+- [Forced substitutions](benchmarks/README.md#integral-descent-by-substitution) added integer descent for higher-degree equations. The [cubic pilot](pilots/three_cubes/README.md#global-descent) checks two limits of descent.
+- [Cooperative search](https://github.com/Arithmology/Adynatos/pull/5) added checked quadratic descent, case splits and proof reuse.
 - [Equality propagation and premise ranking](https://github.com/Arithmology/Adynatos/pull/4) added shared residue assignments and a [held-out comparison](#compare-proof-coverage).
 - [Global cofactor bounds](https://github.com/Arithmology/Adynatos/pull/3) strengthened a necessary condition in the three-cubes pilot. [The pilot results](pilots/three_cubes/README.md#global-cofactor-test) show what the new test rules out and where it falls short.
 - [Intermediate premises and modular contradictions](https://github.com/Arithmology/Adynatos/pull/1) added backward search for missing premises and a Lean checker for disjoint integer residues.

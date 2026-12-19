@@ -10,6 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
+import dilation
 import jump
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
@@ -47,19 +48,33 @@ def propose(cases, src, compile_one, imports):
     require([r['id'] for r in records] == list(cases), 'missing polynomial records')
     seeds = {}
     definitions = {}
+    attempts = {}
     for rec in records:
+        method = jump
         seed = jump.discover(rec['polynomials'])
         if seed is None:
+            method = dilation
+            trace = []
+            seed = dilation.discover(rec['polynomials'],trace)
+            if trace:
+                attempts[rec['id']] = trace
+        if seed is None:
             continue
-        prop, proof = jump.emit(seed['poly'], seed['variables'], seed['plan'])
+        prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
             definitions[prop] = (f'AdynatosStep{len(definitions)}', proof)
         seed['name'] = definitions[prop][0]
         seeds[rec['id']] = seed
+    if attempts:
+        write_json(src/'dilation.json',attempts)
     if seeds:
-        shutil.copyfile(ROOT/'lean/Jump.lean', src/'Jump.lean')
-        compile_one('Jump')
-        source = 'import Jump\n'+OPTIONS
+        modules = ['Jump']
+        if any(s.get('method')=='dilation' for s in seeds.values()):
+            modules.append('Dilation')
+        for mod in modules:
+            shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
+            compile_one(mod)
+        source = f'import {modules[-1]}\n'+OPTIONS
         for prop,(name,proof) in definitions.items():
             source += f'theorem {name} : {prop} := by\n  '+proof.replace('\n','\n  ')+'\n'
         (src/'Steps.lean').write_text(source)
@@ -78,7 +93,8 @@ def claims_text(rows, tactic=False, facts=()):
     imports = ''.join(line+'\n' for line in (ROOT/'Catalogue.lean').read_text().splitlines()
                        if line.startswith('import Mathlib.'))
     # Keep the exported terms independent of the tactic and any local .olean files.
-    if not tactic and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
+    has_residues = any(r.get('seed',{}).get('method')=='dilation' for r in rows.values())
+    if not tactic and not has_residues and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
         checker = (ROOT/'Residues.lean').read_text()
         imports = ''.join(line for line in imports.splitlines(True) if line not in checker) + checker
     steps = 'import Steps\n' if any(r.get('seed') for r in rows.values()) else ''
