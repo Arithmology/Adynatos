@@ -1,0 +1,22 @@
+{
+  "odd_product": "∀ m n : ℕ, Odd m → Odd n → Even (m*n) → False",
+  "coprime_add": "∀ a b : ℕ, a.Coprime b → ¬ a.Coprime (a+b) → False",
+  "odd_cube": "∀ n : ℕ, Odd n → Even (n^3 + 2) → False",
+  "power_factor": "∀ a b c : ℕ, a ∣ b → b ∣ c → ¬ a ∣ c^3 → False",
+  "translate": "∀ a b c : ℤ, a < b → ¬ a+c < b+c → False",
+  "mod_add": "∀ a b c m : ℤ, a ≡ b [ZMOD m] → ¬ m ∣ (b+c)-(a+c) → False",
+  "strict_chain": "∀ a b c d : ℤ, a ≤ b → b < c → c ≤ d → ¬ a < d → False",
+  "mod_negative": "∀ a b m : ℤ, a ≡ b [ZMOD m] → ¬ m ∣ (-b)-(-a) → False",
+  "list_reverse": "∀ l : List ℕ, l.Nodup → ¬ l.reverse.Nodup → False",
+  "right_inverse": "∀ (f g : ℕ → ℕ) (s : Set ℕ), Function.RightInverse g f → f ⁻¹' s = ∅ → s.Nonempty → False",
+  "union": "∀ (s t u : Set ℕ), s ⊆ u → t ⊆ u → ¬ s ∪ t ⊆ u → False",
+  "list_member": "∀ (l r : List ℕ) (x : ℕ), x ∈ l → ¬ x ∈ (l ++ r).reverse → False",
+  "fourth": "∀ x y : ℤ, x^4 + y^4 = 7 → False",
+  "offset": "∀ x : ℤ, (x+3)*(x+4) = 17 → False",
+  "quadratic": "∀ x y : ℤ, 3*x^2 + 3*y^2 = 8 → False",
+  "mixed": "∀ x y : ℤ, x^3 - x = 3*y + 1 → False",
+  "control_product": "∀ a b : ℕ, Even (a*b) → Odd a → False",
+  "control_mod": "∀ a b m : ℤ, a ≡ b [ZMOD m] → ¬ m ∣ a+b → False",
+  "control_union": "∀ (s t : Set ℕ), (s ∪ t).Nonempty → s = ∅ → False",
+  "control_square": "∀ x y : ℤ, x^2 - 5*y^2 = 4 → False"
+}
