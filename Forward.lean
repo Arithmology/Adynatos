@@ -81,9 +81,13 @@ def applyAt? (r : Rule) (slot : Nat) (f : Fact) (support : Support) (k : Nat)
     catch _ => return none
 
 /-- Find a fact for a concrete missing premise using a single indexed rule. -/
-def derive? (b : Book) (support : Support) (need : Expr) (budget : IO.Ref Nat) :
+def derive? (b : Book) (support : Support) (need : Expr) (budget : IO.Ref Nat)
+    (preferred : IO.Ref (Std.HashSet Nat)) :
     MetaM (Option Fact) := do
-  for j in (← b.outputs.getMatch need).reverse do
+  let matchesNeed ← b.outputs.getMatch need
+  -- Keep only rule indices across backtracking, never expressions with local metavariables.
+  preferred.modify fun ks => matchesNeed.foldl (fun acc k => acc.insert k) ks
+  for j in matchesNeed.reverse do
     let r := b.rules[j]!
     for slot in r.inputs do
       for f in support.getD (j,slot) #[] do
@@ -96,7 +100,8 @@ def derive? (b : Book) (support : Support) (need : Expr) (budget : IO.Ref Nat) :
 
 /-- Match a denied conclusion and its available premises before requesting
     the missing one. This can fix parameters absent from any starting fact. -/
-def bridge? (b : Book) (support : Support) (goal : Expr) (budget : IO.Ref Nat) :
+def bridge? (b : Book) (support : Support) (goal : Expr) (budget : IO.Ref Nat)
+    (preferred : IO.Ref (Std.HashSet Nat)) :
     MetaM (Option Fact) := do
   for k in (← b.outputs.getMatch goal).reverse do
     let r := b.rules[k]!
@@ -115,7 +120,7 @@ def bridge? (b : Book) (support : Support) (goal : Expr) (budget : IO.Ref Nat) :
               let x := p.args[slot]!
               let need ← instantiateMVars (← inferType x)
               if need.hasMVar || need == goal then return none
-              let some mid ← derive? b support need budget | return none
+              let some mid ← derive? b support need budget preferred | return none
               unless ← bindInput x mid.ty mid.pf do return none
               result? p ((merge hist mid.history).push r.id)
           if res.isSome then return res
@@ -159,12 +164,30 @@ def reflectInt (e : Expr) : Nat → MetaM (Form Expr)
 
 def formExpr : Form Expr → Expr
   | .atom x => mkApp2 (mkConst ``Form.atom) (mkConst ``Int) x
+  | .var i => mkApp2 (mkConst ``Form.var) (mkConst ``Int) (toExpr i)
   | .lit x => mkApp2 (mkConst ``Form.lit) (mkConst ``Int) (toExpr x)
   | .add a b => mkApp3 (mkConst ``Form.add) (mkConst ``Int) (formExpr a) (formExpr b)
   | .sub a b => mkApp3 (mkConst ``Form.sub) (mkConst ``Int) (formExpr a) (formExpr b)
   | .mul a b => mkApp3 (mkConst ``Form.mul) (mkConst ``Int) (formExpr a) (formExpr b)
   | .neg a => mkApp2 (mkConst ``Form.neg) (mkConst ``Int) (formExpr a)
   | .pow a n => mkApp3 (mkConst ``Form.pow) (mkConst ``Int) (formExpr a) (toExpr n)
+
+/-- Index both sides together. A repeated opaque term also has a single value. -/
+def indexAtoms : Form Expr → StateM (Array Expr × Bool) (Form Expr)
+  | .atom x => do
+    let (xs, repeated) ← get
+    if xs.size > 8 then return .atom x
+    if let some i := xs.idxOf? x then
+      set (xs, true)
+      return .var i
+    set (xs.push x, repeated)
+    return .var xs.size
+  | .add a b => return .add (← indexAtoms a) (← indexAtoms b)
+  | .sub a b => return .sub (← indexAtoms a) (← indexAtoms b)
+  | .mul a b => return .mul (← indexAtoms a) (← indexAtoms b)
+  | .neg a => return .neg (← indexAtoms a)
+  | .pow a n => return .pow (← indexAtoms a) n
+  | t => return t
 
 def refute? (h : Expr) : MetaM (Option (Expr × String)) := do
   let some (ty,l,r) := (← inferType h).eq? | return none
@@ -180,11 +203,34 @@ def refute? (h : Expr) : MetaM (Option (Expr × String)) := do
         pos (← mkEqRefl (mkConst ``Bool.true)) h
       check proof
       return some (proof, s!"Adynatos.Residues.reject mod {m} ({xs} vs {ys})")
+  let (a, state) := (indexAtoms a).run (#[], false)
+  let (b, (xs, repeated)) := (indexAtoms b).run state
+  if !repeated || xs.size > 8 then return none
+  for m in [2:17] do
+    if m ^ xs.size > 256 then break
+    if allApart m a b xs.size [] then
+      let pos := mkApp (mkConst ``Nat.succ_pos) (toExpr (m-1))
+      let proof := mkApp7 (mkConst ``rejectShared) (toExpr m) (formExpr a) (formExpr b)
+        (← mkListLit (mkConst ``Int) xs.toList) pos (← mkEqRefl (mkConst ``Bool.true)) h
+      check proof
+      return some (proof, s!"Adynatos.Residues.rejectShared mod {m} ({m ^ xs.size} assignments)")
   return none
 
 end Residues
 
-def proveFalse (depth : Nat) : MetaM (Option Fact) := do
+/-- Transport a fact across a known equality, keeping its original proof as well.
+    Prefer simpler expressions or closed terms. Never introduce obligations. -/
+def transport? (g : MVarId) (eq f : Fact) : MetaM (Option Fact) := do
+  let some (_,l,r) := eq.ty.eq? | return none
+  let symm := !l.hasFVar || (r.hasFVar && l.approxDepth < r.approxDepth)
+  let fromTerm := if symm then r else l
+  if !fromTerm.hasFVar || l == r || eq.ty == f.ty ||
+      (f.ty.find? (· == fromTerm)).isNone then return none
+  let some rw ← observing? (g.rewrite f.ty eq.pf symm) | return none
+  unless rw.mvarIds.isEmpty && !rw.eNew.hasMVar do return none
+  return some ⟨rw.eNew, ← mkEqMP rw.eqProof f.pf, (merge eq.history f.history).push "Eq.mp"⟩
+
+def proveFalse (g : MVarId) (depth : Nat) : MetaM (Option Fact) := do
   let b := book.getState (← getEnv)
   let rs := b.rules
   if rs.isEmpty then throwError "import AdynatosRules to load the theorem index"
@@ -195,7 +241,22 @@ def proveFalse (depth : Nat) : MetaM (Option Fact) := do
     if let some ok ← clash? f known then return some ok
     known := known.push f
   let mut front := known
+  let preferred ← IO.mkRef ({} : Std.HashSet Nat)
   for level in [:depth] do
+    -- Only revisit old facts when a new equality appears.
+    let old := known.size - front.size
+    let mut remaining := 64
+    for i in [:known.size] do
+      let eq := known[i]!
+      if !eq.ty.isAppOf ``Eq then continue
+      for j in [(if i < old then old else 0):known.size] do
+        if remaining == 0 then break
+        let some f ← transport? g eq known[j]! | continue
+        if known.any (·.ty == f.ty) then continue
+        if let some ok ← clash? f known then return some ok
+        remaining := remaining - 1
+        known := known.push f
+        front := front.push f
     -- Test original and derived equalities, retaining the path to each fact.
     for f in front do
       if !f.ty.isAppOf ``Eq then continue
@@ -235,14 +296,18 @@ def proveFalse (depth : Nat) : MetaM (Option Fact) := do
     let backBudget ← IO.mkRef 600
     for f in front do
       let some goal ← matchNot? f.ty | continue
-      if let some g ← bridge? b support goal backBudget then
+      if let some g ← bridge? b support goal backBudget preferred then
         if let some ok ← clash? g known then return some ok
     let mut next : Array Fact := #[]
+    let priority ← preferred.get
     for f in front do
-      if next.size >= 64 then break
-      let hits ← b.focused.getMatch f.ty
+      if next.size >= remaining then break
+      -- Prefer rules producing a premise of a possible refutation. Keep the
+      -- original order within both groups and the same per-fact limit.
+      let hits := (← b.focused.getMatch f.ty).reverse
+      let (first, rest) := hits.partition fun (k,_) => priority.contains k
       let mut n := 0
-      for (k,slot) in hits.reverse do
+      for (k,slot) in first ++ rest do
         if n >= 100 then break
         let r := rs[k]!
         if (r.inputs.filter (fun i => !support.contains (k,i))).size > 1 then continue
@@ -253,7 +318,8 @@ def proveFalse (depth : Nat) : MetaM (Option Fact) := do
         let g := { g with history := g.history.push r.id }
         if let some ok ← clash? g known then return some ok
         if let some ok ← clash? g next then return some ok
-        if next.size < 64 then next := next.push g else break
+        next := next.push g
+        if next.size >= remaining then break
     if next.isEmpty then break
     known := known ++ next
     front := next
@@ -265,7 +331,7 @@ def solve (g : MVarId) (depth : Nat) : MetaM (Option (Array String)) := do
     pure (← g.intro1P).2 else pure g
   g.withContext do
     let t ← g.getType
-    let some result ← proveFalse depth | return none
+    let some result ← proveFalse g depth | return none
     let term ← if t.isConstOf ``False then pure result.pf else mkFalseElim t result.pf
     g.assign term
     return some result.history
