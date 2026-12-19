@@ -36,7 +36,11 @@ The first check constructs and certifies a contradiction for each rule given its
 
 Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
 
-For integer equalities, the engine also looks for a modulus from 2 through 16 for which the sides have disjoint possible residues. It handles addition, subtraction, multiplication, negation and powers with literal exponents through 32. It treats unsupported terms and subexpressions beyond depth 16 as arbitrary integers. Repeated occurrences may receive independent residues. This can miss contradictions. The [Lean checker](Residues.lean) proves that the computed sets contain every possible residue. Only disjoint sets justify rejection. The same test applies to equalities obtained by chaining other rules.
+If a premise is still missing, the next forward search favors rules whose conclusions match it in the theorem index. The engine also uses known equalities to rewrite facts, keeping the original facts and Lean proofs of the rewrites. These deductions share the existing limit of 64 new facts per round.
+
+For integer equalities, the engine looks for a modulus from 2 through 16 for which the sides have disjoint possible residues. It handles addition, subtraction, multiplication, negation and powers with literal exponents through 32. It treats unsupported terms and subexpressions beyond depth 16 as arbitrary integers.
+
+The first pass lets occurrences vary independently. If it finds no contradiction and a term repeats, a second pass assigns the same residue to identical terms on both sides. For example, `x^2 + x = 1` fails for both values of `x` modulo 2. The search skips moduli requiring more than 256 joint assignments. The [Lean checker](Residues.lean) verifies that every possible assignment is covered. These checks also apply to derived equalities.
 
 The [live tests](test_discovery.py) run both checkers when the toolchain is installed. They cover the earlier missed cases, set images, composite expressions, false claims and an invalid certificate.
 
@@ -61,6 +65,14 @@ example (n : ℕ) (h : n.Prime) (denied : ¬ n.sqrt < n) : False := by
 ```
 
 The tactic searches for a contradiction in the local hypotheses. It unifies typed expressions, fills other premises from available facts, checks closed decidable side conditions and feeds consequences into later rounds. It tries general patterns against the initial goal and limits further expansion to premises with a fixed head. Each round permits up to 1,800 targeted attempts, 12 candidate goals per match and 64 new facts. Each forward step tries up to 100 supported matches per fact. Rounds count successive layers, so a proof can use several independent results from the same layer. The engine is incomplete. Its rules contain no reference to the pilot problems or their answers.
+
+## Compare proof coverage
+
+Run `python3 -BS benchmark.py --out comparison` with a fresh directory. It saves Adynatos proofs under `proofs/` and lists solved cases and cases solved by only one configuration in `comparison.json`.
+
+The [held-out set](benchmarks/holdout.json) was fixed before these search changes. It contains 16 claims and four false controls, separate from the development examples. On Lean 4.37.0, Adynatos at depth three proved 14, up from 12 on `136c8a7`. The two additions were `offset` and `mixed`. Lean and Nanoda verified all 14 proofs. With the same imports and a limit of one million heartbeats per example, `grind` proved 8, `grind +suggestions` proved 11 and `aesop` proved 5. All four configurations left the controls unsolved.
+
+Only Adynatos proved `fourth`, `mixed`, `offset`, `power_factor` and `right_inverse`. Both versions of `grind` solved the two cases Adynatos missed, `odd_cube` and `list_member`. This small comparison measures coverage on these examples. It provides no speed or general success estimate.
 
 ## Verify or rebuild
 
