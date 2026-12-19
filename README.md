@@ -2,7 +2,7 @@
 
 Adynatos converts each implication into a way to refute inconsistent hypotheses. If a theorem proves B from A, then evidence for A and a denial of B give a contradiction. An equivalence supplies both directions. All original hypotheses, parameters and typeclass requirements stay in the proof.
 
-**The practical result** was 7 proofs in one round and 20 with up to three rounds on the same 20 development examples. All four false claims stayed UNKNOWN in both runs. [Lean and Nanoda verified counterexamples to all four](counterexamples/Claims.lean) separately. The examples were selected to develop the engine and measure chaining. They give no estimate of success on unseen research problems.
+**The original development run** produced 7 proofs in one round and 20 with up to three rounds on the same 20 development examples. All four false claims stayed UNKNOWN in both runs. [Lean and Nanoda verified counterexamples to all four](counterexamples/Claims.lean) separately. The examples were selected to develop the engine and measure chaining. They give no estimate of success on unseen research problems.
 
 For example, the engine combined `Even.add` with `Nat.not_even_iff_odd.mpr` to refute the claim that two even natural numbers can have an odd sum. This is the proof it emitted, with the variables renamed for clarity.
 
@@ -32,6 +32,14 @@ The first check constructs and certifies a contradiction for each rule given its
 
 **The counts include changes of representation.** The three most frequent second theorems account for 5,182 combinations. Excluding them leaves 12,667 combinations involving 10,286 names. The 39,341 inventory proofs establish that the generated rules and compositions type-check. Their mathematical usefulness depends on the goal. Nanoda checked all 83,449 declarations in the export, including dependencies.
 
+## Finding intermediate arguments
+
+Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
+
+For integer equalities, the engine also looks for a modulus from 2 through 16 for which the sides have disjoint possible residues. It handles addition, subtraction, multiplication, negation and powers with literal exponents through 32. It treats unsupported terms and subexpressions beyond depth 16 as arbitrary integers. Repeated occurrences may receive independent residues. This can miss contradictions. The [Lean checker](Residues.lean) proves that the computed sets contain every possible residue. Only disjoint sets justify rejection. The same test applies to equalities obtained by chaining other rules.
+
+The [live tests](test_discovery.py) run both checkers when the toolchain is installed. They cover the earlier missed cases, set images, composite expressions, false claims and an invalid certificate.
+
 ## Use it
 
 From this directory, supply trusted local Lean propositions as a JSON object following [theorem_cases.json](theorem_cases.json). The input is Lean source and is elaborated as code. No model or network call is involved. Choose fresh output directories.
@@ -43,7 +51,7 @@ python3 -BS recheck.py new_run
 
 Each successful claim is emitted in `Claims.lean`. The exporter first tries ordinary Lean proof terms. If the printed expressions do not elaborate independently, it can replay the tactic from the supplied local Lean sources. Both forms must pass Lean and Nanoda. All 20 saved proofs are ordinary terms using mathlib alone. UNKNOWN means the search failed to find a proof within its limits.
 
-For direct use from Lean, compile `Catalogue.lean`, `Forward.lean` and `AdynatosRules.lean` in order with the current directory on LEAN_PATH, then use the tactic.
+For direct use from Lean, compile `Catalogue.lean`, `Residues.lean`, `Forward.lean` and `AdynatosRules.lean` in order in a clean directory on LEAN_PATH, then use the tactic.
 
 ```lean
 import AdynatosRules

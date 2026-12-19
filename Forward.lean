@@ -1,4 +1,5 @@
 import Catalogue
+import Residues
 open Lean Meta Elab Tactic
 namespace Adynatos
 
@@ -29,20 +30,22 @@ initialize book : SimplePersistentEnvExtension Book Book ←
 structure Fact where
   ty : Expr
   pf : Expr
-  history : Array Nat := #[]
+  history : Array String := #[]
   deriving Inhabited
 
-def merge (a b : Array Nat) := b.foldl (fun r i => if r.contains i then r else r.push i) a
+def merge (a b : Array String) := b.foldl (fun r i => if r.contains i then r else r.push i) a
 
 abbrev Support := Std.HashMap (Nat × Nat) (Array Fact)
 
+def result? (p : Pattern) (hist : Array String) : MetaM (Option Fact) := do
+  let some (ty,pf) ← finish? p | return none
+  return some ⟨ty,pf,hist⟩
+
 /-- Fill remaining explicit premises from the same context by bounded backtracking. -/
-def complete (p : Pattern) (support : Support) (k : Nat) (hist : Array Nat) (budget : IO.Ref Nat)
-    (todo : List Nat) : MetaM (Option Fact) := do
+def complete (p : Pattern) (support : Support) (k : Nat) (hist : Array String) (budget : IO.Ref Nat)
+    (todo : List Nat) (done : Array String → MetaM (Option Fact)) : MetaM (Option Fact) := do
   match todo with
-  | [] =>
-    let some (ty,pf) ← finish? p | return none
-    return some ⟨ty,pf,hist⟩
+  | [] => done hist
   | j :: js =>
     let ty ← instantiateMVars (← inferType p.args[j]!)
     if !ty.hasFVar && !ty.hasMVar then
@@ -50,7 +53,7 @@ def complete (p : Pattern) (support : Support) (k : Nat) (hist : Array Nat) (bud
       try
         if ← isDefEq (← mkDecide ty) (mkConst ``Bool.true) then
           if ← bindInput p.args[j]! ty (← mkDecideProof ty) then
-            if let some w ← complete p support k hist budget js then return some w
+            if let some w ← complete p support k hist budget js done then return some w
       catch _ => pure ()
       saved.restore
     for f in support.getD (k,j) #[] do
@@ -60,7 +63,7 @@ def complete (p : Pattern) (support : Support) (k : Nat) (hist : Array Nat) (bud
       let saved ← saveState
       try
         if ← bindInput p.args[j]! f.ty f.pf then
-          if let some w ← complete p support k (merge hist f.history) budget js then return some w
+          if let some w ← complete p support k (merge hist f.history) budget js done then return some w
       catch _ => pure ()
       saved.restore
     return none
@@ -74,8 +77,52 @@ def applyAt? (r : Rule) (slot : Nat) (f : Fact) (support : Support) (k : Nat)
       if let some want := target then
         unless ← isDefEq p.conclusion want do return none
       let budget ← IO.mkRef 120
-      complete p support k f.history budget (r.inputs.toList.erase slot)
+      complete p support k f.history budget (r.inputs.toList.erase slot) (result? p)
     catch _ => return none
+
+/-- Find a fact for a concrete missing premise using a single indexed rule. -/
+def derive? (b : Book) (support : Support) (need : Expr) (budget : IO.Ref Nat) :
+    MetaM (Option Fact) := do
+  for j in (← b.outputs.getMatch need).reverse do
+    let r := b.rules[j]!
+    for slot in r.inputs do
+      for f in support.getD (j,slot) #[] do
+        let left ← budget.get
+        if left == 0 then return none
+        budget.set (left - 1)
+        if let some mid ← applyAt? r slot f support j (some need) then
+          return some { mid with history := mid.history.push r.id }
+  return none
+
+/-- Match a denied conclusion and its available premises before requesting
+    the missing one. This can fix parameters absent from any starting fact. -/
+def bridge? (b : Book) (support : Support) (goal : Expr) (budget : IO.Ref Nat) :
+    MetaM (Option Fact) := do
+  for k in (← b.outputs.getMatch goal).reverse do
+    let r := b.rules[k]!
+    let missing := r.inputs.filter (fun i => !support.contains (k,i))
+    if missing.size > 1 then continue
+    let left ← budget.get
+    if left == 0 then break
+    budget.set (left - 1)
+    let result ← withoutModifyingState <| withNewMCtxDepth do
+      try
+        let p ← pattern r
+        unless ← isDefEq p.conclusion goal do return none
+        for slot in (if missing.isEmpty then r.inputs else missing) do
+          let res ← withoutModifyingState do
+            complete p support k #[] budget (r.inputs.toList.erase slot) fun hist => do
+              let x := p.args[slot]!
+              let need ← instantiateMVars (← inferType x)
+              if need.hasMVar || need == goal then return none
+              let some mid ← derive? b support need budget | return none
+              unless ← bindInput x mid.ty mid.pf do return none
+              result? p ((merge hist mid.history).push r.id)
+          if res.isSome then return res
+        return none
+      catch _ => return none
+    if result.isSome then return result
+  return none
 
 def clash? (f : Fact) (facts : Array Fact) : MetaM (Option Fact) := do
   if f.ty.isConstOf ``False then return some f
@@ -89,6 +136,54 @@ def clash? (f : Fact) (facts : Array Fact) : MetaM (Option Fact) := do
         return some ⟨mkConst ``False, mkApp g.pf f.pf, merge f.history g.history⟩
   return none
 
+namespace Residues
+
+/-- Unsupported integer terms are unconstrained atoms. Check the reconstructed
+    expression against the input before accepting any certificate. -/
+def reflectInt (e : Expr) : Nat → MetaM (Form Expr)
+  | 0 => return .atom e
+  | fuel+1 => do
+    let e := e.consumeMData
+    if e.isAppOfArity ``Neg.neg 3 then return .neg (← reflectInt e.appArg! fuel)
+    if let some i ← getIntValue? e then return .lit i
+    if e.isAppOfArity ``HPow.hPow 6 then
+      if let some n ← getNatValue? e.appArg! then
+        if n ≤ 32 then return .pow (← reflectInt e.appFn!.appArg! fuel) n
+    for (name,op) in [(``HAdd.hAdd, Form.add), (``HSub.hSub, Form.sub), (``HMul.hMul, Form.mul)] do
+      if e.isAppOfArity name 6 then
+        let a := e.appFn!.appArg!
+        let b := e.appArg!
+        if (← inferType a).isConstOf ``Int && (← inferType b).isConstOf ``Int then
+          return op (← reflectInt a fuel) (← reflectInt b fuel)
+    return .atom e
+
+def formExpr : Form Expr → Expr
+  | .atom x => mkApp2 (mkConst ``Form.atom) (mkConst ``Int) x
+  | .lit x => mkApp2 (mkConst ``Form.lit) (mkConst ``Int) (toExpr x)
+  | .add a b => mkApp3 (mkConst ``Form.add) (mkConst ``Int) (formExpr a) (formExpr b)
+  | .sub a b => mkApp3 (mkConst ``Form.sub) (mkConst ``Int) (formExpr a) (formExpr b)
+  | .mul a b => mkApp3 (mkConst ``Form.mul) (mkConst ``Int) (formExpr a) (formExpr b)
+  | .neg a => mkApp2 (mkConst ``Form.neg) (mkConst ``Int) (formExpr a)
+  | .pow a n => mkApp3 (mkConst ``Form.pow) (mkConst ``Int) (formExpr a) (toExpr n)
+
+def refute? (h : Expr) : MetaM (Option (Expr × String)) := do
+  let some (ty,l,r) := (← inferType h).eq? | return none
+  unless ty.isConstOf ``Int do return none
+  let a ← reflectInt l 16
+  let b ← reflectInt r 16
+  for m in [2:17] do
+    let xs := values m a
+    let ys := values m b
+    if apart xs ys then
+      let pos := mkApp (mkConst ``Nat.succ_pos) (toExpr (m-1))
+      let proof := mkApp6 (mkConst ``reject) (toExpr m) (formExpr a) (formExpr b)
+        pos (← mkEqRefl (mkConst ``Bool.true)) h
+      check proof
+      return some (proof, s!"Adynatos.Residues.reject mod {m} ({xs} vs {ys})")
+  return none
+
+end Residues
+
 def proveFalse (depth : Nat) : MetaM (Option Fact) := do
   let b := book.getState (← getEnv)
   let rs := b.rules
@@ -101,6 +196,11 @@ def proveFalse (depth : Nat) : MetaM (Option Fact) := do
     known := known.push f
   let mut front := known
   for level in [:depth] do
+    -- Test original and derived equalities, retaining the path to each fact.
+    for f in front do
+      if !f.ty.isAppOf ``Eq then continue
+      if let some (pf,label) := (← observing? (Residues.refute? f.pf)).join then
+        return some ⟨mkConst ``False,pf,f.history.push label⟩
     -- Allow one missing premise for a closed, kernel-reducible side condition.
     let mut support : Support := {}
     let mut wants : Array Expr := #[mkConst ``False]
@@ -130,8 +230,13 @@ def proveFalse (depth : Nat) : MetaM (Option Fact) := do
           if budget == 0 then break
           budget := budget - 1
           let some g ← applyAt? r slot f support k (some wants[j]!) | continue
-          if let some ok ← clash? {g with history := g.history.push k} known then return some ok
+          if let some ok ← clash? {g with history := g.history.push r.id} known then return some ok
     if level+1 == depth then break
+    let backBudget ← IO.mkRef 600
+    for f in front do
+      let some goal ← matchNot? f.ty | continue
+      if let some g ← bridge? b support goal backBudget then
+        if let some ok ← clash? g known then return some ok
     let mut next : Array Fact := #[]
     for f in front do
       if next.size >= 64 then break
@@ -145,7 +250,7 @@ def proveFalse (depth : Nat) : MetaM (Option Fact) := do
         let some g ← applyAt? r slot f support k | continue
         if known.any (fun d => d.ty == g.ty) then continue
         if next.any (fun d => d.ty == g.ty) then continue
-        let g := { g with history := g.history.push k }
+        let g := { g with history := g.history.push r.id }
         if let some ok ← clash? g known then return some ok
         if let some ok ← clash? g next then return some ok
         if next.size < 64 then next := next.push g else break
@@ -159,12 +264,11 @@ def solve (g : MVarId) (depth : Nat) : MetaM (Option (Array String)) := do
   let g ← if (← g.withContext <| matchNot? (← g.getType)).isSome then
     pure (← g.intro1P).2 else pure g
   g.withContext do
-    let some result ← proveFalse depth | return none
     let t ← g.getType
+    let some result ← proveFalse depth | return none
     let term ← if t.isConstOf ``False then pure result.pf else mkFalseElim t result.pf
     g.assign term
-    let rs := (book.getState (← getEnv)).rules
-    return some (result.history.map fun i => rs[i]!.id)
+    return some result.history
 
 elab "adynatos" n:(num)? : tactic => do
   let depth := n.map (·.getNat) |>.getD 3
