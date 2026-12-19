@@ -33,7 +33,9 @@ cd Adynatos
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
 lake exe cache get Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq \
   Mathlib.Data.Nat.Prime.Basic Mathlib.Data.Nat.Sqrt Mathlib.Tactic.Linarith \
-  Mathlib.Tactic.LinearCombination Mathlib.Tactic.Positivity Mathlib.Tactic.Ring
+  Mathlib.Tactic.LinearCombination Mathlib.Tactic.Positivity Mathlib.Tactic.Ring \
+  Mathlib.Algebra.Order.Ring.Abs Mathlib.Algebra.Order.BigOperators.Group.Finset \
+  Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.LinearAlgebra.FiniteDimensional.Basic
 ```
 
 ## Quickstart
@@ -70,7 +72,7 @@ lake env python3 -BS recheck.py "$run/batch"
 - `--depth` sets the maximum number of rounds. The default is three. Each round can use facts derived in earlier rounds.
 - `--out` needs a new or empty directory. If every result is `UNKNOWN`, there is no proof to replay.
 
-The [cooperative search examples](benchmarks/README.md) include unbounded integer descent, case splits and the reuse of verified arithmetic proofs. Search runs locally with Lean’s `grind` tactic. The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open.
+The [cooperative search examples](benchmarks/README.md) include [integer descent beyond quadratics](benchmarks/README.md#integral-descent-by-substitution), case splits and the reuse of verified arithmetic proofs. Search runs locally with Lean’s `grind` tactic. The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open.
 
 ## Help
 

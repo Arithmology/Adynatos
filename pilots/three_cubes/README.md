@@ -2,7 +2,57 @@
 
 **No unrestricted case was settled.** The theorem search returned UNKNOWN for 114, 390, 627, 633, 732, 921 and 975 in both formulations. The list agrees with [Booker and Sutherland](https://arxiv.org/abs/2007.01209) and the [current summary of the problem](https://en.wikipedia.org/wiki/Sums_of_three_cubes).
 
-**The verified result rules out one method of proving impossibility.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
+**One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
+
+## Global descent
+
+**All seven targets remain open.** Two different requirements fail. One method produces integers without returning to the same equation. Another returns to the same cubic at a smaller size but produces fractions.
+
+### Integral substitutions
+
+The [general search](../../engine/dilation.py) found one forced substitution modulo three in the original equation and two successive substitutions in the equivalent product equation for each target. None of the chains closed. These counts describe the search trace.
+
+The [affine theorem](../../lean/AffineCubic.lean) covers a larger class than the search. Write $F(x)=\sum_i x_i^3$ in any finite dimension. Suppose $k$ and $s$ are nonzero rationals and a rational affine map satisfies
+
+$$ F(Ax+b)-k=s(F(x)-k) $$
+
+for **every rational vector** $x$. Lean and Nanoda verified that $b=0$, $s=1$ and $A$ permutes the coordinates. In particular this preserves the sum of squares. A composition of affine substitutions returning the polynomial up to a nonzero factor also falls under this theorem. The proof uses second differences to force distinct matrix columns to have disjoint support. The hypothesis leaves open identities valid only on a restricted set of solutions.
+
+### Rational secants
+
+The [secant search](../../engine/secant.py) finds rational points $P=p/d$ on a weighted diagonal cubic. The [pilot](SecantTrial.lean) supplies all three weights equal to one and proves the height floor $B=205$ using the [existing bound on the total](../../Product.lean). If a solution had every coordinate below 205 in absolute value, a total above 204 in absolute value would force the absolute value of the sum of cubes to exceed 1,000.
+
+| Target | Numerators $p$ | $d$ |
+|---:|---|---:|
+| 114 | 27, 14, 13 | 6 |
+| 390 | 749, 312, 97 | 105 |
+| 627 | 79, 74, 57 | 12 |
+| 633 | 275, 182, 68 | 35 |
+| 732 | 383, 341, 236 | 53 |
+| 921 | 602, 216, 127 | 63 |
+| 975 | 435, 359, 91 | 51 |
+
+For a hypothetical integer solution $X$ define
+
+$$R=\sum_i p_i X_i^2-dk,\qquad L=\sum_i p_i^2 X_i-d^2k,\qquad D=dR-L.$$
+
+The third intersection along the line through $P$ and $X$ is $Y=(Rp-LX)/D$, counting multiplicities. Set $m=\min_i p_i$, $V=\sum_i p_i^2$ and $G=dB-\max_i |p_i|$. The [Lean rule](../../lean/Secant.lean) requires $m,G,d>0$ and
+
+$$2B(VB+d^2 k)<G(mB^2-dk).$$
+
+Every row satisfies this condition. The search caps denominators at 160 and absolute numerators at 1,024. **The theorem has no such search bounds.** For every rational point meeting the test and every integer solution, $D>0$, $F(Y)=k$ and $\max_i|Y_i|<205$. Since the box contains no integer solution, at least one numerator fails divisibility by $D$. This excludes the tested secant method as an integer descent. It says nothing about whether an original integer solution exists.
+
+### Replay the descent tests
+
+From the repository root with the pinned toolchain, run the [two-formulation search](../../benchmarks/README.md#integral-descent-by-substitution) and then verify the two limitations.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/secants.py --out "$run/limits"
+lake env python3 -BS recheck.py "$run/limits"
+```
+
+The eight theorems in `audit.json` cover seven secant results and one general affine result. `obligations.json` separately records the seven open parent claims.
 
 ## Global cofactor test
 
