@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from theorems import ROOT, search, tool_env
+from benchmark import baseline
 
 ENV = tool_env()
 TOOLS = ('lean', 'leanexport', 'nanoda_bin')
@@ -15,6 +16,12 @@ TOOLS = ('lean', 'leanexport', 'nanoda_bin')
 @unittest.skipUnless(all(shutil.which(x, path=ENV['PATH']) for x in TOOLS),
                      'requires Lean, leanexport and Nanoda')
 class DiscoveryTests(unittest.TestCase):
+    def test_baseline(self):
+        cases = {'negative': '∀ x : ℤ, x = 1 → False', 'positive': '∀ x : ℤ, x < x → False'}
+        self.assertEqual(baseline(cases, 'grind'), {'positive'})
+        with self.assertRaisesRegex(RuntimeError, 'Unknown identifier'):
+            baseline({'malformed': 'NotAPropositionName'}, 'grind')
+
     def test_intermediate_arguments(self):
         pilot = ROOT / 'pilots/three_cubes'
         cases = json.loads((pilot/'controls/inputs.json').read_text())

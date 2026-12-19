@@ -14,7 +14,8 @@ def baseline(cases, tactic):
     env = tool_env()
     lines = [s for s in (ROOT/'Catalogue.lean').read_text().splitlines()
              if s.startswith('import ')]
-    lines += ['set_option maxHeartbeats 1000000', 'set_option maxRecDepth 8192']
+    lines += ['set_option autoImplicit false', 'set_option maxHeartbeats 1000000',
+              'set_option maxRecDepth 8192']
     keys = {}
     for key, statement in cases.items():
         keys[len(lines)+1] = key
