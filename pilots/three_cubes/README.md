@@ -4,7 +4,11 @@
 
 **The verified result rules out one method of proving impossibility.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
-## What was tested
+## Updated search
+
+The [new regression test](../../test_discovery.py) runs the original controls and auxiliary statements again. Adynatos now finds modulus 9 for 4 and 5, leaves the three representable controls UNKNOWN, and proves all six auxiliary statements, including the missing power-divisibility argument. The original evidence below is preserved as the baseline.
+
+## Original search
 
 The unchanged 15,627-theorem engine ran with its default limit of three rounds. The inputs place no size bound on the integer variables.
 

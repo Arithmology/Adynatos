@@ -12,13 +12,17 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
 from leanpipe import checked_cmd, tool, tool_env, write_json, publish, replay, require
 
-MODULES = ['Catalogue','Forward','AdynatosRules','Probe']
+MODULES = ['Catalogue','Residues','Forward','AdynatosRules','Probe']
 OPTIONS = 'set_option maxHeartbeats 0\nset_option maxRecDepth 8192\n'
 
 
 def claims_text(rows, tactic=False):
     imports = ''.join(line+'\n' for line in (ROOT/'Catalogue.lean').read_text().splitlines()
                        if line.startswith('import Mathlib.'))
+    # Keep the exported terms independent of the tactic and any local .olean files.
+    if not tactic and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
+        checker = (ROOT/'Residues.lean').read_text()
+        imports = ''.join(line for line in imports.splitlines(True) if line not in checker) + checker
     source = ('import AdynatosRules\n' if tactic else imports) + OPTIONS + 'set_option linter.unusedVariables false\n'
     for row in rows.values():
         if row['status'] != 'PROVED':
