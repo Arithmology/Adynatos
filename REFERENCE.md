@@ -8,7 +8,7 @@ Adynatos converts each implication into a way to refute inconsistent hypotheses.
 
 [`theorems.py`](theorems.py) accepts a nonempty JSON object. Each key must start with an ASCII letter and contain only ASCII letters, digits or underscores. Each value is trusted Lean source using the imports in [Catalogue.lean](Catalogue.lean). See [theorem_cases.json](theorem_cases.json) for examples involving natural numbers, integers, sets and functions.
 
-With no arguments, `theorems.py` reads `theorem_cases.json`, allows three rounds and writes to `theorem_run`. Choose a fresh directory for each run. [`Probe.lean`](Probe.lean) tries increasing round limits from one to `--depth`. The first successful search records the depth and the lemmas used.
+With no arguments, `theorems.py` reads `theorem_cases.json`, allows three rounds and writes to `theorem_run`. Choose a fresh directory for each run. [`Probe.lean`](Probe.lean) tries increasing round limits from one to `--depth`. It enables cooperation on the final attempt, so the recorded depth is the first successful attempt under this schedule. It does not measure the shortest possible proof.
 
 | Output | Contents |
 |---|---|
@@ -45,6 +45,16 @@ lake env sh -ec '
 
 The tactic searches for a contradiction in the local hypotheses. It unifies typed expressions, fills other premises from available facts, checks closed decidable side conditions and feeds consequences into later rounds. It tries general patterns against the initial goal and limits further expansion to premises with a fixed head. Each round permits up to 1,800 targeted attempts, 12 candidate goals per match and 64 new facts. Each forward step tries up to 100 supported matches per fact. Rounds count successive layers, so a proof can use several independent results from the same layer. The engine is incomplete. Its rules contain no reference to the pilot problems or their answers.
 
+## Cooperative search
+
+A branch maintains a queue of new facts, a set of proposition expressions with annotations removed, and the Lean proof of each fact. It processes new facts until the queue drains, a contradiction appears or the round budget expires. It skips duplicate expressions. This is bounded saturation. Exhausting it yields `UNKNOWN`.
+
+On the last batch attempt, or directly in `adynatos`, Lean’s [Grind](https://lean-lang.org/doc/reference/latest/The--grind--tactic/) can close a goal, prove intermediate equalities, or use up to 24 short derived facts alongside the hypotheses. A query allows eight branches, three E-matching rounds and 100 instances. The search proposes up to 12 equalities among ten terms in contexts with order constraints. It also decomposes conjunctions, tests the integers 0, 1 and −1 against denied existentials and subtracts pairs of the first five input integer equations. These results enter the same queue as indexed theorems. Disjunctions and existentials in the context allow up to three nested case splits. All branches must close.
+
+The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) from elaborated integer equations. `Steps.lean` contains those proofs. The Lean tactic accepts `using Name` followed by zero-based binder positions to specialize a theorem already in scope. It can take multiple such arguments. Each specialization has a proof and leaves the original claim unchanged.
+
+`--facts` loads a trusted local export from `engine/prove.py --lean DIR --nanoda`. It checks the hashes, replays the prior export with Nanoda and recompiles its Lean sources. Only named `Certified.result` proofs enter the search. Use this flag only with trusted files, since recompilation executes Lean metaprograms. Earlier `UNKNOWN` outcomes supply no facts. Every new successful claim goes through the usual axiom audit and independent export check.
+
 ## Finding intermediate arguments
 
 Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
@@ -61,9 +71,9 @@ The [live tests](test_discovery.py) run both checkers when the toolchain is inst
 
 Run `lake env python3 -BS benchmark.py --out comparison` with a fresh directory. It saves Adynatos proofs under `proofs/` and lists solved cases and cases solved by only one configuration in `comparison.json`.
 
-The [held-out set](benchmarks/holdout.json) was fixed before these search changes. It contains 16 claims and four false controls, separate from the development examples. On Lean 4.37.0, Adynatos at depth three proved 14, up from 12 on `136c8a7`. The two additions were `offset` and `mixed`. Lean and Nanoda verified all 14 proofs. With the same imports and a limit of one million heartbeats per example, `grind` proved 8, `grind +suggestions` proved 11 and `aesop` proved 5. All four configurations left the controls unsolved.
+The [held-out set](benchmarks/holdout.json) was fixed before these search changes. It contains 16 claims and four false controls, separate from the development examples. On Lean 4.37.0 the cooperative search proved all 16 at depth three, up from 14 on `2cc67e5` and 12 on `136c8a7`. Lean and Nanoda verified all 16 proofs. With the same imports and a limit of one million heartbeats per example, `grind` proved 8, `grind +suggestions` proved 11 and `aesop` proved 5. All four configurations left the controls unsolved.
 
-Only Adynatos proved `fourth`, `mixed`, `offset`, `power_factor` and `right_inverse`. Both versions of `grind` solved the two cases Adynatos missed, `odd_cube` and `list_member`. This small comparison measures coverage on these examples. It provides no speed or general success estimate.
+Only Adynatos proved `fourth`, `mixed`, `offset`, `power_factor` and `right_inverse`. The integrated Grind step added `odd_cube` and `list_member`. This small comparison measures coverage on these examples. It provides no speed or general success estimate.
 
 ## Structured arithmetic problems
 

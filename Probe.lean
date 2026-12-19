@@ -10,7 +10,38 @@ run_cmd do
     names := names.insert b.rules[k]!.name
     dirs := dirs.insert k
   logInfo m!"Anchored {names.size} {dirs.size}"
-elab "#probe " tag:str d:num " : " t:term : command => do
+/-- Reify only polynomials in quantified integers. Opaque terms and
+    non-polynomial hypotheses stay available to the ordinary search. -/
+private def tree (xs : Array Expr) : Residues.Form Expr → Option Json
+  | .atom x => do
+    let i ← xs.idxOf? x
+    return .arr #[.str "var",toJson i]
+  | .lit n => some (toJson n)
+  | .add a b => do return .arr #[.str "+",← tree xs a,← tree xs b]
+  | .sub a b => do return .arr #[.str "-",← tree xs a,← tree xs b]
+  | .mul a b => do return .arr #[.str "*",← tree xs a,← tree xs b]
+  | .neg a => do return .arr #[.str "-",toJson 0,← tree xs a]
+  | .pow a n => do return .arr #[.str "^",← tree xs a,toJson n]
+  | .var _ => none
+
+elab "#polynomials " tag:str " : " t:term : command => do
+  let rows ← liftTermElabM do
+    let ty ← Term.elabType t
+    Term.synthesizeSyntheticMVarsNoPostponing
+    forallTelescope (← instantiateMVars ty) fun xs _ => do
+      let mut rows := #[]
+      for h in xs do
+        let some (α,l,r) := (← inferType h).eq? | continue
+        unless α.isConstOf ``Int do continue
+        let some p := tree xs (.sub (← Residues.reflectInt l 16) (← Residues.reflectInt r 16))
+          | continue
+        rows := rows.push p
+      return rows
+  let row := Json.mkObj [("id",toJson tag.getString),("polynomials",toJson rows)]
+  logInfo m!"POLYNOMIALS {row.compress}"
+
+elab "#probe " tag:str d:num seed:(adynatosSeed)* " : " t:term : command => do
+  let extra := seed.map readSeed
   let ty ← liftTermElabM do
     let ty ← Term.elabType t
     Term.synthesizeSyntheticMVarsNoPostponing
@@ -20,7 +51,7 @@ elab "#probe " tag:str d:num " : " t:term : command => do
   for i in [1:d.getNat+1] do
     route ← liftTermElabM do
       let g ← mkFreshExprMVar ty
-      let some names ← solve g.mvarId! i | return none
+      let some names ← solve g.mvarId! i (i == d.getNat) extra | return none
       let pf ← instantiateMVars g
       if pf.hasMVar then throwError "unresolved arguments"
       -- Make the proposition explicit so a printed decision can be elaborated alone.

@@ -1,0 +1,49 @@
+# Cooperative search
+
+Adynatos takes Lean statements as input. For the [four descent examples](descent.json), the input contains no substitutions, orderings, descent measures or intermediate lemmas. Each has a nearby false control. The engine found a proof for every positive claim and left every control open.
+
+| Input | Verified conclusion for positive integers | Witness for the false control |
+|---|---|---|
+| [1988 IMO problem 6](https://www.imo-official.org/problems/1988/eng.pdf) | If $a^2+b^2=k(ab+1)$ then $k$ is a square | $a=b=k=1$ satisfies the equation |
+| [Markov–Hurwitz equation](https://encyclopediaofmath.org/wiki/Hurwitz_equation) in three variables | $a^2+b^2+c^2=kabc$ is impossible for $k\ge4$ | All variables equal one and $k=3$ |
+| Four variables | $a^2+b^2+c^2+d^2=kabcd$ is impossible for $k\ge5$ | All variables equal one and $k=4$ |
+| Reversed equation with cross terms | $kuvw=u^2+v^2+w^2+uv+vw+wu$ is impossible for $k\ge7$ | All variables equal one and $k=6$ |
+
+The quotient in the first row is necessarily positive. Its formal statement denies the existence of a nonsquare positive quotient. The first two examples guided development. The last two test transfer of the same method. These are demonstrations of automation, with no claim of mathematical novelty or an estimate of performance on unseen problems.
+
+## What Adynatos discovers
+
+[Lean](../Probe.lean) extracts polynomial trees from equalities between integers. The [search](../engine/jump.py) tries each variable as the parameter and both equation orientations. It looks for a symmetric polynomial in two to four other variables, monic quadratic in each. It considers at most five variables, total degree eight, and parameter lower bounds from one through twelve. It uses the first matching plan per claim.
+
+Let $x$ be a largest positive coordinate and $P(x)=x^2+Bx+C$. Replacing $x$ by $-B-x$ keeps the equation true. Adynatos searches for another coordinate $y\le x$ with $P(y)<0$ and checks $B\le C$. It expands the inequalities using nonnegative gaps between sorted coordinates and the parameter’s distance from its proposed lower bound. Lean checks the expansions and covers every ordering, including ties.
+
+The [descent proof](../lean/Jump.lean) shows the replacement is a smaller positive integer if $C\ne0$. A sum of positive integers cannot decrease indefinitely. When $C$ is always positive the equation has no solution. Otherwise the generated lemma says a solution forces a solution on the boundary where one coordinate vanishes. For the quotient example that gives $k=t^2$ for $k\ge2$. Testing the forbidden witness $t=1$ and using Grind closes the remaining case. The same intermediate lemma is also available on the false control, where it cannot close the goal.
+
+## Cooperation and limits
+
+The [three smaller examples](cooperation.json) test different exchanges of facts.
+
+- In `squeeze`, Grind proves $a=b$ from $a\le b<a+1$. Rewriting lets the residue checker reject $a^2+a=1$ modulo two.
+- In `both_branches`, one alternative fails modulo four and the other modulo seven. One unproved alternative keeps the parent open.
+- In `joint`, subtracting the equations exposes a contradiction modulo three that neither equation has individually.
+
+The previous engine at `2cc67e5` and standalone `grind` each solved zero of these seven selected claims. The cooperative search solved all seven. All seven false controls remained open. The [original](../pilots/three_cubes/original/inputs.json) and [equivalent](../pilots/three_cubes/exact/inputs.json) versions of the seven unrestricted cube problems all returned `UNKNOWN`. They do not have the monic quadratic structure used here. The earlier [verified limits of the cofactor and congruence tests](../pilots/three_cubes/README.md#global-cofactor-test) still apply.
+
+## Reproduce
+
+From the repository root with the pinned Lean and mathlib environment, run the original holdout, the seven new examples, their controls and both cube formulations together.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/holdout.json benchmarks/descent.json benchmarks/cooperation.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json
+lake env python3 -BS recheck.py "$run/all/proofs"
+```
+
+The [structured example](structured.json) separately combines two verified factor assignment exclusions from the [existing arithmetic export](../control_evidence/Claims.lean). The second claim changes one alternative to a possible assignment, so the search leaves it open.
+
+```sh
+lake env python3 -BS theorems.py --cases benchmarks/structured.json --facts control_evidence --out "$run/reuse"
+lake env python3 -BS recheck.py "$run/reuse"
+```
+
+Read `Steps.lean` for the generated descent theorems, `Claims.lean` for the final claims and `audit.json` for proof paths. If pretty-printed terms fail to elaborate on their own, the exporter records the rendering errors and recompiles the tactic proofs. Only the final audited and replayed proofs count.

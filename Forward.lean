@@ -230,19 +230,115 @@ def transport? (g : MVarId) (eq f : Fact) : MetaM (Option Fact) := do
   unless rw.mvarIds.isEmpty && !rw.eNew.hasMVar do return none
   return some ⟨rw.eNew, ← mkEqMP rw.eqProof f.pf, (merge eq.history f.history).push "Eq.mp"⟩
 
-def proveFalse (g : MVarId) (depth : Nat) : MetaM (Option Fact) := do
+/-- A local query. Only a closed proof leaves this scope, even on a timeout.
+    Share a bounded set of derived facts in addition to local hypotheses. -/
+def grindFact? (target : Expr) (facts : Array Fact) : MetaM (Option Fact) :=
+    withoutModifyingState <| withNewMCtxDepth do
+  let params ← Grind.mkDefaultParams {
+    revert := false, abstractProof := false, branches := 8, ematch := 3, instances := 100 }
+  let mut params := params
+  for f in facts do
+    if params.extraFacts.size >= 24 then break
+    if !f.history.isEmpty && !f.ty.isForall && f.ty.approxDepth ≤ 16 then
+      params := { params with extraFacts := params.extraFacts.push f.pf }
+  let m ← mkFreshExprSyntheticOpaqueMVar target
+  let run := Grind.main m.mvarId! params
+  let result ← if (← readThe Core.Context).maxHeartbeats == 0 then
+    withCurrHeartbeats <| withTheReader Core.Context (fun c => { c with maxHeartbeats := 300000000 }) run
+    else run
+  if result.failure?.isSome then return none
+  let pf ← instantiateMVars m
+  if pf.hasMVar || pf.hasSorry then return none
+  let mut used := #[]
+  for f in facts do
+    if !f.history.isEmpty && (pf.find? (· == f.pf)).isSome then
+      used := merge used f.history
+  return some ⟨target,pf,used.push "grind"⟩
+
+/-- Cache proposition identities, not the proof terms or the derivation paths.
+    Newly discovered facts are processed on the next pass. -/
+structure Agenda where
+  seen : Std.HashSet Expr := {}
+  pending : Array Fact := #[]
+  capacity : Nat := 64
+  deriving Inhabited
+
+def Agenda.add (q : Agenda) (f : Fact) : Agenda :=
+  let key := f.ty.cleanupAnnotations
+  if q.pending.size >= q.capacity || q.seen.contains key then q else
+    { q with seen := q.seen.insert key, pending := q.pending.push f }
+
+/-- Propose relations between existing terms even when there is no explicit
+    denied conclusion. A successful query becomes ordinary input to the index,
+    equality transport and residue tests. -/
+def discover (facts front : Array Fact) (tried : IO.Ref (Std.HashSet Expr))
+    (q : Agenda) : MetaM Agenda := do
+  let mut q := q
+  for f in front do
+    -- Instantiate a forbidden witness at small constants without assuming
+    -- the witness exists. Keep the original denial for other instantiations.
+    if let some denied ← matchNot? f.ty then
+      if denied.isAppOfArity ``Exists 2 && denied.appFn!.appArg!.isConstOf ``Int then
+        let pred := denied.appArg!
+        for i in [0,1,-1] do
+          let x := toExpr (i : ℤ)
+          let ty := (mkApp pred x).headBeta
+          let pf ← withLocalDeclD `witness ty fun h => do
+            let ex ← mkAppOptM ``Exists.intro #[none,some pred,some x,some h]
+            mkLambdaFVars #[h] (mkApp f.pf ex)
+          q := q.add ⟨mkNot ty, pf, f.history.push s!"exclude witness {i}"⟩
+    if f.ty.isAppOfArity ``And 2 then
+      for proj in [``And.left, ``And.right] do
+        let pf ← mkAppM proj #[f.pf]
+        q := q.add ⟨← inferType pf, pf, f.history.push proj.toString⟩
+  -- A difference can eliminate a shared parameter. Use each unordered
+  -- pair once and never generate differences of differences.
+  let eqs := (front.filter fun f => f.history.isEmpty &&
+    f.ty.eq?.any (fun (t,_,_) => t.isConstOf ``Int)).take 5
+  for i in [:eqs.size] do
+    for j in [i+1:eqs.size] do
+      let pf ← mkAppM ``Residues.difference #[eqs[i]!.pf, eqs[j]!.pf]
+      q := q.add ⟨← inferType pf, pf, #["Adynatos.Residues.difference"]⟩
+  unless facts.any (fun f => f.history.isEmpty && (f.ty.isAppOf ``LE.le || f.ty.isAppOf ``LT.lt)) do return q
+  let mut terms := #[]
+  for f in facts do
+    if !f.history.isEmpty && f.history.back? != some "Eq.mp" then continue
+    if f.ty.isAppOf ``LE.le || f.ty.isAppOf ``LT.lt || f.ty.isAppOf ``Eq then
+      for x in [f.ty.appFn!.appArg!, f.ty.appArg!] do
+        if x.hasFVar && !terms.contains x && terms.size < 10 then
+          terms := terms.push x
+  for i in [:terms.size] do
+    for j in [i+1:terms.size] do
+      if (← tried.get).size >= 12 then return q
+      let x := terms[i]!
+      let y := terms[j]!
+      unless (← inferType x) == (← inferType y) do continue
+      let eq ← mkEq x y
+      if q.seen.contains eq || q.seen.contains (← mkEq y x) || (← tried.get).contains eq then
+        continue
+      tried.modify (·.insert eq)
+      if let some f := (← observing? (grindFact? eq facts)).join then
+        q := q.add { f with history := f.history.push "intermediate equality" }
+  return q
+
+def proveFalse (g : MVarId) (depth : Nat) (shared : Bool) : MetaM (Option Fact) := do
   let b := book.getState (← getEnv)
   let rs := b.rules
   if rs.isEmpty then throwError "import AdynatosRules to load the theorem index"
-  let mut known := #[]
+  let mut queue : Agenda := { capacity := (← getLCtx).numIndices }
   for d in ← getLCtx do
     if d.isImplementationDetail || !(← isProp d.type) then continue
     let f : Fact := ⟨d.type,d.toExpr,#[]⟩
-    if let some ok ← clash? f known then return some ok
-    known := known.push f
+    if let some ok ← clash? f queue.pending then return some ok
+    queue := queue.add f
+  let mut known := queue.pending
   let mut front := known
+  if shared then
+    if let some ok := (← observing? (grindFact? (mkConst ``False) #[])).join then return some ok
+  let tried ← IO.mkRef ({} : Std.HashSet Expr)
   let preferred ← IO.mkRef ({} : Std.HashSet Nat)
   for level in [:depth] do
+    queue := { queue with pending := #[], capacity := 64 }
     -- Only revisit old facts when a new equality appears.
     let old := known.size - front.size
     let mut remaining := 64
@@ -252,7 +348,9 @@ def proveFalse (g : MVarId) (depth : Nat) : MetaM (Option Fact) := do
       for j in [(if i < old then old else 0):known.size] do
         if remaining == 0 then break
         let some f ← transport? g eq known[j]! | continue
-        if known.any (·.ty == f.ty) then continue
+        let q := queue.add f
+        if q.pending.size == queue.pending.size then continue
+        queue := q
         if let some ok ← clash? f known then return some ok
         remaining := remaining - 1
         known := known.push f
@@ -298,10 +396,14 @@ def proveFalse (g : MVarId) (depth : Nat) : MetaM (Option Fact) := do
       let some goal ← matchNot? f.ty | continue
       if let some g ← bridge? b support goal backBudget preferred then
         if let some ok ← clash? g known then return some ok
-    let mut next : Array Fact := #[]
+    queue := { queue with pending := #[], capacity := remaining }
+    if shared then
+      queue ← discover known front tried queue
+      for f in queue.pending do
+        if let some ok ← clash? f known then return some ok
     let priority ← preferred.get
     for f in front do
-      if next.size >= remaining then break
+      if queue.pending.size >= remaining then break
       -- Prefer rules producing a premise of a possible refutation. Keep the
       -- original order within both groups and the same per-fact limit.
       let hits := (← b.focused.getMatch f.ty).reverse
@@ -313,32 +415,78 @@ def proveFalse (g : MVarId) (depth : Nat) : MetaM (Option Fact) := do
         if (r.inputs.filter (fun i => !support.contains (k,i))).size > 1 then continue
         n := n+1
         let some g ← applyAt? r slot f support k | continue
-        if known.any (fun d => d.ty == g.ty) then continue
-        if next.any (fun d => d.ty == g.ty) then continue
+        if queue.seen.contains g.ty.cleanupAnnotations then continue
         let g := { g with history := g.history.push r.id }
         if let some ok ← clash? g known then return some ok
-        if let some ok ← clash? g next then return some ok
-        next := next.push g
-        if next.size >= remaining then break
-    if next.isEmpty then break
-    known := known ++ next
-    front := next
+        if let some ok ← clash? g queue.pending then return some ok
+        queue := queue.add g
+        if queue.pending.size >= remaining then break
+    if queue.pending.isEmpty then break
+    known := known ++ queue.pending
+    front := queue.pending
+  if shared then
+    if known.any (fun f => !f.history.isEmpty) then
+      return (← observing? (grindFact? (mkConst ``False) known)).join
   return none
 
-def solve (g : MVarId) (depth : Nat) : MetaM (Option (Array String)) := do
+def explore (g : MVarId) (depth : Nat) (shared : Bool) (fuel : Nat) : MetaM (Option (Array String)) := do
   let (_,g) ← g.intros
   let g ← if (← g.withContext <| matchNot? (← g.getType)).isSome then
     pure (← g.intro1P).2 else pure g
   g.withContext do
     let t ← g.getType
-    let some result ← proveFalse g depth | return none
-    let term ← if t.isConstOf ``False then pure result.pf else mkFalseElim t result.pf
-    g.assign term
-    return some result.history
+    if let some result ← proveFalse g depth shared then
+      let term ← if t.isConstOf ``False then pure result.pf else mkFalseElim t result.pf
+      g.assign term
+      return some result.history
+    unless shared do return none
+    let fuel+1 := fuel | return none
+    -- An alternative closes only when every child has its own proof.
+    for h in ← getLCtx do
+      if h.isImplementationDetail || !(h.type.isAppOf ``Or || h.type.isAppOf ``Exists) then continue
+      let saved ← saveState
+      let mut history := #["cases " ++ h.type.getAppFn.constName!.toString]
+      let mut complete := true
+      for child in ← g.cases h.fvarId do
+        let some used ← explore child.mvarId depth shared fuel | complete := false; break
+        history := merge history used
+      if complete then return some history
+      saved.restore
+      break
+    return none
 
-elab "adynatos" n:(num)? : tactic => do
+/-- Add a separately proved intermediate theorem specialized at the original
+    binders. The proof is let-bound, never a new assumption of the result. -/
+def solve (g : MVarId) (depth : Nat) (shared := true)
+    (seeds : Array (Name × Array Nat) := #[]) : MetaM (Option (Array String)) := do
+  if seeds.isEmpty then return ← explore g depth shared (min 3 depth)
+  let (xs,sub) ← g.intros
+  let mut child := sub
+  let mut supplied := #[]
+  for (name, indices) in seeds do
+    let (id, next) ← child.withContext do
+      if indices.any (· >= xs.size) then throwError "bad intermediate argument index"
+      let pf := mkAppN (mkConst name) (indices.map fun i => mkFVar xs[i]!)
+      check pf
+      unless ← isProp (← inferType pf) do throwError "expected a proved proposition"
+      child.note `intermediate pf
+    supplied := supplied.push (name,id)
+    child := next
+  let some hist ← explore child depth shared (min 3 depth) | return none
+  let pf ← instantiateMVars (mkMVar child)
+  let used := supplied.filterMap fun (name,id) =>
+    if pf.containsFVar id then some (toString name) else none
+  return some (used ++ hist)
+
+syntax adynatosSeed := "using" ident num*
+
+def readSeed (seed : TSyntax ``adynatosSeed) : Name × Array Nat :=
+  (seed.raw[1].getId, seed.raw[2].getArgs.map (·.isNatLit?.get!))
+
+elab "adynatos" n:(num)? seed:(adynatosSeed)* : tactic => do
   let depth := n.map (·.getNat) |>.getD 3
-  let some names ← solve (← getMainGoal) depth | throwError "UNKNOWN within Adynatos search limits"
+  let extra := seed.map readSeed
+  let some names ← solve (← getMainGoal) depth true extra | throwError "UNKNOWN within Adynatos search limits"
   logInfo m!"Adynatos used {names}"
   replaceMainGoal []
 

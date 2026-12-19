@@ -10,30 +10,90 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
-from leanpipe import checked_cmd, tool, tool_env, write_json, publish, replay, require
+import jump
+from recheck import recheck
+from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
 
 MODULES = ['Catalogue','Residues','Forward','AdynatosRules','Probe']
 OPTIONS = 'set_option maxHeartbeats 0\nset_option maxRecDepth 8192\n'
 
 
-def claims_text(rows, tactic=False):
+def import_facts(folder, src, compile_one):
+    """Replay a trusted structured export, then rebuild its source locally."""
+    if folder is None:
+        return []
+    recheck(folder)
+    audit = json.loads((folder/'audit.json').read_text())
+    names = audit['roots']
+    require(all(re.fullmatch(r'Certified\.result[0-9]+', n) for n in names),
+            'expected a structured engine export')
+    for mod in [*LIB, *audit['modules'], 'Claims']:
+        require(re.fullmatch('[A-Za-z][A-Za-z0-9_]*',mod), 'invalid module name')
+        dest = 'Facts' if mod=='Claims' else mod
+        file = src/(dest+'.lean')
+        require(not file.exists(), 'conflicting module '+dest)
+        shutil.copyfile(folder/(mod+'.lean'),file)
+        compile_one(dest)
+    return names
+
+
+def propose(cases, src, compile_one, imports):
+    """Select a checked intermediate lemma from the elaborated hypotheses."""
+    batch = imports+OPTIONS+''.join(
+        f'#polynomials "{k}" : ({v})\n' for k,v in cases.items())
+    (src/'Equations.lean').write_text(batch)
+    records = [json.loads(s[12:]) for s in compile_one('Equations').splitlines()
+               if s.startswith('POLYNOMIALS ')]
+    require([r['id'] for r in records] == list(cases), 'missing polynomial records')
+    seeds = {}
+    definitions = {}
+    for rec in records:
+        seed = jump.discover(rec['polynomials'])
+        if seed is None:
+            continue
+        prop, proof = jump.emit(seed['poly'], seed['variables'], seed['plan'])
+        if prop not in definitions:
+            definitions[prop] = (f'AdynatosStep{len(definitions)}', proof)
+        seed['name'] = definitions[prop][0]
+        seeds[rec['id']] = seed
+    if seeds:
+        shutil.copyfile(ROOT/'lean/Jump.lean', src/'Jump.lean')
+        compile_one('Jump')
+        source = 'import Jump\n'+OPTIONS
+        for prop,(name,proof) in definitions.items():
+            source += f'theorem {name} : {prop} := by\n  '+proof.replace('\n','\n  ')+'\n'
+        (src/'Steps.lean').write_text(source)
+        compile_one('Steps')
+    return seeds
+
+
+def using(seed, facts):
+    prefix = ''.join(f' using {n}' for n in facts)
+    if not seed:
+        return prefix
+    return prefix + f" using {seed['name']} " + ' '.join(map(str,seed['args']))
+
+
+def claims_text(rows, tactic=False, facts=()):
     imports = ''.join(line+'\n' for line in (ROOT/'Catalogue.lean').read_text().splitlines()
                        if line.startswith('import Mathlib.'))
     # Keep the exported terms independent of the tactic and any local .olean files.
     if not tactic and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
         checker = (ROOT/'Residues.lean').read_text()
         imports = ''.join(line for line in imports.splitlines(True) if line not in checker) + checker
-    source = ('import AdynatosRules\n' if tactic else imports) + OPTIONS + 'set_option linter.unusedVariables false\n'
+    steps = 'import Steps\n' if any(r.get('seed') for r in rows.values()) else ''
+    shared = 'import Facts\n' if facts else ''
+    source = shared + steps + ('import AdynatosRules\n' if tactic else imports) + OPTIONS + 'set_option linter.unusedVariables false\n'
     for row in rows.values():
         if row['status'] != 'PROVED':
             continue
-        proof = f"by adynatos {row['depth']}" if tactic else row['term'].replace('\n','\n  ')
+        proof = f"by adynatos {row['depth']}{using(row.get('seed'),facts)}" if tactic else row['term'].replace('\n','\n  ')
         name = row['theorem']
         source += f"\ntheorem {name} : {row['statement']} :=\n  {proof}\n#print axioms {name}\n"
     return source
 
 
-def search(cases, depth, out):
+def search(cases, depth, out, facts_dir=None):
     require(type(depth) is int and depth >= 1, 'positive round limit required')
     require(isinstance(cases,dict) and cases and all(
         re.fullmatch('[a-zA-Z][a-zA-Z0-9_]*',k) and isinstance(v,str) and v.strip()
@@ -51,8 +111,13 @@ def search(cases, depth, out):
         for mod in MODULES:
             shutil.copyfile(ROOT/(mod+'.lean'), src/(mod+'.lean'))
             log += compile_one(mod)
-        queries = 'import Probe\n'+OPTIONS+''.join(
-            f'#probe "{k}" {depth} : ({v})\n' for k,v in cases.items())
+        facts = import_facts(facts_dir,src,compile_one)
+        imports = 'import Probe\n' + ('import Facts\n' if facts else '')
+        seeds = propose(cases,src,compile_one,imports)
+        if seeds:
+            imports += 'import Steps\n'
+        queries = imports+OPTIONS+''.join(
+            f'#probe "{k}" {depth}{using(seeds.get(k),facts)} : ({v})\n' for k,v in cases.items())
         (src/'Requests.lean').write_text(queries)
         print('Searching',len(cases),'claims',flush=True)
         log += compile_one('Requests')
@@ -63,6 +128,8 @@ def search(cases, depth, out):
         for record in records:
             key = record.pop('id')
             row = dict(statement=cases[key],status='UNKNOWN')
+            if key in seeds:
+                row['seed'] = seeds[key]
             if record['depth']:
                 name = 'AdynatosClaim_'+key
                 names.append(name)
@@ -71,7 +138,7 @@ def search(cases, depth, out):
         audit = dict(roots=[],lean='NO_CLAIMS',nanoda='NO_CLAIMS')
         if names:
             claims = src/'Claims.lean'
-            claims.write_text(claims_text(rows))
+            claims.write_text(claims_text(rows,facts=facts))
             # Some dependent terms use notation that does not round-trip. In that case
             # replay the tactic from its local sources, with exactly the same checks.
             test = subprocess.run([lean,'-j2','-s131072','Claims.lean'],cwd=src,env=env,
@@ -79,10 +146,10 @@ def search(cases, depth, out):
             tactic = test.returncode != 0
             if tactic:
                 (src/'term_rendering.log').write_bytes(test.stdout)
-                claims.write_text(claims_text(rows,True))
+                claims.write_text(claims_text(rows,True,facts))
             audit = replay(src,[],names,True,libraries=[])
             audit['proof_format'] = 'lean_tactic' if tactic else 'lean_terms'
-        audit.update(round_limit=depth,results=rows,proved=len(names),unknown=len(cases)-len(names))
+        audit.update(round_limit=depth,facts=facts,results=rows,proved=len(names),unknown=len(cases)-len(names))
         write_json(src/'audit.json',audit)
         write_json(src/'inputs.json',cases)
         publish(src,out)
@@ -93,8 +160,9 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cases', type=Path, default=ROOT/'theorem_cases.json',
                    help='trusted local Lean source in a JSON object')
+    p.add_argument('--facts',type=Path,help='trusted local proof directory from engine/prove.py --lean --nanoda')
     p.add_argument('--depth',type=int,default=3)
     p.add_argument('--out',type=Path,default=Path('theorem_run'))
     a = p.parse_args()
-    report = search(json.loads(a.cases.read_text()),a.depth,a.out.resolve())
+    report = search(json.loads(a.cases.read_text()),a.depth,a.out.resolve(),a.facts)
     print(report['proved'],'PROVED,',report['unknown'],'UNKNOWN.')

@@ -5,6 +5,9 @@ import Mathlib.Data.Nat.Prime.Basic
    Atoms range independently. Indexed terms share one assignment on both sides. -/
 namespace Adynatos.Residues
 
+/-- Project two equalities onto a common difference before residue search. -/
+theorem difference {a b c d : ℤ} (h : a=b) (g : c=d) : a-c=b-d := by rw [h,g]
+
 inductive Form (α : Type) where
   | atom (x : α)
   | var (i : Nat)
