@@ -1,0 +1,133 @@
+# Adynatos reference
+
+Start with the [installation and quickstart](README.md#install). Run the shell commands below from the repository root.
+
+## Theorem search
+
+Adynatos converts each implication into a way to refute inconsistent hypotheses. If a theorem proves B from A, then evidence for A and a denial of B give a contradiction. An equivalence supplies both directions. All original hypotheses, parameters and typeclass requirements stay in the proof.
+
+[`theorems.py`](theorems.py) accepts a nonempty JSON object. Each key must start with an ASCII letter and contain only ASCII letters, digits or underscores. Each value is trusted Lean source using the imports in [Catalogue.lean](Catalogue.lean). See [theorem_cases.json](theorem_cases.json) for examples involving natural numbers, integers, sets and functions.
+
+With no arguments, `theorems.py` reads `theorem_cases.json`, allows three rounds and writes to `theorem_run`. Choose a fresh directory for each run. [`Probe.lean`](Probe.lean) tries increasing round limits from one to `--depth`. The first successful search records the depth and the lemmas used.
+
+| Output | Contents |
+|---|---|
+| `inputs.json` | Claims supplied to the search |
+| `audit.json` | Per-claim results, round limit, proof format and checker results |
+| `search.log` | Lean search output, including the individual probe records |
+| `Claims.lean` | The successful theorems, if any |
+| `proof.ndjson.gz` | Exported declarations for replay when at least one proof succeeds |
+
+The exporter first tries ordinary Lean proof terms. If the printed expressions do not elaborate independently, it can replay the tactic from the supplied local Lean sources. Both forms must pass Lean and Nanoda. Only propositional extensionality, classical choice and quotient soundness are permitted as axioms. A run with no successful proofs records `NO_CLAIMS` for both checkers.
+
+## Use the tactic in Lean
+
+The tactic introduces the hypotheses and searches for a contradiction. This example builds the modules in an isolated directory and proves that a prime natural number exceeds its integer square root.
+
+```sh
+scratch=$(mktemp -d)
+cp Catalogue.lean Residues.lean Forward.lean AdynatosRules.lean "$scratch/"
+cat > "$scratch/Example.lean" <<'LEAN'
+import AdynatosRules
+set_option maxHeartbeats 0 in
+example (n : ℕ) (h : n.Prime) (denied : ¬ n.sqrt < n) : False := by
+  adynatos 2
+LEAN
+lake env sh -ec '
+  cd "$1"
+  export LEAN_PATH=".:$LEAN_PATH"
+  for mod in Catalogue Residues Forward AdynatosRules; do
+    lean -o "$mod.olean" "$mod.lean"
+  done
+  lean Example.lean
+' sh "$scratch"
+```
+
+The tactic searches for a contradiction in the local hypotheses. It unifies typed expressions, fills other premises from available facts, checks closed decidable side conditions and feeds consequences into later rounds. It tries general patterns against the initial goal and limits further expansion to premises with a fixed head. Each round permits up to 1,800 targeted attempts, 12 candidate goals per match and 64 new facts. Each forward step tries up to 100 supported matches per fact. Rounds count successive layers, so a proof can use several independent results from the same layer. The engine is incomplete. Its rules contain no reference to the pilot problems or their answers.
+
+## Finding intermediate arguments
+
+Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
+
+For integer equalities, the engine also looks for a modulus from 2 through 16 for which the sides have disjoint possible residues. It handles addition, subtraction, multiplication, negation and powers with literal exponents through 32. It treats unsupported terms and subexpressions beyond depth 16 as arbitrary integers. Repeated occurrences may receive independent residues. This can miss contradictions. The [Lean checker](Residues.lean) proves that the computed sets contain every possible residue. Only disjoint sets justify rejection. The same test applies to equalities obtained by chaining other rules.
+
+The [live tests](test_discovery.py) run both checkers when the toolchain is installed. They cover the earlier missed cases, set images, composite expressions, false claims and an invalid certificate.
+
+## Structured arithmetic problems
+
+[`engine/prove.py`](engine/prove.py) also accepts structured arithmetic problems such as [balances.json](balances.json). This interface uses problem-specific certificates. Its inputs and result names differ from those of `theorems.py`.
+
+For a preliminary check using only Python, generate the certificates and run the [separate verifier](engine/check.py).
+
+```sh
+run=$(mktemp -d)
+python3 -BS engine/prove.py balances.json "$run/results.json"
+python3 -BS engine/check.py balances.json "$run/results.json"
+```
+
+For formal evidence, request Lean proofs and Nanoda verification together. Only cases with a verified exclusion appear as `IMPOSSIBLE`. Unresolved cases remain `UNKNOWN`.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS engine/prove.py balances.json "$run/report.json" --lean "$run/formal" --nanoda
+lake env python3 -BS recheck.py "$run/formal"
+```
+
+## Verify or rebuild
+
+[`recheck.py`](recheck.py) verifies the file hashes and replays a saved export in Nanoda without running Lean or the search. Pass the directory explicitly. The default is the earlier `evidence` directory. The inventory has its own replay command.
+
+```sh
+lake env python3 -BS recheck.py one_round
+lake env python3 -BS recheck.py theorem_evidence
+lake env python3 -BS recheck.py counterexamples
+lake env python3 -BS catalogue.py
+```
+
+To rebuild the inventory from the Lean sources, choose a fresh destination.
+
+```sh
+new=$(mktemp -d)
+lake env python3 -BS catalogue.py --build "$new/inventory"
+```
+
+For a custom toolchain, an optional untracked `local.json` can supply `bin` (the directory of the toolchain executables) and `LEAN_PATH` (the search path for Lean modules, including mathlib and its dependencies). Omit this file when using the Lake environment above.
+
+## Development results
+
+**The original development run** produced 7 proofs in one round and 20 with up to three rounds on the same 20 development examples. All four false claims stayed UNKNOWN in both runs. [Lean and Nanoda verified counterexamples to all four](counterexamples/Claims.lean) separately. The examples were selected to develop the engine and measure chaining. They give no estimate of success on unseen research problems.
+
+[All 20 standalone proofs](theorem_evidence/Claims.lean) · [Proof paths](theorem_evidence/audit.json) · [One-round run](one_round/audit.json) · [Catalogue summary](inventory/audit.json)
+
+## Coverage
+
+| What was measured | Count |
+|---|---:|
+| Public, non-internal mathlib theorems in the pinned imports | 29,446 |
+| Eligible theorem names across 473 modules | 15,627 |
+| Checked directions, using each equivalence twice | 21,492 |
+| Distinct sources with a concrete premise for forward search | 14,444 |
+| Two-rule proofs in the bounded composition test | 17,849 |
+| Distinct ordered pairs of theorem names | 16,412 |
+| Distinct theorem names appearing on either side | 13,951 |
+| Theorem names used in the 20 practical proofs | 27 |
+
+The selection covers 11,109 theorems with an explicit proposition hypothesis and 5,865 with an outer equivalence. There are 1,347 in both groups. The [machine-readable catalogue](inventory/catalogue.json) lists each direction, source module, premise count, proof name and any successful link. Directions 0, 1 and 2 mean implication, forward equivalence and reverse equivalence. A follow value indexes the next rule from zero.
+
+The first check constructs and certifies a contradiction for each rule given its premises and a denial of its conclusion. The composition test uses a first theorem with arbitrary parameters and passes its conclusion to a different theorem with one explicit proof premise. The search tries up to 64 candidates per direction and records the first qualifying match. It filters out repeated conclusions, returns to a premise, bare proposition patterns and several trivial transformations. A total of 1,676 names lacked a recorded combination in this test. Others may be reachable with a different search.
+
+**The counts include changes of representation.** The three most frequent second theorems account for 5,182 combinations. Excluding them leaves 12,667 combinations involving 10,286 names. The 39,341 inventory proofs establish that the generated rules and compositions type-check. Their mathematical usefulness depends on the goal. Nanoda checked all 83,449 declarations in the export, including dependencies.
+
+## Sum of three cubes
+
+The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seven targets. For each target and every finite list of positive moduli, a single triple satisfies all the congruences simultaneously. That triple may depend on the list. The pilot leaves all seven unrestricted equations unresolved. See also the [earlier additive constraints](Additive.md) and [their derivation](Method.md).
+
+## Changelog
+
+### 2026-12-19
+
+- [Global cofactor bounds](https://github.com/Arithmology/Adynatos/pull/3) strengthened a necessary condition in the three-cubes pilot. [The pilot results](pilots/three_cubes/README.md#global-cofactor-test) show what the new test rules out and where it falls short.
+- [Intermediate premises and modular contradictions](https://github.com/Arithmology/Adynatos/pull/1) added backward search for missing premises and a Lean checker for disjoint integer residues.
+- [Initial import](https://github.com/Arithmology/Adynatos/commit/d78a5e1f7a1572540343c5f673f85773e4c71a33) included the theorem engine, proof catalogue, structured arithmetic certificates and three-cubes pilot.
+
+[Full commit history](https://github.com/Arithmology/Adynatos/commits/main/)

@@ -1,78 +1,104 @@
-# Adynatos · Reusing theorems to prove impossibility
+# Adynatos
 
-Adynatos converts each implication into a way to refute inconsistent hypotheses. If a theorem proves B from A, then evidence for A and a denial of B give a contradiction. An equivalence supplies both directions. All original hypotheses, parameters and typeclass requirements stay in the proof.
+Adynatos helps Lean users prove that hypotheses contradict one another by chaining theorems from mathlib.
 
-**The original development run** produced 7 proofs in one round and 20 with up to three rounds on the same 20 development examples. All four false claims stayed UNKNOWN in both runs. [Lean and Nanoda verified counterexamples to all four](counterexamples/Claims.lean) separately. The examples were selected to develop the engine and measure chaining. They give no estimate of success on unseen research problems.
+## Why Adynatos?
 
-For example, the engine combined `Even.add` with `Nat.not_even_iff_odd.mpr` to refute the claim that two even natural numbers can have an odd sum. This is the proof it emitted, with the variables renamed for clarity.
+Use Adynatos when you can state what should be impossible but don’t know which lemmas will prove it. Lean’s [`grind` tactic](https://lean-lang.org/doc/reference/latest/The--grind--tactic/) is a natural first step for a single goal in the editor. Adynatos can search a batch of claims against [15,627 mathlib theorems](REFERENCE.md#coverage), report which lemmas it used and save proofs for independent checking with Nanoda.
 
-```lean
-example : ∀ a b : ℕ, Even a → Even b → Odd (a+b) → False :=
-  fun _ _ ha hb oddSum => Nat.not_even_iff_odd.mpr oddSum (Even.add ha hb)
-```
+Search runs locally without a language model or network access. It does not look for counterexamples. **`UNKNOWN` means the search found no proof within its limits.** The claim could be true or false.
 
-[All 20 standalone proofs](theorem_evidence/Claims.lean) · [Proof paths](theorem_evidence/audit.json) · [One-round run](one_round/audit.json) · [Catalogue summary](inventory/audit.json)
+## Demonstration
 
-## Coverage
-
-| What was measured | Count |
-|---|---:|
-| Public, non-internal mathlib theorems in the pinned imports | 29,446 |
-| Eligible theorem names across 473 modules | 15,627 |
-| Checked directions, using each equivalence twice | 21,492 |
-| Distinct sources with a concrete premise for forward search | 14,444 |
-| Two-rule proofs in the bounded composition test | 17,849 |
-| Distinct ordered pairs of theorem names | 16,412 |
-| Distinct theorem names appearing on either side | 13,951 |
-| Theorem names used in the 20 practical proofs | 27 |
-
-The selection covers 11,109 theorems with an explicit proposition hypothesis and 5,865 with an outer equivalence. There are 1,347 in both groups. The [machine-readable catalogue](inventory/catalogue.json) lists each direction, source module, premise count, proof name and any successful link. Directions 0, 1 and 2 mean implication, forward equivalence and reverse equivalence. A follow value indexes the next rule from zero.
-
-The first check constructs and certifies a contradiction for each rule given its premises and a denial of its conclusion. The composition test uses a first theorem with arbitrary parameters and passes its conclusion to a different theorem with one explicit proof premise. The search tries up to 64 candidates per direction and records the first qualifying match. It filters out repeated conclusions, returns to a premise, bare proposition patterns and several trivial transformations. A total of 1,676 names lacked a recorded combination in this test. Others may be reachable with a different search.
-
-**The counts include changes of representation.** The three most frequent second theorems account for 5,182 combinations. Excluding them leaves 12,667 combinations involving 10,286 names. The 39,341 inventory proofs establish that the generated rules and compositions type-check. Their mathematical usefulness depends on the goal. Nanoda checked all 83,449 declarations in the export, including dependencies.
-
-## Finding intermediate arguments
-
-Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
-
-For integer equalities, the engine also looks for a modulus from 2 through 16 for which the sides have disjoint possible residues. It handles addition, subtraction, multiplication, negation and powers with literal exponents through 32. It treats unsupported terms and subexpressions beyond depth 16 as arbitrary integers. Repeated occurrences may receive independent residues. This can miss contradictions. The [Lean checker](Residues.lean) proves that the computed sets contain every possible residue. Only disjoint sets justify rejection. The same test applies to equalities obtained by chaining other rules.
-
-The [live tests](test_discovery.py) run both checkers when the toolchain is installed. They cover the earlier missed cases, set images, composite expressions, false claims and an invalid certificate.
-
-## Use it
-
-From this directory, supply trusted local Lean propositions as a JSON object following [theorem_cases.json](theorem_cases.json). The input is Lean source and is elaborated as code. No model or network call is involved. Choose fresh output directories.
-
-```sh
-python3 -BS theorems.py --cases theorem_cases.json --depth 3 --out new_run
-python3 -BS recheck.py new_run
-```
-
-Each successful claim is emitted in `Claims.lean`. The exporter first tries ordinary Lean proof terms. If the printed expressions do not elaborate independently, it can replay the tactic from the supplied local Lean sources. Both forms must pass Lean and Nanoda. All 20 saved proofs are ordinary terms using mathlib alone. UNKNOWN means the search failed to find a proof within its limits.
-
-For direct use from Lean, compile `Catalogue.lean`, `Residues.lean`, `Forward.lean` and `AdynatosRules.lean` in order in a clean directory on LEAN_PATH, then use the tactic.
+Can two even natural numbers have an odd sum? `Even.add` proves the sum is even. Given the assumption that the sum is odd, `Nat.not_even_iff_odd.mpr` proves it cannot be even. The [quickstart](#quickstart) produces this proof in `Claims.lean`.
 
 ```lean
-import AdynatosRules
-set_option maxHeartbeats 0 in
-example (n : ℕ) (h : n.Prime) (denied : ¬ n.sqrt < n) : False := by
-  adynatos 2
+theorem AdynatosClaim_even_odd : ∀ a b : ℕ, Even a → Even b → Odd (a+b) → False :=
+  fun a b a_1 a_2 a_3 => Nat.not_even_iff_odd.mpr a_3 (Even.add a_1 a_2)
 ```
 
-The tactic searches for a contradiction in the local hypotheses. It unifies typed expressions, fills other premises from available facts, checks closed decidable side conditions and feeds consequences into later rounds. It tries general patterns against the initial goal and limits further expansion to premises with a fixed head. Each round permits up to 1,800 targeted attempts, 12 candidate goals per match and 64 new facts. Each forward step tries up to 100 supported matches per fact. Rounds count successive layers, so a proof can use several independent results from the same layer. The engine is incomplete. Its rules contain no reference to the pilot problems or their answers.
+## Status
 
-## Verify or rebuild
+Adynatos is experimental research software maintained by [Mikko Kotila](https://github.com/mikkokotila). The [package version](lakefile.toml) is 0.1.0. There are no tagged releases. See the [changelog](REFERENCE.md#changelog).
+
+The commands below were tested on macOS (Apple silicon) with Python 3.15.2, Lean 4.37.0, leanexport 3.1.0 and nanoda_bin 0.4.31. Other platforms are unverified.
+
+## Install
+
+You need Git, access to this repository, Python 3.10 or later and [Elan](https://lean-lang.org/install/) on your `PATH`. Lake uses the [pinned Lean toolchain](lean-toolchain), which includes leanexport and Nanoda. These commands fetch the pinned mathlib revision and cache just the imports used here and their dependencies.
 
 ```sh
-python3 -BS catalogue.py
-python3 -BS recheck.py one_round
-python3 -BS recheck.py theorem_evidence
-python3 -BS recheck.py counterexamples
-python3 -BS -m unittest discover
-python3 -BS catalogue.py --build new_inventory
+git clone https://github.com/Arithmology/Adynatos.git
+cd Adynatos
+MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+lake exe cache get Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq \
+  Mathlib.Data.Nat.Prime.Basic Mathlib.Data.Nat.Sqrt Mathlib.Tactic.Linarith \
+  Mathlib.Tactic.LinearCombination Mathlib.Tactic.Positivity Mathlib.Tactic.Ring
 ```
 
-The first four commands replay the saved exports with Nanoda. The last rebuilds the catalogue from Lean. An optional, untracked `local.json` can set machine-specific tool paths. Use Lean 4.37.0, mathlib at the revision in [lakefile.toml](lakefile.toml), leanexport 3.1.0, nanoda_bin 0.4.31 and Python 3.10 or later. Set PATH and LEAN_PATH for the local binaries and mathlib, or use a matching Lake environment. The permitted axioms are propositional extensionality, classical choice and quotient soundness.
+## Quickstart
 
-The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seven open cases. A verified proof shows that each case passes every finite set of fixed modular tests on the equations. All seven unrestricted cases remain open. See also the [earlier additive constraints](Additive.md).
+Run from the repository root. **Use only trusted input.** Lean elaborates the strings in the JSON file as code.
+
+```sh
+run=$(mktemp -d)
+printf '%s\n' '{"even_odd":"∀ a b : ℕ, Even a → Even b → Odd (a+b) → False"}' > "$run/cases.json"
+lake env python3 -BS theorems.py --cases "$run/cases.json" --depth 2 --out "$run/proof"
+```
+
+```text
+Searching 1 claims
+Lean checked Claims
+Nanoda checking exported declarations
+1 PROVED, 0 UNKNOWN.
+```
+
+Run `cat "$run/proof/Claims.lean"` to read the proof. The adjacent `audit.json` lists the lemmas, search depth and both checkers’ verdicts.
+
+## Usage
+
+Run the [24 example claims](theorem_cases.json), then ask Nanoda to check the saved export again without repeating the search. Expect `20 PROVED, 4 UNKNOWN.` The [four counterexamples](counterexamples/Claims.lean) were proved separately.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS theorems.py --cases theorem_cases.json --depth 3 --out "$run/batch"
+lake env python3 -BS recheck.py "$run/batch"
+```
+
+- `--cases` takes a JSON object mapping names to Lean propositions. To prove an implication, supply the premises and the negation of the conclusion as hypotheses leading to `False`.
+- `--depth` sets the maximum number of rounds. The default is three. Each round can use facts derived in earlier rounds.
+- `--out` needs a new or empty directory. If every result is `UNKNOWN`, there is no proof to replay.
+
+The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open.
+
+## Help
+
+- **Questions** — Ask in [GitHub Issues](https://github.com/Arithmology/Adynatos/issues).
+- **Bugs** — [Open an issue](https://github.com/Arithmology/Adynatos/issues/new) with a minimal input, the command, tool versions and the result you expected and observed.
+- **Security** — [Open an issue](https://github.com/Arithmology/Adynatos/issues/new) asking for private contact. Include no sensitive details. Share the report only once a private channel is established.
+
+## Contributing
+
+Contributions are welcome, especially small examples of missed proofs and tests that catch incorrect results. See the [contribution guide](CONTRIBUTING.md).
+
+## License
+
+[MIT License](LICENSE)
+
+## Citation
+
+If you use Adynatos in your research, please cite the software. The reference and BibTeX below come from [CITATION.cff](CITATION.cff). No DOI is listed for this version.
+
+Kotila, M. (2026). Adynatos (Version 0.1.0) [Computer software]. https://github.com/Arithmology/Adynatos
+
+```bibtex
+@software{Kotila_Adynatos_2026,
+author = {Kotila, Mikko},
+license = {MIT},
+month = dec,
+title = {{Adynatos}},
+url = {https://github.com/Arithmology/Adynatos},
+version = {0.1.0},
+year = {2026}
+}
+```
