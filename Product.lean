@@ -170,15 +170,14 @@ def FullResult (k : ℤ) := TheoremFor k ∧
   ∀ x y z : ℤ, x^3+y^3+z^3=k →
     204 < |x+y+z| ∧ Distributed |x+y+z| |(x+y)*(y+z)*(z+x)|
 
-theorem certified {k : ℤ} (plan : Pilot k) (test : contentTest k=true)
-    (win : window k 204=true) : FullResult k := by
-  have res := mainResult plan test win
-  refine ⟨res,?_⟩
-  let R (s n : ℤ) := 204 < |s| ∧ Distributed |s| |n|
+theorem onSplit {k : ℤ} (plan : Pilot k) (P : ℤ → ℤ → Prop)
+    (step : ∀ K s a b c, (K=k ∨ K= -k) → Split K s a b c → P s (a*b*c)) :
+    ∀ x y z : ℤ, x^3+y^3+z^3=k → P |x+y+z| |(x+y)*(y+z)*(z+x)| := by
+  let R (s n : ℤ) := P |s| |n|
   have oriented {K x y u : ℤ} (sg : K=k ∨ K= -k) (hx : 0≤x) (hy : 0≤y)
       (eq : x^3+y^3-u^3=K) : R (x+y-u) ((u-x)*(u-y)*(x+y)) := by
     have cone := toCone plan sg hx hy eq
-    have ans := (res.2 K x y u sg cone).2
+    have ans := step _ _ _ _ _ sg (splitCone cone)
     obtain ⟨_,_,_,xu,yu,uu,_⟩ := cone
     have ha : 0<u-x := by omega
     have hb : 0<u-y := by omega
@@ -208,5 +207,10 @@ theorem certified {k : ℤ} (plan : Pilot k) (test : contentTest k=true)
     exact pair y z x (by omega) yz
   rw [show x+y+z=z+x+y by ring,show (x+y)*(y+z)*(z+x)=(z+x)*(x+y)*(y+z) by ring]
   exact pair z x y (by omega) (by omega)
+
+theorem certified {k : ℤ} (plan : Pilot k) (test : contentTest k=true)
+    (win : window k 204=true) : FullResult k :=
+  ⟨mainResult plan test win, onSplit plan (fun s N => 204<s ∧ Distributed s N)
+    (fun _ _ _ _ _ sg h => distribute plan test win sg h)⟩
 
 end SignedCubes

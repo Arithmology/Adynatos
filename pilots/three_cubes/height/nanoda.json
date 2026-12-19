@@ -1,0 +1,31 @@
+{
+  "use_stdin": true,
+  "num_threads": 2,
+  "stack_size_bytes": 67108864,
+  "nat_extension": true,
+  "string_extension": true,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "print_success_message": true,
+  "pp_declars": [
+    "SignedCubes.height_114",
+    "ThreeCubes.survivors_114",
+    "SignedCubes.height_390",
+    "ThreeCubes.survivors_390",
+    "SignedCubes.height_627",
+    "ThreeCubes.survivors_627",
+    "SignedCubes.height_633",
+    "ThreeCubes.survivors_633",
+    "SignedCubes.height_732",
+    "ThreeCubes.survivors_732",
+    "SignedCubes.height_921",
+    "ThreeCubes.survivors_921",
+    "SignedCubes.height_975",
+    "ThreeCubes.survivors_975"
+  ],
+  "pp_to_stdout": true
+}

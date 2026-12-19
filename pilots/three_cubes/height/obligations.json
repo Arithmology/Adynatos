@@ -1,0 +1,51 @@
+{
+  "114": {
+    "status": "UNKNOWN",
+    "remaining": "exclude all exact factorizations or find a solution",
+    "theorem": "SignedCubes.height_114",
+    "bound": 411264,
+    "limitation": "ThreeCubes.survivors_114"
+  },
+  "390": {
+    "status": "UNKNOWN",
+    "remaining": "exclude all exact factorizations or find a solution",
+    "theorem": "SignedCubes.height_390",
+    "bound": 463104,
+    "limitation": "ThreeCubes.survivors_390"
+  },
+  "627": {
+    "status": "UNKNOWN",
+    "remaining": "exclude all exact factorizations or find a solution",
+    "theorem": "SignedCubes.height_627",
+    "bound": 507456,
+    "limitation": "ThreeCubes.survivors_627"
+  },
+  "633": {
+    "status": "UNKNOWN",
+    "remaining": "exclude all exact factorizations or find a solution",
+    "theorem": "SignedCubes.height_633",
+    "bound": 507456,
+    "limitation": "ThreeCubes.survivors_633"
+  },
+  "732": {
+    "status": "UNKNOWN",
+    "remaining": "exclude all exact factorizations or find a solution",
+    "theorem": "SignedCubes.height_732",
+    "bound": 523584,
+    "limitation": "ThreeCubes.survivors_732"
+  },
+  "921": {
+    "status": "UNKNOWN",
+    "remaining": "exclude all exact factorizations or find a solution",
+    "theorem": "SignedCubes.height_921",
+    "bound": 546624,
+    "limitation": "ThreeCubes.survivors_921"
+  },
+  "975": {
+    "status": "UNKNOWN",
+    "remaining": "exclude all exact factorizations or find a solution",
+    "theorem": "SignedCubes.height_975",
+    "bound": 561600,
+    "limitation": "ThreeCubes.survivors_975"
+  }
+}
