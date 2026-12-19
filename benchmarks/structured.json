@@ -1,0 +1,4 @@
+{
+  "either_assignment": "Adynatos.Assigned 2 3 10 ∨ Adynatos.Assigned 4 13 351 → False",
+  "control_assignment": "Adynatos.Assigned 2 3 10 ∨ Adynatos.Assigned 2 7 6 → False"
+}

@@ -1,0 +1,10 @@
+{
+  "quotient_square": "∀ a b k : ℤ, 0<a → 0<b → 0<k → a^2+b^2=(a*b+1)*k → ¬ (∃ t : ℤ, k=t^2) → False",
+  "markov": "∀ a b c k : ℤ, 0<a → 0<b → 0<c → 4≤k → a^2+b^2+c^2=k*a*b*c → False",
+  "four_variables": "∀ a b c d k : ℤ, 0<a → 0<b → 0<c → 0<d → 5≤k → a^2+b^2+c^2+d^2=k*a*b*c*d → False",
+  "cross_terms": "∀ k u v w : ℤ, 7≤k → 0<u → 0<v → 0<w → k*u*v*w=u^2+v^2+w^2+u*v+v*w+w*u → False",
+  "control_four": "∀ a b c d k : ℤ, 0<a → 0<b → 0<c → 0<d → 4≤k → a^2+b^2+c^2+d^2=k*a*b*c*d → False",
+  "control_cross": "∀ k u v w : ℤ, 6≤k → 0<u → 0<v → 0<w → k*u*v*w=u^2+v^2+w^2+u*v+v*w+w*u → False",
+  "control_quotient": "∀ a b k : ℤ, 0<a → 0<b → 0<k → a^2+b^2=(a*b+1)*k → False",
+  "control_markov": "∀ a b c k : ℤ, 0<a → 0<b → 0<c → 3≤k → a^2+b^2+c^2=k*a*b*c → False"
+}

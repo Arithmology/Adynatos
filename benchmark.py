@@ -34,8 +34,12 @@ def baseline(cases, tactic):
     return set(cases) - missed
 
 
-def compare(out):
-    cases = json.loads((ROOT/'benchmarks/holdout.json').read_text())
+def compare(out, inputs):
+    cases = {}
+    for path in inputs:
+        batch = json.loads(path.read_text())
+        require(not cases.keys() & batch.keys(), 'duplicate benchmark case in '+str(path))
+        cases.update(batch)
     controls = {k for k in cases if k.startswith('control_')}
     audit = search(cases, 3, out/'proofs')
     solved = {'adynatos': {k for k,r in audit['results'].items() if r['status'] == 'PROVED'}}
@@ -54,6 +58,9 @@ def compare(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True, help='fresh output directory')
-    output = parser.parse_args().out.resolve()
+    parser.add_argument('--cases', type=Path, nargs='+', default=[ROOT/'benchmarks/holdout.json'],
+                        help='one or more trusted Lean proposition sets')
+    args = parser.parse_args()
+    output = args.out.resolve()
     require(not output.exists(), 'choose a fresh output directory')
-    compare(output)
+    compare(output, args.cases)

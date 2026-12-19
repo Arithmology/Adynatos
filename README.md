@@ -66,10 +66,11 @@ lake env python3 -BS recheck.py "$run/batch"
 ```
 
 - `--cases` takes a JSON object mapping names to Lean propositions. To prove an implication, supply the premises and the negation of the conclusion as hypotheses leading to `False`.
+- `--facts` accepts a trusted local structured proof bundle. Adynatos rechecks the export and recompiles its proofs before using them.
 - `--depth` sets the maximum number of rounds. The default is three. Each round can use facts derived in earlier rounds.
 - `--out` needs a new or empty directory. If every result is `UNKNOWN`, there is no proof to replay.
 
-The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open.
+The [cooperative search examples](benchmarks/README.md) include unbounded integer descent, case splits and the reuse of verified arithmetic proofs. Search runs locally with Lean’s `grind` tactic. The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open.
 
 ## Help
 

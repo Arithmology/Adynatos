@@ -1,0 +1,8 @@
+{
+  "squeeze": "∀ a b : ℤ, a≤b → b<a+1 → a^2+b=1 → False",
+  "both_branches": "∀ a b : ℤ, (a^4+b^4=7 ∨ a^3-b^3=4) → False",
+  "joint": "∀ x y u v : ℤ, x^3+y^3=3*u+1 → x+y=3*v → False",
+  "control_squeeze": "∀ a b : ℤ, a≤b → b<a+1 → a^2+b=2 → False",
+  "control_branch": "∀ a b : ℤ, (a^4+b^4=7 ∨ a^3-b^3=1) → False",
+  "control_joint": "∀ x y u v : ℤ, x^3+y^3=3*u+1 → x+y=3*v+1 → False"
+}
