@@ -1,0 +1,140 @@
+"""Coverage, branch reuse and failure modes for finite alternatives."""
+from itertools import product
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from theorems import ROOT, search, tool_env
+import exhaustive
+import jump
+import patterns
+import tangent
+import tangent_cover
+from pilots.three_cubes import primitive
+
+
+class CaseSearch(unittest.TestCase):
+    def test_signed_domain(self):
+        for target in [29,-29]:
+            poly = {'aaa':1,'bbb':1,'':-target}
+            node = exhaustive.search(poly,[160],root=True)
+            self.assertTrue(node['closed'])
+            self.assertEqual(node['values'],[1,-1,29,-29])
+            linear = jump.add({node['x']:1},node['f'],-1)
+            self.assertEqual(jump.add(jump.multiply(linear,node['quotient']),
+                                      {'':node['constant']}),poly)
+            partial = exhaustive.search(poly,[2],root=True)
+            self.assertFalse(partial['closed'])
+            with self.assertRaisesRegex(ValueError,'unresolved'):
+                exhaustive.emit(poly,'ab',partial)
+        self.assertFalse(exhaustive.search({'aaa':1,'bbb':1},[160],root=True)['closed'])
+        self.assertIsNone(exhaustive.discover([['^',['var',0],12]]))
+
+    def test_integer_bounds(self):
+        for a,b,n in product([1,3],range(-5,6),range(0,9)):
+            node = exhaustive.squares({'aa':a,'a':b,'':-n},'a')
+            roots = {x for x in range(-16,17) if a*x*x+b*x==n}
+            self.assertTrue(roots<=set(node.get('values',[])))
+        self.assertIsNone(exhaustive.squares({'aa':1,'bb':-1},'ab'))
+        self.assertIsNone(exhaustive.squares({'aa':1,'ab':1,'bb':1},'ab'))
+
+    def test_primitive_split(self):
+        for d in (3,5,7):
+            poly = {'u'*d:1,'v'*d:1}
+            plan = exhaustive.primitive_split(poly)
+            self.assertEqual((plan['r'],plan['c'],plan['n']),(-1,d,d-1))
+            linear = {'u':1,'v':1}
+            self.assertEqual(jump.multiply(linear,plan['q']),poly)
+            self.assertEqual(jump.add(jump.multiply(linear,plan['t']),{'v'*(d-1):d}),plan['q'])
+        self.assertIsNone(exhaustive.primitive_split({'uu':1,'vv':1}))
+        self.assertIsNone(exhaustive.primitive_split({'uu':1,'uv':2,'vv':1}))
+        for k in (3,6,24):
+            self.assertIsNone(primitive.plan(k))
+        for k in json.loads((ROOT/'targets.json').read_text()):
+            self.assertEqual(len(primitive.plan(k)['exceptions']),3)
+
+    def test_every_cell(self):
+        a = (1,1,1)
+        for k in [*json.loads((ROOT/'targets.json').read_text()),282]:
+            plan = patterns.search(a,k)
+            u,w = plan['views']
+            m = plan['modulus']
+            def label(v,x):
+                p = v['p']
+                return sum(1<<i for i,t in enumerate(x) if not t%p) if v['zeros'] else x[0]%p
+            self.assertEqual({(label(u,x),label(w,x)) for x in plan['points']},
+                             set(product(u['labels'],w['labels'])))
+            for x in plan['points']:
+                self.assertNotEqual(tangent.form(a,x),k)
+                self.assertEqual((tangent.form(a,x)-k)%m,0)
+                self.assertTrue(all(tangent.blocked(a,x,h,m) for h in tangent.axes(2)))
+        self.assertEqual(tangent.form(a,(-5,4,7)),282)
+        self.assertEqual(tangent_cover.search(282)['remaining'],[])
+        self.assertIsNone(patterns.search(a,114,moduli=((2,2),(2,4))))
+
+
+ENV = tool_env()
+
+
+@unittest.skipUnless(all(shutil.which(x,path=ENV['PATH']) for x in
+                         ('lean','leanexport','nanoda_bin')), 'requires both proof checkers')
+class CaseProofs(unittest.TestCase):
+    def test_end_to_end(self):
+        cases = json.loads((ROOT/'benchmarks/exhaustive.json').read_text())
+        cases['two_norms'] = '∀ x y u v : ℤ, (x^2-34*y^2+1)*(u^2+17-221*v^2)=0 → False'
+        cases['control_norms'] = cases['two_norms'].replace('+1)', '+9)')
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/'proofs'
+            audit = search(cases,3,out)
+            trace = json.loads((out/'exhaustive.json').read_text())
+        self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
+        for key,row in audit['results'].items():
+            if key.startswith('control_'):
+                self.assertEqual(row['status'],'UNKNOWN',key)
+                self.assertFalse(trace[key][0]['plan']['closed'],key)
+                self.assertNotIn('seed',row)
+            else:
+                self.assertEqual(row['status'],'PROVED',key)
+                self.assertEqual(row['seed']['method'],'exhaustive')
+                self.assertIn(row['seed']['name'],row['used'])
+        self.assertEqual([c['rule'] for c in trace['two_norms'][0]['plan']['children']],['norm','norm'])
+
+    def test_proper_cover(self):
+        # The result must also hold on a level containing a real solution.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/'proofs'
+            primitive.submit([114,282],out)
+            audit = json.loads((out/'audit.json').read_text())
+            self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
+            self.assertEqual(audit['results']['114']['statement'],'SignedCubes.ProperCover 114')
+            goals = json.loads((out/'obligations.json').read_text())
+            self.assertEqual(goals['114']['status'],'UNKNOWN')
+            self.assertEqual(goals['282']['status'],'UNKNOWN')
+
+    def test_deleted_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for mod in ['Catalogue','Residues','lean/Jump','lean/Quotient','lean/Exhaustive',
+                        'lean/Tangent','lean/TangentCover','lean/Patterns']:
+                src = ROOT/(mod+'.lean')
+                shutil.copy(src,tmp)
+                subprocess.run(['lean','-j2','-o',src.stem+'.olean',src.name],cwd=tmp,env=ENV,check=True)
+            trial = patterns.search((1,1,1),114)
+            _,prop,proof = patterns.claim('trial',trial)
+            src = ('import Patterns\nset_option maxHeartbeats 0\nset_option maxRecDepth 100000\n'
+                   'example : '+prop+' := by\n  '+proof+'\n'
+                   'example : Adynatos.Coverage.signedTest (-29) [1,-1,29,-29]=true := by decide +kernel\n')
+            altered = [src.replace(',29,-29]',',29]'),src.replace('true,[1, 2, 4]','true,[1, 2]',1),
+                       src.replace(tangent.vector(trial['points'][0]),'(0,0,0)')]
+            for case in [src,*altered]:
+                proc = subprocess.run(['lean','--stdin'],text=True,input=case,cwd=tmp,
+                                      env=ENV,capture_output=True)
+                self.assertEqual(proc.returncode,int(case!=src),proc.stdout)
+                if case!=src:
+                    self.assertIn('decide',proc.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()
