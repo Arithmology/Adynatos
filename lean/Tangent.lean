@@ -117,18 +117,20 @@ theorem plane (a x h : V) : dot h (direction a x h)=0 := by
   dsimp only
   ring
 
-private theorem divide {a x v : V} (ok : Exact a x (scale 3 v)) : Exact a x v := by
+theorem unscale {a x v : V} {c : ℤ} (hc : c≠0)
+    (ok : Exact a x (scale c v)) : Exact a x v := by
   obtain ⟨hd,h,di,dj,dl⟩ := ok
-  have den : form a (scale 3 v)=27*form a v := by unfold form scale; ring
-  have num : polar a (scale 3 v) x=9*polar a v x := by unfold polar scale; ring
+  have den : form a (scale c v)=c^3*form a v := by unfold form scale; ring
+  have num : polar a (scale c v) x=c^2*polar a v x := by unfold polar scale; ring
   rw [den] at hd
-  rw [show polar a x (scale 3 v)=3*polar a x v by unfold polar scale; ring] at h
+  rw [show polar a x (scale c v)=c*polar a x v by unfold polar scale; ring] at h
   have cancel (t : ℤ)
-      (p : form a (scale 3 v) ∣ 3*polar a (scale 3 v) x*(3*t)) :
+      (p : form a (scale c v) ∣ 3*polar a (scale c v) x*(c*t)) :
       form a v ∣ 3*polar a v x*t := by
-    rw [den,num,show 3*(9*polar a v x)*(3*t)=27*(3*polar a v x*t) by ring] at p
-    exact Int.dvd_of_mul_dvd_mul_left (by decide : (27:ℤ)≠0) p
-  exact ⟨by omega,by omega,cancel _ di,cancel _ dj,cancel _ dl⟩
+    rw [den,num,show 3*(c^2*polar a v x)*(c*t)=c^3*(3*polar a v x*t) by ring] at p
+    exact Int.dvd_of_mul_dvd_mul_left (pow_ne_zero 3 hc) p
+  exact ⟨right_ne_zero_of_mul hd,(mul_eq_zero.mp h).resolve_left hc,
+    cancel _ di,cancel _ dj,cancel _ dl⟩
 
 /-- Remove all common powers of three, with no bound on direction size. -/
 theorem normalize {a x v : V} {k : ℤ} (test : filterTest a k=true) (eq : form a x=k)
@@ -144,7 +146,7 @@ theorem normalize {a x v : V} {k : ℤ} (test : filterTest a k=true) (eq : form 
   let z : V := (w.1/3,w.2.1/3,w.2.2/3)
   have back : scale 3 z=w := by
     ext <;> simp only [scale,z] <;> omega
-  have sub : Exact a x z := divide (by rw [back];exact good)
+  have sub : Exact a x z := unscale (c:=3) (by decide) (by rw [back];exact good)
   have size : |27*form a z|=n := by
     rw [← hw,← show form a (scale 3 z)=27*form a z by unfold form scale; ring,back]
   rw [abs_mul,abs_of_pos (by decide : (0:ℤ)<27)] at size
@@ -202,6 +204,26 @@ private theorem delta {D B k w u : ℤ} (dk : 3∣k) (db : 9∣B+k)
 def Shift (x y : V) (k : ℤ) :=
   y.1-x.1 ≡ k [ZMOD 9] ∧ y.2.1-x.2.1 ≡ k [ZMOD 9] ∧ y.2.2-x.2.2 ≡ k [ZMOD 9]
 
+theorem alignment {a x w : V} {k : ℤ} (test : filterTest a k=true)
+    (check : shiftTest a k=true) (eq : form a x=k) (good : Exact a x w) (nz : w.1%3≠0) :
+    3∣k ∧ form a w%9=3*(w.1%3) ∧ ∃ e : ℤ, ∃ z : V, e^2=1 ∧ w=scale e x+scale 3 z := by
+  obtain ⟨i,j⟩ := necessary test eq good
+  have row := useTest check x
+  simp only [(formRed a x).eq,eq,ne_eq,not_true_eq_false,ite_false] at row
+  have mem : w.1%3 ∈ ([1,2] : List ℤ) := by simp; omega
+  obtain ⟨dk,hd,hx⟩ := of_decide_eq_true (List.all_eq_true.mp row _ mem)
+  have den : form a w%9=3*(w.1%3) := by
+    rw [← (formRed a w).eq]
+    simpa only [red,← j,← i] using hd
+  -- The mixed term vanishes by tangency. The square of w ± x contributes a factor nine.
+  refine ⟨dk,den,?_⟩
+  · simp only [red] at hx
+    rcases hx with h|h
+    · refine ⟨1,((w.1-x.1)/3,(w.2.1-x.2.1)/3,(w.2.2-x.2.2)/3),by decide,?_⟩
+      ext <;> simp only [scale,Prod.fst_add,Prod.snd_add] <;> omega
+    · refine ⟨-1,((w.1+x.1)/3,(w.2.1+x.2.1)/3,(w.2.2+x.2.2)/3),by decide,?_⟩
+      ext <;> simp only [scale,Prod.fst_add,Prod.snd_add] <;> omega
+
 theorem shiftedMove {a x v : V} {k : ℤ} (test : filterTest a k=true)
     (check : shiftTest a k=true) (eq : form a x=k) (ok : Exact a x v) :
     ∃ y, scale (form a v) y = scale (form a v) x - scale (3*polar a v x) v ∧
@@ -220,21 +242,7 @@ theorem shiftedMove {a x v : V} {k : ℤ} (test : filterTest a k=true)
     · linear_combination c^3*hl
     · linear_combination c^3*hm
     · linear_combination c^3*hn
-  have row := useTest check x
-  simp only [(formRed a x).eq,eq,ne_eq,not_true_eq_false,ite_false] at row
-  have mem : w.1%3 ∈ ([1,2] : List ℤ) := by simp; omega
-  obtain ⟨dk,hd,hx⟩ := of_decide_eq_true (List.all_eq_true.mp row _ mem)
-  have den : form a w%9=3*(w.1%3) := by
-    rw [← (formRed a w).eq]
-    simpa only [red,← j,← i] using hd
-  -- The mixed term vanishes by tangency. The square of w ± x contributes a factor nine.
-  obtain ⟨e,z,he,hz⟩ : ∃ e : ℤ, ∃ z : V, e^2=1 ∧ w=scale e x+scale 3 z := by
-    simp only [red] at hx
-    rcases hx with h|h
-    · refine ⟨1,((w.1-x.1)/3,(w.2.1-x.2.1)/3,(w.2.2-x.2.2)/3),by decide,?_⟩
-      ext <;> simp only [scale,Prod.fst_add,Prod.snd_add] <;> omega
-    · refine ⟨-1,((w.1+x.1)/3,(w.2.1+x.2.1)/3,(w.2.2+x.2.2)/3),by decide,?_⟩
-      ext <;> simp only [scale,Prod.fst_add,Prod.snd_add] <;> omega
+  obtain ⟨dk,den,e,z,he,hz⟩ := alignment test check eq good nz
   have db : 9∣polar a w x+k := by
     refine ⟨polar a z x,?_⟩
     have ortho := good.2.1

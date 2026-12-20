@@ -148,6 +148,7 @@ The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seve
 
 ### 2026-12-20
 
+- [Eliminating tangent directions](pilots/three_cubes/README.md#which-tangent-moves-survive) uses exact division to derive a finite divisor test. It excludes all 49 tested normals on three levels and leaves the seven representation problems open.
 - [Descent with variable divisors](benchmarks/README.md#descent-with-variable-divisors) proved six of nine selected claims. The [tangent pilot](pilots/three_cubes/README.md#integral-tangent-moves) checks exact nonlinear moves and a necessary displacement condition.
 
 ### 2026-12-19
