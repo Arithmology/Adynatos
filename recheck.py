@@ -13,7 +13,7 @@ sys.path.insert(0,str(ROOT/'engine'))
 from leanpipe import AXIOMS,tool,tool_env,require,printed_root
 
 
-def recheck(folder):
+def recheck(folder, *, quiet=False):
     folder=folder.resolve()
     manifest={}
     for line in (folder/'SHA256SUMS').read_text().splitlines():
@@ -42,7 +42,9 @@ def recheck(folder):
     require(f"Checked {audit['declarations']} declarations with no errors" in msg,'declaration count')
     for root in roots:
         require(printed_root(msg,root),'missing proof '+root)
-    print(msg)
+    if not quiet:
+        print(msg)
+    return data
 
 
 if __name__=='__main__':

@@ -1,0 +1,6 @@
+version: 1
+unknowns: {a: natural, b: natural}
+constraints:
+  - even(a)
+  - even(b)
+goal: {prove: even(a + b)}

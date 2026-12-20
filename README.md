@@ -38,6 +38,27 @@ lake exe cache get Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq \
   Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.LinearAlgebra.FiniteDimensional.Basic
 ```
 
+## Declare a problem
+
+Write a [version 1 manifest](REFERENCE.md#problem-manifests) in JSON or YAML. For example, can $x^2-34y^2=-1$ hold for integers? Give Adynatos the equation and ask it to rule out every solution.
+
+```sh
+run=$(mktemp -d)
+cat > "$run/pell.json" <<'JSON'
+{
+  "version": 1,
+  "unknowns": {"x": "integer", "y": "integer"},
+  "constraints": ["x^2-34*y^2=-1"],
+  "goal": {"impossible": true}
+}
+JSON
+python3 -BS manifest.py compile_manifest "$run/pell.json"
+lake env python3 -BS manifest.py manifest "$run/pell.json" --out "$run/proof"
+lake env python3 -BS manifest.py verify "$run/pell.json" --out "$run/proof"
+```
+
+The first command shows the variable mapping and the exact Lean statement. Check it against your question. Search returns `PROVED` or `UNKNOWN`. Successful replay reports `valid: true` and `binding: against_input`. For a positive assertion, use the [even sum example](benchmarks/even.yaml). See the [100 previously solved problems](benchmarks/README.md#one-hundred-impossibility-problems) for the limits of the search.
+
 ## Quickstart
 
 Run from the repository root. **Use only trusted input.** Lean elaborates the strings in the JSON file as code.

@@ -2,6 +2,47 @@
 
 Start with the [installation and quickstart](README.md#install). Run the shell commands below from the repository root.
 
+## Problem manifests
+
+[manifest.py](manifest.py) implements the integer and natural number subset of the [Nietslov v1 declaration](https://github.com/Arithmology/Nietslov/pull/143) with two Adynatos goals. A document has one goal. Keep prose, proof hints, solutions and search limits outside it. Unknown or duplicate keys, unsupported domains and unsupported expressions fail compilation. The direct Lean interface remains available separately.
+
+```yaml
+version: 1
+unknowns: {a: natural, b: natural}
+constraints:
+  - even(a)
+  - even(b)
+goal: {prove: even(a + b)}
+```
+
+The compiler introduces a denial of the conclusion for `prove`. The resulting claim is `∀ a b : ℕ, Even a → Even b → ¬ Even (a+b) → False`. Use `goal: {impossible: true}` to refute the constraints directly. This goal requires at least one constraint. A single assignment satisfying all constraints would refute an impossibility claim.
+
+| Field | Accepted input |
+|---|---|
+| `version` | Integer 1 |
+| `given` | Integer constants of magnitude below $2^{63}$, inclusive ranges such as `1..n` and nonempty lists of up to 256 integers |
+| `unknowns` | A mapping from names to `natural` (includes zero), or to `integer`, `positive_integer`, finite lists, ranges or named finite domains. Use one arithmetic type per document. |
+| `definitions` | Named scalar expressions such as `q: {value: x^2 + y^2}`. Only earlier definitions are in scope. |
+| `constraints` | Up to 256 formulas, all required |
+| `goal` | `{prove: "formula"}` or `{impossible: true}` |
+
+Names start with an ASCII letter and contain up to 24 ASCII letters, digits or underscores. Domain, predicate and logical operator names are reserved. Up to 256 names may appear. Use explicit multiplication, parentheses, `+`, `*`, `^` with a literal or given exponent from 0 to 32, and integer `-`. Natural subtraction is rejected to avoid accidental truncation. Use `= != < <= > >=`, `even(x)`, `odd(x)`, `divides(d,x)`, `prime(n)` for naturals, and `not`, `and`, `or`. Use at most 256 tokens per expression. Only this grammar reaches the Lean emitter. Indexed families, general functions, optimization and counting are unsupported.
+
+JSON uses the standard library. For YAML, install PyYAML 6 in a virtual environment and omit the Python `-S` flag. Use lowercase booleans. Tags, aliases and multiple documents are rejected.
+
+```sh
+run=$(mktemp -d)
+python3 -m venv "$run/env"
+"$run/env/bin/python" -m pip install 'PyYAML>=6,<7'
+"$run/env/bin/python" -B manifest.py compile_manifest benchmarks/even.yaml
+lake env "$run/env/bin/python" -B manifest.py manifest benchmarks/even.yaml --out "$run/proof"
+lake env "$run/env/bin/python" -B manifest.py verify benchmarks/even.yaml --out "$run/proof"
+```
+
+The Python functions `compile_manifest(doc)`, `manifest(doc, out, depth=3)` and `verify(doc, out)` use parsed mappings. The CLI accepts a file. For a named batch, use `--batch` on each command or call `compile_batch(docs)` and pass `batch=True` to search and replay. Retain the batch order. Input and compiled text each have a 2 MiB limit. Only search accepts `--depth`.
+
+Replay uses the pinned toolchain. It compiles the original declarations again, exports the expected propositions in a fresh directory, matches the start of the proof export byte for byte and checks each proved theorem's type against its exported target expression. Target names bind the case key and the SHA-256 digest of the parsed declaration in sorted compact JSON. Whitespace outside formula strings is immaterial. Nanoda checks the proof. Replay never runs Lean source from the evidence directory. `valid` applies only to the proved entries. An all-unknown run has no proof to verify.
+
 ## Theorem search
 
 Adynatos converts each implication into a way to refute inconsistent hypotheses. If a theorem proves B from A, then evidence for A and a denial of B give a contradiction. An equivalence supplies both directions. All original hypotheses, parameters and typeclass requirements stay in the proof.

@@ -64,8 +64,8 @@ def printed_root(output,name):
     return re.search(r'^theorem '+re.escape(name)+r'(?=\s*[:({\[])',output,re.M) is not None
 
 
-def replay(src,modules,names,nanoda=True,threads=2,libraries=LIB):
-    """Compile from text with no reused local objects, then export only the named roots."""
+def replay(src,modules,names,nanoda=True,threads=2,libraries=LIB,*,prefix=()):
+    """Compile from text and export optional target definitions before the proof roots."""
     env=tool_env()
     lean=tool('lean',env)
     if nanoda:
@@ -103,7 +103,7 @@ def replay(src,modules,names,nanoda=True,threads=2,libraries=LIB):
         write_json(src/'nanoda.json',cfg)
         raw=src/'proof.ndjson'
         with raw.open('wb') as f:
-            checked_cmd([exporter,'Claims','--',*names],src,env,stdout=f)
+            checked_cmd([exporter,'Claims','--',*prefix,*names],src,env,stdout=f)
         with raw.open('rb') as f:
             info['export']=json.loads(f.readline())['meta']
         with raw.open('rb', buffering=0) as f:
