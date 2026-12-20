@@ -1,0 +1,21 @@
+{
+  "level_114_neg": "∀ x y : ℤ, x^3+y^3+(-94)^3=114 → False",
+  "level_114_pos": "∀ x y : ℤ, x^3+y^3+(3623)^3=114 → False",
+  "level_390_neg": "∀ x y : ℤ, x^3+y^3+(-113)^3=390 → False",
+  "level_390_pos": "∀ x y : ℤ, x^3+y^3+(544)^3=390 → False",
+  "level_627_neg": "∀ x y : ℤ, x^3+y^3+(-235)^3=627 → False",
+  "level_627_pos": "∀ x y : ℤ, x^3+y^3+(104)^3=627 → False",
+  "level_633_neg": "∀ x y : ℤ, x^3+y^3+(-5)^3=633 → False",
+  "level_633_pos": "∀ x y : ℤ, x^3+y^3+(415)^3=633 → False",
+  "level_732_neg": "∀ x y : ℤ, x^3+y^3+(-179)^3=732 → False",
+  "level_732_pos": "∀ x y : ℤ, x^3+y^3+(1378)^3=732 → False",
+  "level_921_neg": "∀ x y : ℤ, x^3+y^3+(-179)^3=921 → False",
+  "level_921_pos": "∀ x y : ℤ, x^3+y^3+(31)^3=921 → False",
+  "level_975_neg": "∀ x y : ℤ, x^3+y^3+(-362)^3=975 → False",
+  "level_975_pos": "∀ x y : ℤ, x^3+y^3+(226)^3=975 → False",
+  "fifth": "∀ x y : ℤ, x^5+y^5=1208 → False",
+  "seventh": "∀ x y : ℤ, x^7+y^7= -1234 → False",
+  "control_282": "∀ x y : ℤ, x^3+y^3+(-5)^3=282 → False",
+  "control_fifth": "∀ x y : ℤ, x^5+y^5=1267 → False",
+  "control_seventh": "∀ x y : ℤ, x^7+y^7= -2059 → False"
+}
