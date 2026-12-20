@@ -105,9 +105,13 @@ def using(seed, facts):
     return prefix + f" using {seed['name']} " + ' '.join(map(str,seed['args']))
 
 
+def math_imports():
+    return ''.join(line+'\n' for line in (ROOT/'Catalogue.lean').read_text().splitlines()
+                   if line.startswith('import Mathlib.'))
+
+
 def claims_text(rows, tactic=False, facts=()):
-    imports = ''.join(line+'\n' for line in (ROOT/'Catalogue.lean').read_text().splitlines()
-                       if line.startswith('import Mathlib.'))
+    imports = math_imports()
     # Keep the exported terms independent of the tactic and any local .olean files.
     has_residues = any(r.get('seed',{}).get('method') in ('dilation','exhaustive') for r in rows.values())
     if not tactic and not has_residues and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
@@ -125,7 +129,11 @@ def claims_text(rows, tactic=False, facts=()):
     return source
 
 
-def search(cases, depth, out, facts_dir=None):
+def targets_text(targets):
+    return math_imports() + OPTIONS + ''.join(f'def {k} : Prop := {v}\n' for k,v in targets.items())
+
+
+def search(cases, depth, out, facts_dir=None, *, targets=None, declarations=None):
     require(type(depth) is int and depth >= 1, 'positive round limit required')
     require(isinstance(cases,dict) and cases and all(
         re.fullmatch('[a-zA-Z][a-zA-Z0-9_]*',k) and isinstance(v,str) and v.strip()
@@ -169,8 +177,13 @@ def search(cases, depth, out, facts_dir=None):
             rows[key] = row
         audit = dict(roots=[],lean='NO_CLAIMS',nanoda='NO_CLAIMS')
         if names:
+            header = ''
+            if targets:
+                (src/'Targets.lean').write_text(targets_text(targets))
+                compile_one('Targets')
+                header = 'import Targets\n'
             claims = src/'Claims.lean'
-            claims.write_text(claims_text(rows,facts=facts))
+            claims.write_text(header + claims_text(rows,facts=facts))
             # Some dependent terms use notation that does not round-trip. In that case
             # replay the tactic from its local sources, with exactly the same checks.
             test = subprocess.run([lean,'-j2','-s131072','Claims.lean'],cwd=src,env=env,
@@ -178,12 +191,14 @@ def search(cases, depth, out, facts_dir=None):
             tactic = test.returncode != 0
             if tactic:
                 (src/'term_rendering.log').write_bytes(test.stdout)
-                claims.write_text(claims_text(rows,True,facts))
-            audit = replay(src,[],names,True,libraries=[])
+                claims.write_text(header + claims_text(rows,True,facts))
+            audit = replay(src,[],names,True,libraries=[],prefix=targets or ())
             audit['proof_format'] = 'lean_tactic' if tactic else 'lean_terms'
         audit.update(round_limit=depth,facts=facts,results=rows,proved=len(names),unknown=len(cases)-len(names))
         write_json(src/'audit.json',audit)
         write_json(src/'inputs.json',cases)
+        if declarations is not None:
+            write_json(src/'manifests.json', declarations)
         publish(src,out)
         return audit
 
