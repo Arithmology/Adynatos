@@ -16,6 +16,34 @@ The [pilot proof](Primitive.lean) supplies the choice of pairs. Modulo 9, all th
 
 The [general search](../../engine/exhaustive.py) finds $Q=(u+v)(u-2v)+3v^2$. A common prime divisor of $L,Q$ must divide 3 or both $u,v$. Both options are impossible. The [general proof](../../lean/CoprimeCases.lean) works with any remainder $Cv^n$ whose coefficient is coprime to the linear factor. The remaining gap is to exclude the proper factorizations or reconstruct a solution. The control $(-5,4,7)$ for 282 already satisfies the condition, since $4^3+7^3=11\cdot37$.
 
+## Which factorizations can be eliminated?
+
+**Every solution would have $|x|, |y|, |z|>1000$.** For each of the seven targets, the [interval proof](CubeRange.lean) covers every $z$ from $-1000$ through $1000$ and all integers $x,y$. Symmetry gives the claim for each coordinate. This interval was chosen to test the proof pipeline. It sets no search record.
+
+**For arbitrary coordinates**, the [allocation rule](../../lean/ForcedPrimes.lean) strengthens the cyclic cover above. Every positive divisor of $Q$ is $1\bmod 3$. In particular, every full prime power in $LQ$ with prime $2\bmod 3$ must go into $L$. A prime $p$ outside the allowed class makes cubing injective modulo $p$. If $p$ divided $Q$, then $u^3\equiv(-v)^3\pmod p$ would give $p\mid u+v$, contradicting coprimality. The proof works for every odd prime degree.
+
+The exact test uses $N=|k-z^3|$, $d=|x+y|$ and $w=|x-y|$. Even when $x,y$ share a factor,
+
+$$d\mid N,\quad d\equiv N\pmod6,\quad 4N=d(d^2+3w^2).$$
+
+For $N>0$, the last identity gives $0<d^3\le4N$. The [general checker](../../lean/DivisorRange.lean) verifies that the proposed range reaches every possible divisor and checks the only possible nonnegative square root at each one. The pilot also proves the residue filters modulo 7 and 9 before using them to skip coordinates.
+
+The [automatic search](../../engine/forced.py) uses a related argument on [14 selected cases](../../benchmarks/forced.json), two per target. Each residual passes the binary equation modulo every integer from 2 through 256 and admits a coprime split obeying the prime restriction. For example, $114-(-94)^3=22\cdot37759$. The factors 2 and 11 force $22\mid d$. Of the six positive multiples within the bound, only 22 divides $N$. It requires $w^2=50184$, strictly between $224^2$ and $225^2$. The same search proves $x^5+y^5\ne1208$ and $x^7+y^7\ne-1234$. The three solvable controls remain UNKNOWN.
+
+**There are also arbitrarily large excluded coordinates.** The [family proof](../../lean/FactorWindow.lean) takes $r=10p$ with a sufficiently large prime $p\equiv2\pmod3$. It chooses a root $z^3\equiv k\pmod r$ with $2|z|\le r$. Since $k$ is not a cube, $|z|$ grows without bound as $p$ grows. Then $r\mid d$ but $r^3>4N$. The residual still admits a coprime split $N=ab$ with $a,b>1$ and $a^2\le b$. That split need not pass the stronger prime or residue tests. This argument proves that for every bound there is an excluded coordinate beyond it. Other coordinates remain open, even after imposing all the necessary conditions.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/primitive.py --out "$run/allocations"
+lake env python3 -BS pilots/three_cubes/windows.py --out "$run/windows"
+lake env python3 -BS pilots/three_cubes/windows.py --interval 1000 --out "$run/interval"
+lake env python3 -BS theorems.py --cases benchmarks/forced.json --out "$run/proofs"
+for part in allocations windows interval proofs
+do
+  lake env python3 -BS recheck.py "$run/$part"
+done
+```
+
 ### Why zero surviving planes is insufficient
 
 For 114, 390 and 732, Lean proves that requiring every solution to have an exact direction in a tested plane is equivalent to ruling out every solution. The [coverage rule](../../lean/Exhaustive.lean) gives this equivalence for any family whose members are already excluded. The same 49 planes are excluded for **282**, yet $(-5)^3+4^3+7^3=282$. This disproves the general inference from no moves to no solutions.

@@ -1,4 +1,5 @@
 import CoprimeCases
+import ForcedPrimes
 import Patterns
 
 namespace SignedCubes
@@ -10,6 +11,7 @@ set_option maxHeartbeats 3200000
 def Proper (k x y z : ℤ) := ∃ g u v : ℤ,
   0<g ∧ x=g*u ∧ y=g*v ∧ u.natAbs.Coprime v.natAbs ∧
   1< |u+v| ∧ 1<u^2-u*v+v^2 ∧ k-z^3=g^3*((u+v)*(u^2-u*v+v^2)) ∧
+  Adynatos.Forced.Allocation 3 (u+v) (u^2-u*v+v^2) ∧
   Whole (u+v) (u^2-u*v+v^2) ∧ NoPrimePower ((u+v)*(u^2-u*v+v^2)) ∧ NoPrimePower (k-z^3)
 
 def ProperCover (k : ℤ) := ∀ x y z : ℤ, x^3+y^3+z^3=k →
@@ -57,7 +59,9 @@ theorem properCover {k t : ℤ} (res : t=1 ∨ t=2)
       ring
     have wholePair := split u v prim cop
     have size : 1 < |u^2-u*v+v^2| := Q.trans_le (le_abs_self _)
-    exact ⟨g,u,v,hg,hu,hv,prim,L,Q,fq,wholePair,noPrimePower wholePair L size (dvd_refl _),
+    have allocation := Adynatos.Forced.allocate Nat.prime_three (by decide)
+      wholePair.1 (by omega) (by ring)
+    exact ⟨g,u,v,hg,hu,hv,prim,L,Q,fq,allocation,wholePair,noPrimePower wholePair L size (dvd_refl _),
       noPrimePower wholePair L size (by rw [fq]; exact dvd_mul_left _ _)⟩
   have choose (x y z : ℤ) (eq : x^3+y^3+z^3=k)
       (sg : (0<x ∧ 0<y) ∨ (x<0 ∧ y<0)) : Proper k x y z ∨ Proper k y z x := by

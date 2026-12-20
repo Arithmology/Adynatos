@@ -98,6 +98,8 @@ The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) f
 
 If the descent attempts fail, the batch driver looks for [exhaustive alternatives](benchmarks/README.md#exhaustive-arithmetic-cases). It can derive a finite set of signed divisors, bound a coordinate by completing squares, or split a zero product. The search saves partial trees in `exhaustive.json` when it finds a partition. Only a complete tree can supply a lemma to Lean. The final verdict comes from `audit.json`.
 
+For equal odd powers $x^n+y^n=N$ with nonzero constant $N$, the [next search](engine/forced.py) finds primes dividing $N$ for which raising to the $n$th power permutes the residues. Their product $r$ must divide $x+y$. Lean verifies $|x+y|^n\le 2^{n-1}|N|$ and checks every possible multiple of $r$ against consecutive values of the right parity for $|x-y|$. The batch driver recognizes degrees 3, 5 and 7. It tries primes up to 1,024 and at most 128 multiples. If those limits prevent complete coverage, the method provides no proof. See the [examples and replay commands](pilots/three_cubes/README.md#which-factorizations-can-be-eliminated).
+
 ## Finding intermediate arguments
 
 Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.

@@ -32,7 +32,8 @@ git clone https://github.com/Arithmology/Adynatos.git
 cd Adynatos
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
 lake exe cache get Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq \
-  Mathlib.Data.Nat.Prime.Basic Mathlib.Data.Nat.Sqrt Mathlib.Tactic.Linarith \
+  Mathlib.Data.Nat.Prime.Basic Mathlib.Data.Nat.Sqrt Mathlib.FieldTheory.Finite.Basic \
+  Mathlib.Tactic.Linarith \
   Mathlib.Tactic.LinearCombination Mathlib.Tactic.Positivity Mathlib.Tactic.Ring \
   Mathlib.Algebra.Order.Ring.Abs Mathlib.Algebra.Order.BigOperators.Group.Finset \
   Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.LinearAlgebra.FiniteDimensional.Basic

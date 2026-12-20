@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
 import dilation
 import exhaustive
+import forced
 import jump
 import quotient
 from recheck import recheck
@@ -71,6 +72,9 @@ def propose(cases, src, compile_one, imports):
             if trace:
                 partitions[rec['id']] = trace
         if seed is None:
+            method = forced
+            seed = forced.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -87,6 +91,8 @@ def propose(cases, src, compile_one, imports):
         if 'exhaustive' in methods:
             methods.add('quotient')
         modules.extend(m for m in ['Dilation','Quotient','Exhaustive'] if m.lower() in methods)
+        if 'forced' in methods:
+            modules.extend(['Forced','Sweep'])
         for mod in modules:
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)

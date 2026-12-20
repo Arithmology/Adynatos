@@ -53,7 +53,7 @@ def claim(row):
 def submit(ks,out):
     libs = {m:ROOT/(m+'.lean') for m in ['Catalogue','Residues']}
     libs.update({m:ROOT/'lean'/(m+'.lean') for m in
-                 ['Jump','Quotient','Exhaustive','Tangent','TangentCover','Patterns','CoprimeCases']})
+                 ['Jump','Quotient','Exhaustive','Tangent','TangentCover','Patterns','CoprimeCases','Forced','ForcedPrimes']})
     libs['Primitive'] = Path(__file__).with_name('Primitive.lean')
     rows,claims,goals = {},{},{}
     for k in ks:
