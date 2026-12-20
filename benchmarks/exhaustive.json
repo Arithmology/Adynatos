@@ -1,0 +1,14 @@
+{
+  "two_cubes": "∀ x y : ℤ, x^3+y^3=29 → False",
+  "fourth_difference": "∀ x y : ℤ, x^4-y^4=31 → False",
+  "quadratic_form": "∀ x y : ℤ, x^2+23*y^2=29 → False",
+  "cubic_with_square": "∀ x y z : ℤ, x^3+y^3+(x+y)*z^2=13 → False",
+  "nested_product": "∀ x y z : ℤ, x*y*(x^2+y^2+z^2)=13 → False",
+  "shifted_product": "∀ x y : ℤ, x^2*y^2-x^2-y^2=108 → False",
+  "control_two_cubes": "∀ x y : ℤ, x^3+y^3=28 → False",
+  "control_fourth_difference": "∀ x y : ℤ, x^4-y^4=65 → False",
+  "control_quadratic_form": "∀ x y : ℤ, x^2+23*y^2=27 → False",
+  "control_cubic_with_square": "∀ x y z : ℤ, x^3+y^3+(x+y)*z^2=10 → False",
+  "control_nested_product": "∀ x y z : ℤ, x*y*(x^2+y^2+z^2)=12 → False",
+  "control_shifted_product": "∀ x y : ℤ, x^2*y^2-x^2-y^2=104 → False"
+}

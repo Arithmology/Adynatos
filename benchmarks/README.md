@@ -75,6 +75,31 @@ lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/dilation.j
 lake env python3 -BS recheck.py "$run/all/proofs"
 ```
 
+## Exhaustive arithmetic cases
+
+The [six new claims](exhaustive.json) give the search integer equations without suggested factors, inequalities or cases. The previous engine at `9f225e7` closed none. The new search proved all six. Lean and Nanoda also verified witnesses for the six nearby false claims separately. These examples guided development.
+
+| Equation proved impossible | First necessary split | Target and solution for the control |
+|---|---|---|
+| $x^3+y^3=29$ | $x+y\mid29$ | $28$ at $(1,3)$ |
+| $x^4-y^4=31$ | $x-y\mid31$ | $65$ at $(3,2)$ |
+| $x^2+23y^2=29$ | $-1\le y\le1$ | $27$ at $(2,1)$ |
+| $x^3+y^3+(x+y)z^2=13$ | $x+y\mid13$ | $10$ at $(1,1,2)$ |
+| $xy(x^2+y^2+z^2)=13$ | $x\mid13$, then $y\mid13$ | $12$ at $(1,2,1)$ |
+| $x^2y^2-x^2-y^2=108$ | $x-1\mid109$ | $104$ at $(2,6)$ |
+
+All six equations have solutions separately modulo every integer from 2 through 74. For instance, in the fourth-power example the four signed differences are $1,-1,31,-31$. Substitution gives four cubic equations. Modulo 7 eliminates the first two, and modulo 29 eliminates the other two. Checking only one modulus on the original equation would miss this argument.
+
+The [search](../engine/exhaustive.py) tries $f=0,\pm1,\pm y$ for each other coordinate $y$. When $P(f)=c$ is a nonzero constant it computes $P(x)=(x-f)Q+c$. Every integer root has $x-f\mid c$. [Lean](../lean/Exhaustive.lean) checks the identity, both signs of every divisor and the substitutions. For definite diagonal quadratics, completing squares yields a finite interval. Leaves can use inequalities, consecutive squares, shared residues or an existing norm descent. The [regression test](../test_exhaustive.py) also combines two separate norm descents after splitting a zero product.
+
+The driver tries equations with up to four binders and 24 terms, subject to the polynomial reader’s degree limit of eight. Each search tries up to 160 nodes. Divisor lists use $0<|c|\le256$ and at most 16 values. Intervals have at most 12 values. Hitting a limit leaves the branch open. These limits place no bound on the solutions covered by a proof.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS benchmark.py --out "$run/cases" --cases benchmarks/exhaustive.json
+lake env python3 -BS recheck.py "$run/cases/proofs"
+```
+
 ## Descent with variable divisors
 
 The [nine examples](quotients.json) provide only Lean statements. Adynatos proved six at depth three. The previous engine at `727c00c` proved none from these statements. Lean and Nanoda checked all six proofs. Standalone Grind, Grind with suggestions and Aesop each solved zero. These examples guided development and give no estimate of success on unseen problems.

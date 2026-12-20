@@ -96,6 +96,8 @@ The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) f
 
 `--facts` loads a trusted local export from `engine/prove.py --lean DIR --nanoda`. It checks the hashes, replays the prior export with Nanoda and recompiles its Lean sources. Only named `Certified.result` proofs enter the search. Use this flag only with trusted files, since recompilation executes Lean metaprograms. Earlier `UNKNOWN` outcomes supply no facts. Every new successful claim goes through the usual axiom audit and independent export check.
 
+If the descent attempts fail, the batch driver looks for [exhaustive alternatives](benchmarks/README.md#exhaustive-arithmetic-cases). It can derive a finite set of signed divisors, bound a coordinate by completing squares, or split a zero product. The search saves partial trees in `exhaustive.json` when it finds a partition. Only a complete tree can supply a lemma to Lean. The final verdict comes from `audit.json`.
+
 ## Finding intermediate arguments
 
 Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
@@ -189,6 +191,7 @@ The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seve
 
 ### 2026-12-20
 
+- [Exhaustive arithmetic cases](benchmarks/README.md#exhaustive-arithmetic-cases) adds checked case discovery, intersection and reuse of exclusions. The [cube pilot](pilots/three_cubes/README.md#what-must-every-solution-satisfy) derives a coprime factorization for at least one pair in every solution.
 - [Eliminating tangent directions](pilots/three_cubes/README.md#which-tangent-moves-survive) uses exact division to derive a finite divisor test. It excludes all 49 tested normals on three levels and leaves the seven representation problems open.
 - [Descent with variable divisors](benchmarks/README.md#descent-with-variable-divisors) proved six of nine selected claims. The [tangent pilot](pilots/three_cubes/README.md#integral-tangent-moves) checks exact nonlinear moves and a necessary displacement condition.
 

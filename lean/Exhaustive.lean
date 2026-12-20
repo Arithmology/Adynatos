@@ -1,0 +1,68 @@
+import Quotient
+import Residues
+
+namespace Adynatos.Coverage
+
+/-- A proof of coverage does not require the branches to be disjoint.
+    It also does not assert that any branch is inhabited. -/
+def Covers {α : Type} (P : α → Prop) (A : List (α → Prop)) :=
+  ∀ x, P x → ∃ q ∈ A, q x
+
+theorem close {α : Type} {P : α → Prop} {A : List (α → Prop)}
+    (cover : Covers P A) (reject : ∀ q ∈ A, ∀ x, P x → q x → False) :
+    ∀ x, P x → False := by
+  intro x hx
+  obtain ⟨q,hq,h⟩ := cover x hx
+  exact reject q hq x hx h
+
+/-- With every alternative already excluded, proving coverage is
+    logically equivalent to ruling out the original solutions. -/
+theorem gap {α : Type} {P : α → Prop} {A : List (α → Prop)}
+    (reject : ∀ q ∈ A, ∀ x, P x → q x → False) :
+    Covers P A ↔ ∀ x, P x → False :=
+  ⟨fun h => close h reject,fun no x hx => (no x hx).elim⟩
+
+theorem intersect {α : Type} {P : α → Prop} {A B : List (α → Prop)}
+    (left : Covers P A) (right : Covers P B) :
+    Covers P (A.flatMap fun p => B.map fun q x => p x ∧ q x) := by
+  intro x hx
+  obtain ⟨p,hp,u⟩ := left x hx
+  obtain ⟨q,hq,v⟩ := right x hx
+  exact ⟨_,List.mem_flatMap.mpr ⟨p,hp,List.mem_map.mpr ⟨q,hq,rfl⟩⟩,u,v⟩
+
+/-- Check BOTH signs of every possible divisor, completely independently
+    of the algebra that will be used to eliminate the branches. -/
+def signedTest (n : ℤ) (ds : List ℤ) :=
+  (List.range n.natAbs).all fun i =>
+    let t := (i:ℤ)+1
+    decide (t∣n → t ∈ ds ∧ -t ∈ ds)
+
+theorem signed {d n : ℤ} {ds : List ℤ} (nz : n≠0)
+    (test : signedTest n ds=true) (div : d∣n) : d ∈ ds := by
+  have pos : 0 < |d| := abs_pos.mpr (by rintro rfl; simp_all)
+  have bd : |d| ≤ |n| := Int.le_of_dvd (abs_pos.mpr nz) (by simpa using div)
+  rw [← Int.natCast_natAbs n] at bd
+  have row := List.all_eq_true.mp test (|d|-1).toNat (List.mem_range.mpr (by omega))
+  simp only [show ((|d|-1).toNat:ℤ)+1=|d| by omega] at row
+  have hit := of_decide_eq_true row (by simpa using div)
+  rcases le_total 0 d with h|h
+  · simpa [abs_of_nonneg h] using hit.1
+  · simpa [abs_of_nonpos h] using hit.2
+
+theorem bound {x a b c n t : ℤ} (hc : 0<c) (ht : 0≤t) (hi : n<c*(t+1)^2)
+    (le : c*(a*x+b)^2≤n) : -t≤a*x+b ∧ a*x+b≤t := by
+  have small : (a*x+b)^2<(t+1)^2 := lt_of_mul_lt_mul_left (le.trans_lt hi) hc.le
+  constructor <;> by_contra! h <;> nlinarith
+
+theorem nonsquare {x n t : ℤ} (lo : t^2<n) (hi : n<(t+1)^2) (ht : 0≤t)
+    (eq : x^2=n) : False := by
+  have less : |x|≤t := by
+    by_contra! above
+    have := pow_le_pow_left₀ (show 0≤t+1 by omega) (show t+1≤|x| by omega) 2
+    rw [sq_abs] at this
+    omega
+  have := pow_le_pow_left₀ (abs_nonneg x) less 2
+  rw [sq_abs] at this
+  omega
+
+end Adynatos.Coverage

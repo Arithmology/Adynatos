@@ -4,6 +4,32 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## What must every solution satisfy?
+
+**At least one of the three pairs must give two coprime nonunit factors.** This holds separately for every target in the pilot. For a suitable cyclic ordering $(x,y,z)$ write $x=gu$, $y=gv$ with $g>0$ and $\gcd(u,v)=1$. Then
+
+$$k-z^3=g^3LQ,\qquad L=u+v,\qquad Q=u^2-uv+v^2,$$
+
+with $|L|>1$, $Q>1$ and $\gcd(L,Q)=1$. Every prime power dividing the normalized product $LQ$ divides one factor in full. Lean also rules out $|LQ|=p^e$ and $|k-z^3|=p^e$ for every prime $p$ and every $e\ge0$. Consequently the three absolute pair sums of cubes cannot all be prime powers. Which pair works can depend on the solution.
+
+The [pilot proof](Primitive.lean) supplies the choice of pairs. Modulo 9, all three bases must have the same nonzero residue modulo 3. Two have the same sign. When they are unequal, their normalized sum has absolute value at least two and $4Q=L^2+3(u-v)^2$ gives $Q>1$. If they are equal, switch to a pair containing the third base. Its gcd must be one since its cube divides $k$. The [generator](primitive.py) rules out three exceptional equations for every target. For 114, $3a^3=114$ fails modulo 4, while $2a^3+(1-a)^3=114$ and $2a^3+(-1-a)^3=114$ fail modulo 5 and 7 respectively.
+
+The [general search](../../engine/exhaustive.py) finds $Q=(u+v)(u-2v)+3v^2$. A common prime divisor of $L,Q$ must divide 3 or both $u,v$. Both options are impossible. The [general proof](../../lean/CoprimeCases.lean) works with any remainder $Cv^n$ whose coefficient is coprime to the linear factor. The remaining gap is to exclude the proper factorizations or reconstruct a solution. The control $(-5,4,7)$ for 282 already satisfies the condition, since $4^3+7^3=11\cdot37$.
+
+### Why zero surviving planes is insufficient
+
+For 114, 390 and 732, Lean proves that requiring every solution to have an exact direction in a tested plane is equivalent to ruling out every solution. The [coverage rule](../../lean/Exhaustive.lean) gives this equivalence for any family whose members are already excluded. The same 49 planes are excluded for **282**, yet $(-5)^3+4^3+7^3=282$. This disproves the general inference from no moves to no solutions.
+
+The [projection search](../../engine/patterns.py) also selects and intersects two independently necessary conditions. For 114 the result is nine cases. Exactly one coordinate is even, and exactly one is divisible by seven. The two positions can coincide. The seven targets give 75 cases in total, with nine each for 114, 390 and 732 and twelve each for the others. In every case the [checker](../../lean/Patterns.lean) verifies a modular witness that blocks all 49 maps computed from the point. Each witness fails the exact equation. This test leaves each case open.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/partitions.py --out "$run/partitions"
+lake env python3 -BS pilots/three_cubes/primitive.py --out "$run/primitive"
+lake env python3 -BS recheck.py "$run/partitions"
+lake env python3 -BS recheck.py "$run/primitive"
+```
+
 ## Which tangent moves survive?
 
 **No guaranteed integral descent was found.** For 114, 390 and 732 none of the 49 tested normals permits an exact move at any integer solution. This rules out a method of moving between solutions. It leaves the original equations open.

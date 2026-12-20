@@ -11,6 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
 import dilation
+import exhaustive
 import jump
 import quotient
 from recheck import recheck
@@ -50,6 +51,7 @@ def propose(cases, src, compile_one, imports):
     seeds = {}
     definitions = {}
     attempts = {}
+    partitions = {}
     for rec in records:
         method = jump
         seed = jump.discover(rec['polynomials'])
@@ -63,6 +65,12 @@ def propose(cases, src, compile_one, imports):
             method = quotient
             seed = quotient.discover(rec['polynomials'],rec['divides'])
         if seed is None:
+            method = exhaustive
+            trace = []
+            seed = exhaustive.discover(rec['polynomials'],trace)
+            if trace:
+                partitions[rec['id']] = trace
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -71,11 +79,14 @@ def propose(cases, src, compile_one, imports):
         seeds[rec['id']] = seed
     if attempts:
         write_json(src/'dilation.json',attempts)
+    if partitions:
+        write_json(src/'exhaustive.json',partitions)
     if seeds:
         modules = ['Jump']
-        for extra in ['Dilation','Quotient']:
-            if any(s.get('method')==extra.lower() for s in seeds.values()):
-                modules.append(extra)
+        methods = {s.get('method') for s in seeds.values()}
+        if 'exhaustive' in methods:
+            methods.add('quotient')
+        modules.extend(m for m in ['Dilation','Quotient','Exhaustive'] if m.lower() in methods)
         for mod in modules:
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
@@ -102,7 +113,7 @@ def math_imports():
 def claims_text(rows, tactic=False, facts=()):
     imports = math_imports()
     # Keep the exported terms independent of the tactic and any local .olean files.
-    has_residues = any(r.get('seed',{}).get('method')=='dilation' for r in rows.values())
+    has_residues = any(r.get('seed',{}).get('method') in ('dilation','exhaustive') for r in rows.values())
     if not tactic and not has_residues and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
         checker = (ROOT/'Residues.lean').read_text()
         imports = ''.join(line for line in imports.splitlines(True) if line not in checker) + checker
