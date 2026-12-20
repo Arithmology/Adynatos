@@ -4,6 +4,50 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## Which tangent moves survive?
+
+**No guaranteed integral descent was found.** For 114, 390 and 732 none of the 49 tested normals permits an exact move at any integer solution. This rules out a method of moving between solutions. It leaves the original equations open.
+
+The earlier [modulo-three restriction](#integral-tangent-moves) excluded 33 of the 49 primitive normals with coordinates of absolute value at most two, up to sign. This run tested the remaining 16. The following counts are per target. The last column lists representatives up to permutation and overall sign.
+
+| Target | Further exclusions | Left | Remaining normals |
+|---:|---:|---:|---|
+| 114 | 16 | 0 | None |
+| 390 | 16 | 0 | None |
+| 627 | 7 | 9 | $(0,1,-1)$, $(0,1,2)$ |
+| 633 | 10 | 6 | $(0,1,-1)$, $(1,1,-2)$ |
+| 732 | 16 | 0 | None |
+| 921 | 6 | 10 | $(0,1,-1)$, $(0,1,2)$, $(1,1,1)$ |
+| 975 | 15 | 1 | $(1,1,1)$ |
+
+For 975 the sole remaining normal requires the move to preserve $x+y+z$. No entry in the last column asserts that the move is possible. The [Lean theorem](../../lean/TangentCover.lean) quantifies over every solution and every exact tangent direction perpendicular to a tested normal. Only the normals are bounded. The proof also covers directions chosen from the solution itself.
+
+### Turning exact division into a finite test
+
+For a weighted diagonal cubic $F(X)=k$ and tangent vector $v=(a,b,c)$, let $D=F(v)$. The exact coordinate divisions imply
+
+$$D\mid 3kabc.$$
+
+The identity follows by expanding the two polar forms in the [tangent formula](#integral-tangent-moves). Removing any common factor from the direction preserves exactness. On the seven levels, a primitive direction satisfies $v=eX+3w$ for $e=\pm1$. Expanding the cubic and using tangency then yields $D\equiv -2e k\pmod{27}$.
+
+The [search](../../engine/tangent_cover.py) groups normals by symmetry for the unweighted sum. Where a unit coefficient permits, it writes the direction as $(u,v,ru+sv)$. If the denominator and the product $J=uv(ru+sv)$ share a linear factor, it tries the remaining positive definite quadratic. Otherwise it tries the full denominator. Call the candidate factor $Q$. Exact rational elimination on the Sylvester matrix seeks an identity
+
+$$C(au+bv)^n=Q U+J V.$$
+
+Here $a,b$ are arbitrary integer coefficients. Primitivity lets us choose $au+bv=1$, so $Q\mid 3kC$. Lean checks the identity, both signs of every divisor, and every modular or size exclusion. When a factorization is singular the search can still exclude an entire plane by congruences. A surviving divisor or an incomplete search supplies no exclusion.
+
+For example, normal $(0,1,-1)$ gives $D=u^3+2v^3$ and $C=2$. At 114, $D\mid684$ and $D\equiv\pm12\pmod{27}$ leave only $|D|=12$ or $228$. The local test modulo four forces $D$ odd, eliminating both. This argument uses no bound on $X$.
+
+The engine also checked that it retained actual descents. At 867, $(-11,1,13)$ moves to $(10,-5,-2)$ while preserving the sum. At 750, $(-5,-5,10)$ moves to $(7,7,4)$. At 190, $(6,-3,1)$ moves to $(4,5,1)$. The [regression tests](../../test_tangent_cover.py) supply starting points and check the returned images.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/cover.py --out "$run/cover"
+lake env python3 -BS recheck.py "$run/cover"
+```
+
+The [pilot](cover.py) exports the search decisions to `inputs.json`, the verified lists to `audit.json` and all seven open parent claims to `obligations.json`. The lists are upper bounds. The kernel checks the exclusions, while unclosed search traces are diagnostic only.
+
 ## Integral tangent moves
 
 **For each of the seven, every integral tangent move with nonzero denominator changes each coordinate by $k$ modulo nine.** No such move can keep even one coordinate fixed. This restriction applies to arbitrarily large points and directions, including directions chosen from the point. It gives no proof that an integer solution exists or that every solution has a decreasing move.
