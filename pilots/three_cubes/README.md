@@ -4,6 +4,36 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## Integral tangent moves
+
+**For each of the seven, every integral tangent move with nonzero denominator changes each coordinate by $k$ modulo nine.** No such move can keep even one coordinate fixed. This restriction applies to arbitrarily large points and directions, including directions chosen from the point. It gives no proof that an integer solution exists or that every solution has a decreasing move.
+
+For a weighted diagonal cubic $F(X)=\sum a_i X_i^3$ define $P(X,v)=\sum a_i X_i^2 v_i$. A tangent direction satisfies $P(X,v)=0$. With $D=F(v)\ne0$ and $N=3P(v,X)$, the remaining intersection is
+
+$$Y_i=X_i-\frac{N v_i}{D}.$$
+
+The [search](../../engine/tangent.py) tests divisibility separately in each coordinate. It can accept a fractional line parameter when the displacement is integral. It tries $v=(a_i X_i^2)_i\times h$ for primitive integer normals $h$ up to sign. It accepts a step only if the equation is preserved and $\max |Y_i|<\max |X_i|$.
+
+The [Lean proof](../../lean/Tangent.lean) checks a finite residue condition for the supplied weights and target. For the seven targets, exact division forces $v_1\equiv v_2\equiv v_3\pmod 3$. Removing common factors of three preserves the image, so take these residues nonzero. Then $v\equiv\pm X\pmod 3$ with a common sign. Expanding $P(v\mp X,X)$ and using tangency yields $P(v,X)\equiv-k\pmod 9$. Also $D\equiv3v_i\pmod 9$. Because $3\mid k$, the identity $D(Y_i-X_i)=-N v_i$ gives $D(Y_i-X_i-k)\equiv0\pmod{27}$. Exactly one factor of three divides $D$, which proves the displacement restriction.
+
+Every integer normal perpendicular to the direction must satisfy $3\mid h_1+h_2+h_3$. Of the 49 normals with each coordinate of absolute value at most two, 33 fail this necessary condition. Passing it gives no assurance of an exact move.
+
+For each target the search also combined local witnesses into a single residue triple satisfying $F(X)\equiv k\pmod m$ where **all 49** directions fail at least one congruence $D t_i\equiv Nv_i\pmod m$. These triples obstruct deriving divisibility from the indicated congruence alone. They might never lift to integer solutions. The pilot records each modulus and triple in `inputs.json` and keeps the seven parent problems separate in `obligations.json`.
+
+| Weights | Target | Starting point | Certified smaller point |
+|---|---:|---|---|
+| $(1,1,1)$ | 27480 | $(34,7,-23)$ | $(28,19,-11)$ |
+| $(1,1,1)$ | 190 | $(6,-3,1)$ | $(4,5,1)$ |
+| $(1,2,-3)$ | 66 | $(2,5,4)$ | $(4,1,0)$ |
+
+The [pilot](tangents.py) supplies the starting points. The engine selects the directions and computes the images. These individual steps do not imply a descent for every point.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/tangents.py --out "$run/tangents"
+lake env python3 -BS recheck.py "$run/tangents"
+```
+
 ## Global descent
 
 **All seven targets remain open.** Two different requirements fail. One method produces integers without returning to the same equation. Another returns to the same cubic at a smaller size but produces fractions.

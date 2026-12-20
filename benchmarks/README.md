@@ -74,3 +74,39 @@ run=$(mktemp -d)
 lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/dilation.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json
 lake env python3 -BS recheck.py "$run/all/proofs"
 ```
+
+## Descent with variable divisors
+
+The [nine examples](quotients.json) provide only Lean statements. Adynatos proved six at depth three. The previous engine at `727c00c` proved none from these statements. Lean and Nanoda checked all six proofs. Standalone Grind, Grind with suggestions and Aesop each solved zero. These examples guided development and give no estimate of success on unseen problems.
+
+| Problem | Result | Counterexample to the paired false claim |
+|---|---|---|
+| [IMO 2007 problem 5](https://www.math.olympiaadid.ut.ee/eng/archive/imo/imo2007/imo07eng.pdf#page=2) | $4ab-1\mid(4a^2-1)^2$ forces $a=b$ | $(1,1)$ |
+| [IMO 1988 problem 6](https://www.imo-official.org/problems/1988/eng.pdf) | $(a^2+b^2)/(ab+1)$ is a square whenever integral | $(1,1)$ |
+| [Product divisor](https://yanyauc.com/teaching/olympiad/20200824_VietaJumpPolynomials_HANDOUT.pdf#page=5) | $(a^2+b^2+1)/(ab)$ must equal three whenever integral | $(1,1)$ |
+| $x^2-34y^2=-1$ | Impossible | $(5,1)$ |
+| $146y^2-x^2=17$ | Impossible | $(12,1)$ |
+| $x^2+17=221y^2$ | Impossible | $(14,1)$ |
+| $x^3+y^3=z^3$ | Unknown to the engine | $(1,1,1)$ |
+| [Fermat's fourth power problem](https://www.math.toronto.edu/mathnet/plain/questionCorner/fermat4.html) $x^4+y^4=z^2$ | Unknown to the engine | $(1,1,1)$ |
+| [Selmer's cubic](https://kconrad.math.uconn.edu/blurbs/gradnumthy/selmerexample.pdf) $3x^3+4y^3+5z^3=0$ | Unknown to the engine | $(1,1,-1)$ |
+
+The first three problems and both Fermat problems use positive integers. The three binary norm equations use arbitrary integers. Selmer's problem excludes the origin. All nine false claims stayed open. Their counterexamples were checked separately and were unavailable to search.
+
+[Lean](../Probe.lean) extracts integer divisibility hypotheses. For $D\mid F$ with $D=Aab+e$ positive on the positive quadrant, the [search](../engine/quotient.py) tries $M=1,a,b,a^2,ab,b^2$. It seeks an integer polynomial identity $MF=N+DT$ leaving $N=a^2+b^2+hab+c$. A witness $F=Dw$ gives $N=D(Mw-T)$. This introduces a solution-dependent integer $k=N/D$. The search attempts quadratic descent on $N-kD=0$ and checks the remaining small quotients. Only the implication from the input to the lifted equation is needed.
+
+For the 2007 problem the search picked $M=b^2$ and obtained $N=(a-b)^2$. Replacing a largest coordinate $a$ by $(4k+2)b-a$ descends for $k\ge1$. The other case forces $a=b$. For the 1988 problem the earlier benchmark supplied the quotient as an extra variable. Here the engine must introduce it.
+
+For $Ax^2+C=By^2$ with positive coefficients, the engine looks for $r^2-ABs^2=1$ with $1\le s\le256$ and $r>1$. On nonnegative coordinates the [Lean proof](../lean/Quotient.lean) uses
+
+$$y'=\frac{y^2+ACs^2}{ry+Asx}=ry-Asx,\qquad x'=|rx-Bsy|.$$
+
+Conjugate factors prove exact division. The new point satisfies the same equation, with $0<y'<y$ for $y\ge m$ if $ACs^2<(r-1)m^2$. The search checks $m\le32$ and accounts for every smaller positive height using consecutive squares or negativity. The three proofs used $(r,s,m)=(35,6,2),(145,12,5),(1665,112,12)$. A missing unit or uncovered height ends this attempt.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/quotients.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json
+lake env python3 -BS recheck.py "$run/all/proofs"
+```
+
+The combined run has 23 claims and nine controls. Fourteen claims are the two formulations of the seven cube problems. See the [tangent search](../pilots/three_cubes/README.md#integral-tangent-moves) for what the engine can certify about moves on these cubics.

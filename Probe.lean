@@ -25,19 +25,25 @@ private def tree (xs : Array Expr) : Residues.Form Expr → Option Json
   | .var _ => none
 
 elab "#polynomials " tag:str " : " t:term : command => do
-  let rows ← liftTermElabM do
+  let (rows,divs) ← liftTermElabM do
     let ty ← Term.elabType t
     Term.synthesizeSyntheticMVarsNoPostponing
     forallTelescope (← instantiateMVars ty) fun xs _ => do
       let mut rows := #[]
+      let mut divs := #[]
       for h in xs do
-        let some (α,l,r) := (← inferType h).eq? | continue
+        let hyp ← inferType h
+        if hyp.isAppOfArity ``Dvd.dvd 4 && hyp.getAppArgs[0]!.isConstOf ``Int then
+          let some lhs := tree xs (← Residues.reflectInt hyp.appFn!.appArg! 16) | continue
+          let some rhs := tree xs (← Residues.reflectInt hyp.appArg! 16) | continue
+          divs := divs.push (Json.arr #[lhs,rhs])
+        let some (α,l,r) := hyp.eq? | continue
         unless α.isConstOf ``Int do continue
         let some p := tree xs (.sub (← Residues.reflectInt l 16) (← Residues.reflectInt r 16))
           | continue
         rows := rows.push p
-      return rows
-  let row := Json.mkObj [("id",toJson tag.getString),("polynomials",toJson rows)]
+      return (rows,divs)
+  let row := Json.mkObj [("id",toJson tag.getString),("polynomials",toJson rows),("divides",toJson divs)]
   logInfo m!"POLYNOMIALS {row.compress}"
 
 elab "#probe " tag:str d:num seed:(adynatosSeed)* " : " t:term : command => do

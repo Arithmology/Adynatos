@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
 import dilation
 import jump
+import quotient
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
 
@@ -59,6 +60,9 @@ def propose(cases, src, compile_one, imports):
             if trace:
                 attempts[rec['id']] = trace
         if seed is None:
+            method = quotient
+            seed = quotient.discover(rec['polynomials'],rec['divides'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -69,12 +73,13 @@ def propose(cases, src, compile_one, imports):
         write_json(src/'dilation.json',attempts)
     if seeds:
         modules = ['Jump']
-        if any(s.get('method')=='dilation' for s in seeds.values()):
-            modules.append('Dilation')
+        for extra in ['Dilation','Quotient']:
+            if any(s.get('method')==extra.lower() for s in seeds.values()):
+                modules.append(extra)
         for mod in modules:
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
-        source = f'import {modules[-1]}\n'+OPTIONS
+        source = ''.join(f'import {mod}\n' for mod in modules)+OPTIONS
         for prop,(name,proof) in definitions.items():
             source += f'theorem {name} : {prop} := by\n  '+proof.replace('\n','\n  ')+'\n'
         (src/'Steps.lean').write_text(source)
