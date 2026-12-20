@@ -51,7 +51,7 @@ A branch maintains a queue of new facts, a set of proposition expressions with a
 
 On the last batch attempt, or directly in `adynatos`, Lean’s [Grind](https://lean-lang.org/doc/reference/latest/The--grind--tactic/) can close a goal, prove intermediate equalities, or use up to 24 short derived facts alongside the hypotheses. A query allows eight branches, three E-matching rounds and 100 instances. The search proposes up to 12 equalities among ten terms in contexts with order constraints. It also decomposes conjunctions, tests the integers 0, 1 and −1 against denied existentials and subtracts pairs of the first five input integer equations. These results enter the same queue as indexed theorems. Disjunctions and existentials in the context allow up to three nested case splits. All branches must close.
 
-The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) from elaborated integer equations. `Steps.lean` contains those proofs. After quadratic descent the driver can try [forced affine substitutions](benchmarks/README.md#integral-descent-by-substitution). `dilation.json` records those attempts, including partial chains. Only a closed chain with a Lean proof can supply a lemma. The Lean tactic accepts `using Name` followed by zero-based binder positions to specialize a theorem already in scope. It can take multiple such arguments. Each specialization has a proof and leaves the original claim unchanged.
+The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) from elaborated integer equations. `Steps.lean` contains those proofs. After quadratic descent the driver can try [forced affine substitutions](benchmarks/README.md#integral-descent-by-substitution). `dilation.json` records those attempts, including partial chains. Only a closed chain with a Lean proof can supply a lemma. The next search tries [variable divisors](benchmarks/README.md#descent-with-variable-divisors) from integer divisibility hypotheses and binary norm equations. The Lean tactic accepts `using Name` followed by zero-based binder positions to specialize a theorem already in scope. It can take multiple such arguments. Each specialization has a proof and leaves the original claim unchanged.
 
 `--facts` loads a trusted local export from `engine/prove.py --lean DIR --nanoda`. It checks the hashes, replays the prior export with Nanoda and recompiles its Lean sources. Only named `Certified.result` proofs enter the search. Use this flag only with trusted files, since recompilation executes Lean metaprograms. Earlier `UNKNOWN` outcomes supply no facts. Every new successful claim goes through the usual axiom audit and independent export check.
 
@@ -145,6 +145,10 @@ The first check constructs and certifies a contradiction for each rule given its
 The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seven targets. For each target and every finite list of positive moduli, a single triple satisfies all the congruences simultaneously. That triple may depend on the list. The pilot leaves all seven unrestricted equations unresolved. See also the [earlier additive constraints](Additive.md) and [their derivation](Method.md).
 
 ## Changelog
+
+### 2026-12-20
+
+- [Descent with variable divisors](benchmarks/README.md#descent-with-variable-divisors) proved six of nine selected claims. The [tangent pilot](pilots/three_cubes/README.md#integral-tangent-moves) checks exact nonlinear moves and a necessary displacement condition.
 
 ### 2026-12-19
 
