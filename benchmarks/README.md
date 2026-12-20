@@ -110,3 +110,37 @@ lake env python3 -BS recheck.py "$run/all/proofs"
 ```
 
 The combined run has 23 claims and nine controls. Fourteen claims are the two formulations of the seven cube problems. See the [tangent search](../pilots/three_cubes/README.md#integral-tangent-moves) for what the engine can certify about moves on these cubics.
+
+## One hundred impossibility problems
+
+The [frozen batch](impossible100.json) contains 100 distinct claims over the integers. Every claim has an independent impossibility result. The input supplies only the mathematical declaration. Search gets three rounds per problem, with no supplied facts. The comparison runs Lean's `grind` and `aesop` on exactly the compiled propositions, separately from Adynatos.
+
+### Selection
+
+The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to Diophantine equations*, v3](https://arxiv.org/abs/2404.08719v3). Each key names a table, a data row and an equation column, starting at one. For example, `t73_r2c1` denotes table 7.3, second row, first equation column. The equations retain their original domains. For table 6.1 we require a nonzero triple. For table 7.5 we test the implied impossibility over integers.
+
+| Source | Problems | Selection |
+|---|---:|---|
+| [6.1, p. 358](https://arxiv.org/pdf/2404.08719v3#page=358) | 10 | Cubics from exercises 6.3 and 6.5 |
+| [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | All almost Weierstrass equations |
+| [7.5, p. 392](https://arxiv.org/pdf/2404.08719v3#page=392) | 16 | All genus one equations |
+| [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | All Vieta jumping problems |
+| [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | All linear transformation problems |
+| [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | All quadratic form reductions |
+| Negative Pell | 16 | First 16 qualifying discriminants after 34 |
+
+For $x^2-Dy^2=-1$ take squarefree $D>34$ with no prime factor congruent to 3 modulo 4 and an even continued fraction period for $\sqrt D$. The [period criterion](https://www.math.toronto.edu/~eknight/Pell.pdf#page=1) rules out integer solutions. [The test](../test_manifest.py) independently recomputes the selection. The example $D=34$ already occurs in the development suite. These 16 are instances of one family. The overall score measures coverage on this selection alone.
+
+### Reproduce
+
+```sh
+run=$(mktemp -d)
+cases=benchmarks/impossible100.json
+python3 -BS manifest.py compile_manifest "$cases" --batch > "$run/compiled.json"
+lake env python3 -BS manifest.py manifest "$cases" --batch --out "$run/proofs"
+lake env python3 -BS manifest.py verify "$cases" --batch --out "$run/proofs"
+lake env python3 -BS -m benchmarks.impossible100 "$run/checks"
+lake env python3 -BS manifest.py manifest "$run/checks/controls.json" --batch --out "$run/controls"
+```
+
+The [control generator](impossible100.py) changes the constant term of each equation $P=0$ to obtain $P(x)=P(1,\ldots,1)$. Lean checks all 100 witnesses outside search. The controls must all remain `UNKNOWN`. Read `proofs/audit.json` for individual search outcomes and `checks/baselines.json` for the cases closed by each standalone tactic.
