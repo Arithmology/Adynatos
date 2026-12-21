@@ -17,6 +17,7 @@ import jump
 import quadratic_divisor
 import quotient
 import square_tail
+import power_gap
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
 
@@ -80,6 +81,9 @@ def propose(cases, src, compile_one, imports):
             method = square_tail
             seed = square_tail.discover(rec['polynomials'])
         if seed is None:
+            method = power_gap
+            seed = power_gap.discover(rec['polynomials'])
+        if seed is None:
             method = quadratic_divisor
             seed = quadratic_divisor.discover(rec['polynomials'])
         if seed is None:
@@ -103,6 +107,8 @@ def propose(cases, src, compile_one, imports):
             modules.extend(['Forced','Sweep'])
         if 'square_tail' in methods:
             modules.extend(['Reduction','Sieve','Rules','NearSquare','SquareTail'])
+        if 'power_gap' in methods:
+            modules.append('PowerGap')
         if 'quadratic_divisor' in methods:
             modules.append('QuadraticDivisor')
         for mod in modules:
