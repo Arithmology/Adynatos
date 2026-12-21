@@ -1,0 +1,7 @@
+{
+  "monic": "∀ t y : ℤ, 0<t → y^2+(t^3+2)*y=t^4 → False",
+  "moving_denominator": "∀ t u y : ℤ, 0<t → 0<u → u*y^2+u*(4*t^3+1)*y=t^4 → False",
+  "control_positive": "∀ t y : ℤ, 0<t → y^2+(t^3+2)*y=t^4+3 → False",
+  "control_endpoint": "∀ t u y : ℤ, 0<t → 0<u → u*y^2+u*(4*t^3+1)*y=t^4-1 → False",
+  "control_negative": "∀ t y : ℤ, 0<t → y^2+(t^3+2)*y=t^4-3 → False"
+}

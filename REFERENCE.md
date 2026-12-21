@@ -132,6 +132,24 @@ For example, $y^2+z^2=x^4-4$ forces $x$ odd, since two squares cannot sum to 12 
 
 Search tries equations with at most 24 terms, $0<|a|\le 2$ after removing at most one factor of four, monic quadratic factors with remaining coefficients between $-8$ and $8$, and $0<|gk|\le512$. For each modulus $m$ up to 16 it compares the two sides at fixed $x$, requiring at most $2m^2$ evaluations.
 
+## Quadratics over unbounded parameters
+
+For $F(y)=Ay^2+By+C$, the [search](engine/quadratic_gap.py) tries to bound a nonnegative root between adjacent points of a rational grid. For positive integral parameters it looks at leading monomials of $-C/B$ and tries the resulting ratio $P/L$ as either endpoint. Both $P$ and $L$ may grow with the parameters. The [Lean lemma](lean/QuadraticGap.lean) checks $A,L,P>0$, $B\ge0$ and
+
+$$L^2F((P-1)/L)<0<L^2F(P/L).$$
+
+Monotonicity would force $P-1<Ly<P$. When $C<0$ and $A\mid B$, Vieta's formula turns any negative integer root into a positive integer root. The generator then removes the sign condition on $y$.
+
+The normal theorem search tries up to five variables, 16 terms and degree eight, with no additional parameter cutoff. In the Python API, `plan(poly, y, axis)` also looks for a sufficient lower bound on the named growth variable. It balances negative terms against higher powers and tries single terms and pairwise sums from up to 24 candidates. After translation it pairs negative monomials with positive multiples. The generated proof checks the polynomial identities and signs. Any cutoff appears in the theorem statement. The [signed-cube pilot](pilots/three_cubes/root_trial.py) supplies the polynomial equations and proves how their domains follow from the factorization.
+
+The two [benchmarks](benchmarks/quadratic_gap.json) exclude every integer $y$ in $y^2+(t^3+2)y=t^4$ and $uy^2+u(4t^3+1)y=t^4$ for positive integers $t,u$. Both equations admit solutions modulo every positive integer $m$ by taking $t=m$ and $y=0$. Three represented controls remain UNKNOWN.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS theorems.py --cases benchmarks/quadratic_gap.json --out "$run/roots"
+lake env python3 -BS recheck.py "$run/roots"
+```
+
 ## Partitions determined by a solution
 
 The [partition search](engine/exact_partition.py) takes $F(a,b,s)=0$ on $s\ge H\ge1$ and $0<a\le b$ over the integers. The CLI uses $H=1$. Each JSON entry maps a case name to a polynomial of degree at most eight. Each sorted monomial is a string of letters from `abs` with a nonzero integer coefficient. The empty string denotes the constant term.

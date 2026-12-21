@@ -4,6 +4,35 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## Which unbounded quadratic families can be eliminated?
+
+**All seven targets remain UNKNOWN.** For either sign of each target the [proof](RootTrial.lean) excludes an unbounded family in quotient class 0. These pairs pass the earlier distance and divisor checks. The proof also gives a limit on the two new inequalities. When $s\ge65536$ and $0<b\le2s$, both hold automatically. This includes every such pair in quotient classes 1, 2 and 3.
+
+Write the [exact equation](../../Product.lean) as
+
+$$a(a+B)=N,\qquad B=b+2s,\qquad N=(s^3-K)/(3b).$$
+
+The [pilot](root_trial.py) asks the [general search](../../engine/quadratic_gap.py) to discover bounds for two polynomial equations. The resulting necessary conditions involve no unknown root $a$.
+
+1. For any positive integer $p$ with $R=pB-N\ge0$ integral, $B\le p^2+R$. One can take $p=\lceil N/B\rceil$.
+2. For **every** factorization $s^3-K=3nUV$ and ratio $db=eU$ in positive integers, let $r=e(U-V)+2ds$. If $r>0$, then
+   $$V<n^2d^5+nd^2r.$$
+   Here $r$ denotes a new parameter, separate from the centered remainder in the quotient partition. The quadratic becomes $de a^2+e(eV+r)a=nd^2V$. When the displayed bound fails, the search proves that $e^2a$ would lie strictly between $nd^2-1$ and $nd^2$.
+
+### A family passing the preceding filters
+
+Let $k=3n$ be the positive target and take $s=4k^3t^4$, $w=2k^2t^3$. For $K=k$ take $(U,V)=(2w^2+1,2w^2-1)$. For $K=-k$ take $(U,V)=(2w^2+2w+1,2w^2-2w+1)$. Both give the exact product $s^3-K=3nUV$.
+
+For **all** $d>0$, $t\ge d^3$ with $d\mid U$, take $b=U/d$. Lean proves the old quotient and distance conditions, $3b\mid s^3-K$ and $0<s^3-K<3b^2(2b+2s)$. The second new inequality fails with $e=1$, excluding every positive integer root. The proof makes $d,t,b$ simultaneously arbitrarily large by taking $d=U(x)$ and $t=x+d^3$ for a sufficiently large $x$.
+
+The limitation follows from a separate sufficient condition for passing both tests. If an integer $T>0$ has $B\le T^2$ and $3bBT\le s^3-K$, the inequalities hold even without a root. For the range above, $T=\lfloor s/64\rfloor$ works. No existence of an exact solution follows.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/root_trial.py --out "$run/roots"
+lake env python3 -BS recheck.py "$run/roots"
+```
+
 ## Can a partition depending on the solution cover every exact triple?
 
 **Yes. All seven equations remain open in this trial.** Write the oriented equation as $x^3+y^3-u^3=K$ with $x,y\ge0$ and $K=\pm k$. Set $s=x+y-u$ and order $u-x,u-y$ as $a\le b$. The [existing reduction](../../Product.lean) gives $0<a\le b$ and
