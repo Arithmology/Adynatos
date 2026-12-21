@@ -148,9 +148,9 @@ The [frozen batch](impossible100.json) contains 100 distinct claims over the int
 
 ### Three-round results
 
-Adynatos compiled all 100 declarations and proved **19**. The remaining **81** returned `UNKNOWN`. All 19 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 5,524 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
+Adynatos compiled all 100 declarations and proved **28**. The remaining **72** returned `UNKNOWN`. All 28 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 5,812 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
 
-Seven proofs used forced substitutions on homogeneous cubics. Twelve used descent on negative Pell equations. The search did not close any of the 74 equations in the five chapter 7 tables.
+The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
 ### Selection
 
@@ -161,7 +161,7 @@ The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to 
 | [6.1, p. 358](https://arxiv.org/pdf/2404.08719v3#page=358) | 10 | 7 | 3 | Cubics from exercises 6.3 and 6.5 |
 | [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 0 | 18 | All almost Weierstrass equations |
 | [7.5, p. 392](https://arxiv.org/pdf/2404.08719v3#page=392) | 16 | 0 | 16 | All genus one equations |
-| [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 0 | 18 | All Vieta jumping problems |
+| [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 9 | 9 | All Vieta jumping problems |
 | [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 0 | 10 | All linear transformation problems |
 | [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | 0 | 12 | All quadratic form reductions |
 | Negative Pell | 16 | 12 | 4 | First 16 qualifying discriminants after 34 |
