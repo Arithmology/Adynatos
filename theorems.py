@@ -10,6 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
+import cube_descent
 import cubic
 import dilation
 import exhaustive
@@ -111,6 +112,9 @@ def propose(cases, src, compile_one, imports):
             method = integrality
             seed = integrality.discover(rec['polynomials'],rec['divides'])
         if seed is None:
+            method = cube_descent
+            seed = cube_descent.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -127,8 +131,12 @@ def propose(cases, src, compile_one, imports):
         if 'exhaustive' in methods:
             methods.add('quotient')
         modules.extend(m for m in ['Dilation','Quotient','Exhaustive'] if m.lower() in methods)
+        if methods & {'forced','cube_descent'}:
+            modules.append('Forced')
         if 'forced' in methods:
-            modules.extend(['Forced','Sweep'])
+            modules.append('Sweep')
+        if 'cube_descent' in methods:
+            modules.append('CubeDescent')
         if methods & {'square_tail','cubic'}:
             modules.extend(['Reduction','Sieve','Rules'])
         if 'square_tail' in methods:

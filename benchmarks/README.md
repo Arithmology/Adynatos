@@ -75,6 +75,14 @@ lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/dilation.j
 lake env python3 -BS recheck.py "$run/all/proofs"
 ```
 
+## Descent on sums of cubes
+
+The [search](../engine/cube_descent.py) looks for three pure cubes with two coefficients equal in absolute value. It removes common content and chooses signs so the equation reads $A(x^3+y^3)=Bz^3$. Multiplication by $A^2$ gives $X^3+Y^3=kz^3$ with $k=A^2B$. The search tries a prime or prime square $k>2$ with prime base at most 1,024. It checks that cubing is invertible modulo that prime and that $k$ reduces to 2, 4, 5 or 7 modulo nine.
+
+The [Lean proof](../lean/CubeDescent.lean) shows $z=0$. A common prime dividing both summands also divides $z$ and can be removed. For coprime summands, reduction modulo nine gives two cases. When $3$ divides $X+Y$, use $(X^2-XY+Y^2)/3$. Otherwise $3$ divides $X-Y$ and we use $X^2-XY+Y^2$. In either case the resulting norm is a cube. Its integral parametrization gives three pairwise coprime factors. Assigning the prime power to one factor produces another solution with strictly smaller nonzero $|z|$.
+
+The conclusion needs a separate contradiction, such as $z\ne0$ in the input. [Tests](../test_cube_descent.py) include a case without that premise and the solvable coefficients 2 and 7.
+
 ## Exhaustive arithmetic cases
 
 The [six new claims](exhaustive.json) give the search integer equations without suggested factors, inequalities or cases. The previous engine at `9f225e7` closed none. The new search proved all six. Lean and Nanoda also verified witnesses for the six nearby false claims separately. These examples guided development.
