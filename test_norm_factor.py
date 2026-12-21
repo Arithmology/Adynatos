@@ -9,6 +9,15 @@ import norm_factor as norm
 
 
 class NormSearch(unittest.TestCase):
+    def test_even_divisor(self):
+        poly = {'':6,'aa':2,'abb':-1,'bb':1,'cc':1}
+        plan = norm.refined(poly,'abc')
+        self.assertEqual(plan['d'],{'a':1,'':-1})
+        self.assertEqual(plan['cases'],[(1,7),(4,7),(8,5),(8,7)])
+        # With no constant term the origin is a solution.
+        del poly['']
+        self.assertIsNone(norm.refined(poly,'abc'))
+
     def test_shifted_factors(self):
         # x=6, y=15 gives x*(x²+3)=y²+9. Both factors share 3.
         self.assertIsNone(norm.shifted({'aaa':1,'a':3,'':-9,'bb':-1},'ab'))
@@ -54,6 +63,7 @@ class NormProofs(unittest.TestCase):
             'alternating': '∀ u v w : ℤ, 1+4*v+(u-1)*v+(u-1)^2*v-v^2+2*w^2=0 → False',
             'even': '∀ x y : ℤ, y^2=x^3+2*x-6 → False',
             'paired': '∀ x y : ℤ, x^3-5*x-5=y^2 → False',
+            'refined': '∀ x y z : ℤ, x^3+y^2+z^2-x*y*z+4*y*z=11 → False',
             # Witnesses (0,0,0), (1,-1,0) and (1,0,0).
             'control_shifted': '∀ x y z : ℤ, y^2+z^2+x^2*y=2*x^2 → False',
             'control_shared': '∀ x y z : ℤ, x^3*y+y^2+z^2=0 → False',
@@ -61,6 +71,8 @@ class NormProofs(unittest.TestCase):
             # Witnesses (2,2) and (-1,0).
             'control_even': '∀ x y : ℤ, y^2=x^3+2*x-8 → False',
             'control_paired': '∀ x y : ℤ, x^3-5*x-4=y^2 → False',
+            # Witness (2,1,1).
+            'control_refined': '∀ x y z : ℤ, x^3+y^2+z^2-x*y*z+4*y*z=12 → False',
         }
         with tempfile.TemporaryDirectory() as tmp:
             report = search(cases,3,Path(tmp)/'proofs')
@@ -74,4 +86,6 @@ class NormProofs(unittest.TestCase):
                 self.assertEqual(row['seed']['method'],'norm_factor')
                 if key in ('even','paired'):
                     self.assertIn('shifts',row['seed']['plan'])
+                if key=='refined':
+                    self.assertEqual(row['seed']['plan']['cases'],[(1,5),(3,7)])
                 self.assertIn(row['seed']['name'],row['used'])

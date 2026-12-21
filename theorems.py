@@ -127,7 +127,8 @@ def propose(cases, src, compile_one, imports):
             modules.append('PowerGap')
         if 'power_cover' in methods:
             modules.extend(['FamilyCover','PowerCover'])
-        if any(s.get('method')=='norm_factor' and 'shifts' in s['plan'] for s in seeds.values()):
+        if any(s.get('method')=='norm_factor' and ('shifts' in s['plan'] or 'tables' in s['plan'])
+               for s in seeds.values()):
             methods.add('quadratic_divisor')
         if 'quadratic_divisor' in methods:
             modules.append('QuadraticDivisor')

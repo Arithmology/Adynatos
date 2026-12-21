@@ -58,7 +58,7 @@ $$H(x)=\sum_{s_i>1} ((s_i-1)x_i+b_i)^2.$$
 
 Every summand of $H(x)$ is $s_i^2$ times the corresponding summand of $H(u)$. A solution of positive height would give a smaller one of positive height. [Well-founded descent](../lean/Jump.lean) therefore forces every solution to have height zero. The resulting lemma must still imply the requested conclusion.
 
-The search considers two to four integer variables, degrees three through eight, at most 24 initial terms and at most 32 after substitution. Each chain uses one of 2, 3, 5 or 7 for at most six rounds. It tries the prime and then its square, subject to a limit of 1,024 residue assignments per test. It stops at the first return. A partial chain supplies no theorem.
+The search considers two to four integer variables, degrees three through eight, at most 24 initial terms and at most 32 after substitution. Each chain uses one of 2, 3, 5 or 7 for at most six rounds. If the prime forces no coordinate or the substitution leaves no common factor to divide out, the search tries the prime squared. Both tests are subject to a limit of 1,024 residue assignments each. It stops at the first return. A partial chain supplies no theorem.
 
 | [Example](dilation.json) | Result | Witness against the nearby false claim |
 |---|---|---|
@@ -165,7 +165,7 @@ The [frozen batch](impossible100.json) contains 100 distinct claims over the int
 
 ### Three-round results
 
-Adynatos compiled all 100 declarations and proved **74**. The remaining **26** returned `UNKNOWN`. All 74 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,111 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
+Adynatos compiled all 100 declarations and proved **77**. The remaining **23** returned `UNKNOWN`. All 77 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,153 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
 
 The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
@@ -190,17 +190,24 @@ modulo eight. One uses both $1-x$ and $1+x$ to cover the possible signs.
 These cases guided development. [Separate regressions](../test_norm_factor.py)
 check both arguments and nearby solvable equations.
 
+Stronger residue checks retained the 74 proof plans from `e18f3d1`.
+In table 6.1, [descent](#integral-descent-by-substitution) modulo nine
+forces all three coordinates to be multiples of three. In table 7.10,
+[odd quotients of shifted divisors](../REFERENCE.md#cooperative-search)
+close the last two cases. One combines residues modulo four and nine.
+The other uses residues modulo 64. These three cases guided development.
+
 ### Selection
 
 The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to Diophantine equations*, v3](https://arxiv.org/abs/2404.08719v3). Each key names a table, a data row and an equation column, starting at one. For example, `t73_r2c1` denotes table 7.3, second row, first equation column. The equations retain their original domains. For table 6.1 we require a nonzero triple. For table 7.5 we test the implied impossibility over integers.
 
 | Source | Problems | Proved | Unknown | Selection |
 |---|---:|---:|---:|---|
-| [6.1, p. 358](https://arxiv.org/pdf/2404.08719v3#page=358) | 10 | 7 | 3 | Cubics from exercises 6.3 and 6.5 |
+| [6.1, p. 358](https://arxiv.org/pdf/2404.08719v3#page=358) | 10 | 8 | 2 | Cubics from exercises 6.3 and 6.5 |
 | [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 14 | 4 | All almost Weierstrass equations |
 | [7.5, p. 392](https://arxiv.org/pdf/2404.08719v3#page=392) | 16 | 0 | 16 | All genus one equations |
 | [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 18 | 0 | All Vieta jumping problems |
-| [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 8 | 2 | All linear transformation problems |
+| [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 10 | 0 | All linear transformation problems |
 | [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | 11 | 1 | All quadratic form reductions |
 | Negative Pell | 16 | 16 | 0 | First 16 qualifying discriminants after 34 |
 

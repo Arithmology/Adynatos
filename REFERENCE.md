@@ -136,6 +136,10 @@ The same search tries shifts $|r|\le4$ in two or three variables when substituti
 
 For example, $y^2=x^3+2x-6$ forces $x\equiv5\pmod8$. Then $(x+1)(x^2-x+3)=y^2+9$. The second factor is positive and equals 5 at $x=-1$, so no prime shared by both factors can divide 3. The first factor is six modulo eight.
 
+For three variables the search also tries shifts $|r|\le2$ leaving $\pm(u^2-a)$ for a linear form $u$. If $d=\pm(x-r)$ divides $u^2-a$, so does every integer quotient $d/s$ with $s\mid d$. Different residue classes can use different quotients. Lean checks the divisibility, the coverage of all classes and a negative Jacobi symbol for each odd quotient. When the sign matters the proof must also establish $d>0$.
+
+After optionally removing a factor of four from $a$, the search uses a symbol period $P$ of at most 16. It tries moduli $P,2P,3P,4P,8P$ up to 64 and checks their odd and power-of-two parts separately. Full enumeration is limited to 1,024 assignments per part. Larger tables require the two remaining variables to occur on separate sides of the equation at fixed $x$.
+
 ## Quadratics over unbounded parameters
 
 For $F(y)=Ay^2+By+C$, the [search](engine/quadratic_gap.py) tries to bound a nonnegative root between adjacent points of a rational grid. For positive integral parameters it looks at leading monomials of $-C/B$ and tries the resulting ratio $P/L$ as either endpoint. Both $P$ and $L$ may grow with the parameters. The [Lean lemma](lean/QuadraticGap.lean) checks $A,L,P>0$, $B\ge0$ and

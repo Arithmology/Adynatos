@@ -34,21 +34,20 @@ def chain(poly, variables, prime, rounds=6):
     shift = {v:0 for v in variables}
     steps = []
     for _ in range(rounds):
-        residues = {}
+        factor = 1
         for modulus in (prime,prime**2):
             if modulus**len(variables)>1024:
                 break
             residues = forced(current,variables,prime,modulus)
-            if residues:
+            if not residues:
+                continue
+            subs = {v:{v:prime,'':b} for v,b in residues.items()}
+            transformed = jump.substitute(current,subs)
+            factor = gcd(*transformed.values())
+            # A forced coordinate alone may leave the content unchanged.
+            if factor>1:
                 break
-        if not residues:
-            break
-        subs = {v:{v:prime,'':b} for v,b in residues.items()}
-        transformed = jump.substitute(current,subs)
-        if len(transformed)>32:
-            break
-        factor = gcd(*transformed.values())
-        if factor<=1:
+        if factor<=1 or len(transformed)>32:
             break
         reduced = {t:c//factor for t,c in transformed.items()}
         for v,b in residues.items():
