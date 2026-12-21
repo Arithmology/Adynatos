@@ -192,16 +192,19 @@ def vieta(poly, budget):
     if set(term)!=set(vs):
         return None
     r = abs(poly[term])
+    # Each axis costs 2*t-1 signed branches. Share the remaining nodes
+    # equally, keeping the original small thresholds for partial traces.
+    thresholds = range(1,max(6,(budget[0]//3+1)//2)+1)
     if term==vs and all(abs(poly.get(v+v,0))==1 for v in vs):
         axes = vs
-        sizes = [(t,t) for t in range(1,7) if n < (r*t-3)*t*t]
+        sizes = [(t,t) for t in thresholds if n < (r*t-3)*t*t]
     elif len(term)==4:
         x = next(v for v in vs if term.count(v)==2)
         axes = vs.replace(x,'')
         if any(abs(poly.get(v+v,0))!=1 for v in axes):
             return None
         d = abs(poly.get(x+x,0))
-        sizes = [(u,t) for u,t in product(range(1,7),repeat=2)
+        sizes = [(u,t) for u,t in product(thresholds,repeat=2)
                  if r*u*u>=2 and r*t*t>=d and d*u*u+n < (r*u*u-2)*t*t]
     else:
         return None
@@ -220,7 +223,7 @@ def vieta(poly, budget):
                 A,B,C = q.get(a+a,0),q.get(a+b,0),q.get(b+b,0)
                 if (set(q)<={'',a+a,a+b,b+b} and A*q.get('',0)>0 and 4*A*C>=B*B):
                     child = dict(rule='definite',poly=q,closed=True)
-                elif m:=residue(q,variables(q),assignments=256):
+                elif m:=residue(q,variables(q),assignments=32**2):
                     child = dict(rule='residue',poly=q,m=m,closed=True)
             children.append(child)
     return dict(rule='vieta',poly=poly,axes=axes,bounds=bounds,term=term,

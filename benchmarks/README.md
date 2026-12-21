@@ -100,7 +100,7 @@ The search completes squares in $sB+C$ and $sB-C$ for $s=\pm1$ to prove $|C|<|B|
 
 For repeated Vieta jumps the search chooses a solution minimizing $|x|+|y|+|z|$. Write the equation in the largest eligible coordinate as $f(z)=z^2+p y z+c=0$, with $|y|\le|z|$. If $|y^2+c|<|p|y^2$, then $f(y)f(-y)<0$. The other integer root lies strictly between $-|y|$ and $|y|$, contradicting minimality.
 
-The [descent rule](../engine/exhaustive.py) tries this argument on a sum of signed squares and a constant with a mixed term $rxyz$ or $rx^2yz$. In the first case all three square coefficients must be units. In the second, only $y$ and $z$ need unit coefficients. Search tries magnitude thresholds from one through six and checks every smaller signed value by substitution. Boundary cases can also use a definite binary quadratic or a residue check with up to 256 assignments. [Lean](../lean/Exhaustive.lean) checks every ordering, the strict inequality and all boundary cases.
+The [descent rule](../engine/exhaustive.py) tries this argument on a sum of signed squares and a constant with a mixed term $rxyz$ or $rx^2yz$. In the first case all three square coefficients must be units. In the second, only $y$ and $z$ need unit coefficients. A threshold $t$ costs at least $2t-1$ signed substitutions per coordinate. Search shares the remaining nodes equally among the three coordinates, allowing thresholds up to 27 with 160 nodes. It still tries thresholds through six for partial traces. Boundary cases can also use a definite binary quadratic or a residue check through modulus 32 with up to 1,024 assignments. [Lean](../lean/Exhaustive.lean) checks every ordering, the strict inequality and all boundary cases.
 
 The driver tries equations with up to four binders and 24 terms, subject to the polynomial reader’s degree limit of eight. Each search tries up to 160 nodes. Divisor lists use $0<|c|\le256$ and at most 16 values. Intervals have at most 12 values. Hitting a limit leaves the branch open. These limits place no bound on the solutions covered by a proof.
 
@@ -252,6 +252,12 @@ The [second batch](transfer100.json) keeps the 20 unresolved declarations from `
 Ten of the 14 new proofs use quotient cycles. Outside Pell, the engine closed four of 70. Comparing sets of nonconstant monomials after expansion, we ignore coefficients and allow variable renaming. The engine proved 11 of the 23 additions with a familiar set and three of the 57 with a new set. Those three proofs cover two of 28 new sets. `rat_27090` uses shifted divisors. `rat_27226` and `rat_27227` use a quadratic norm and differ by one sign.
 
 Lean and Nanoda verified all 14 proofs. Replay checked each against the original input. Neither standalone tactic closed a case. All 100 matched controls remained open. The all-ones construction yields 89 distinct control polynomials up to scaling, signs and permutations.
+
+### Subsequent development
+
+The [Vieta search](#exhaustive-arithmetic-cases) retained all 14 proof plans from `9c29f8c` and proved impossibility for the remaining nine Markoff surfaces. The second batch now has **23 proved and 77 unknown**. The first batch remains at 80 proved. These nine examples guided the change. The table above preserves the initial transfer measurement. Coverage on the 57 additions with new sets of monomials remains at three.
+
+The new thresholds range from 8 to 26. Of 909 signed branches, 24 need modulus 23. Lean and Nanoda verified the proofs and replay matched both runs to their frozen inputs. Neither set of 100 matched controls received a proof. [Separate tests](../test_exhaustive.py) cover a threshold of seven, a quartic requiring modulus 25 and two solvable controls.
 
 ### Selection of the 80 additions
 
