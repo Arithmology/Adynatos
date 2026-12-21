@@ -163,7 +163,7 @@ def emit_norm(plan):
         start = ','.join(map(str,plan['start']))
         return prop,(f'intro a b h\nexact Adynatos.Quotient.cycle ⟨{start}⟩ '
                      f'{plan["initial"]} {plan["loop"]} (by decide) (by decide) '
-                     f'(by rfl) (by rfl) (by decide) {u} {v} h')
+                     f'(by decide +kernel) (by decide +kernel) (by decide) {u} {v} h')
     r,s,m = (plan[k] for k in ('r','s','m'))
     lines = ['intro a b h',f'apply Adynatos.Quotient.norm (r:={r}) (s:={s}) (m:={m})',
              '  (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)',

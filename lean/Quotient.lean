@@ -59,6 +59,7 @@ structure Form where
   b : ℤ
   c : ℤ
   n : ℤ
+  deriving DecidableEq
 
 def Form.atHeight (f : Form) (y : ℤ) : Prop :=
   ∃ x : ℤ, 0 ≤ x ∧ f.a*x^2 - f.b*x*y - f.c*y^2 = f.n

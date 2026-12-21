@@ -35,17 +35,17 @@ class QuotientTests(unittest.TestCase):
         self.assertIsNone(quotient.norm({'aa':1,'bb':1,'':1}))
 
     def test_quotient_cycle(self):
-        p = {'aa':5,'bb':-17,'':2}
+        p = {'aa':5,'bb':-41,'':4}
         self.assertIsNone(quotient.norm(p))
         plan = quotient.cycle(p)
         length = len(plan['initial']) + len(plan['loop'])
         self.assertTrue(plan['loop'])
         self.assertIsNone(quotient.cycle(p,limit=length-1))
         self.assertEqual(quotient.cycle(p,limit=length),plan)
-        self.assertEqual(quotient.cycle({'aa':17,'bb':-5,'':-2}),
+        self.assertEqual(quotient.cycle({'aa':41,'bb':-5,'':-4}),
                          dict(plan,order=[1,0]))
-        for x,y in [(0,1),(1,1),(3,2),(9,5)]:
-            self.assertIsNone(quotient.cycle({**p,'':17*y*y-5*x*x}))
+        for x,y in [(0,1),(1,1),(3,2),(20,7)]:
+            self.assertIsNone(quotient.cycle({**p,'':41*y*y-5*x*x}))
         # A long prefix with no repetition is not a proof.
         self.assertIsNone(quotient.cycle({'aa':1,'bb':-61,'':1}))  # (29718,3805)
 
@@ -94,8 +94,8 @@ class QuotientProofs(unittest.TestCase):
     def test_discovery(self):
         cases = json.loads((ROOT/'benchmarks/quotients.json').read_text())
         cases['nonmonic'] = '∀ u v : ℤ, 17*v^2 = 2*u^2+2 → False'
-        cases['cycle'] = '∀ u v : ℤ, 17*v^2 = 5*u^2+2 → False'
-        cases['control_cycle'] = '∀ u v : ℤ, 17*v^2 = 5*u^2+23 → False'  # (3,2)
+        cases['cycle'] = '∀ u v : ℤ, 41*v^2 = 5*u^2+4 → False'
+        cases['control_cycle'] = '∀ u v : ℤ, 41*v^2 = 5*u^2+9 → False'  # (20,7)
         required = {'nonmonic','imo_2007_5','imo_1988_6','unit_product','negative_pell',
                     'shifted_norm','norm_221','cycle'}
         with tempfile.TemporaryDirectory() as tmp:
