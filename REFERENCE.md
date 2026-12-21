@@ -132,6 +132,28 @@ For example, $y^2+z^2=x^4-4$ forces $x$ odd, since two squares cannot sum to 12 
 
 Search tries equations with at most 24 terms, $0<|a|\le 2$ after removing at most one factor of four, monic quadratic factors with remaining coefficients between $-8$ and $8$, and $0<|gk|\le512$. For each modulus $m$ up to 16 it compares the two sides at fixed $x$, requiring at most $2m^2$ evaluations.
 
+## Partitions determined by a solution
+
+The [partition search](engine/exact_partition.py) takes $F(a,b,s)=0$ on $s\ge H\ge1$ and $0<a\le b$ over the integers. The CLI uses $H=1$. Each JSON entry maps a case name to a polynomial of degree at most eight. Each sorted monomial is a string of letters from `abs` with a nonzero integer coefficient. The empty string denotes the constant term.
+
+Search tries $d=b+ua$ for $0\le u\le4$. It looks for a rewriting
+
+$$P(s)=d(A(s,d)a^2+B(s,d)a+C(s,d))$$
+
+and a modulus from 2 through 32 that rules out every integer zero of $P$. It searches $1\le L\le16$ for a proof of $s<Ld$ by expanding in $a-1,d-a,s-Ld$. It can first subtract $s^n-H^n$ from a signed multiple of $F$ for $n=\deg P$. The [Lean checker](lean/ExactPartition.lean) and generated proof verify the identity and inequalities.
+
+Every solution now has one label $(q,r)$ with $s=qd+r$, $0\le q\le L$ and $-d\le2r<d$. Since $d\mid P(r)\ne0$, each fixed $r$ leaves finitely many divisors. For each divisor pair the checker tries the permitted quotients and both signs of the quadratic formula. A vanishing quadratic coefficient keeps the cell open. The Python search and Lean both allow $a\le d$ after substitution, so a surviving candidate may need a further check of $a\le b$.
+
+The search checks a centered interval up to `--radius` (default 32). A stored radius of $-1$ means even zero remains open. For constant $P$, $2|r|\le d\le|P|$ can close the full problem. Otherwise the proof records coverage and any verified exclusion. The original problem stays UNKNOWN in `obligations.json`.
+
+The [examples](benchmarks/exact_partition.json) prove that $(a+b)(s^2-13a^2)=53$ and $b(s^4+2as^2-6a^2)=35$ are impossible on this domain. Replacing the right sides with 9 and 18 preserves the solutions $(a,b,s)=(1,2,4)$ and $(1,1,2)$ respectively.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS engine/exact_partition.py --cases benchmarks/exact_partition.json --out "$run/partition"
+lake env python3 -BS recheck.py "$run/partition"
+```
+
 ## Proving coverage
 
 The [family checker](engine/family_cover.py) accepts a JSON object mapping names to lists of triples. Each triple `[a,b,c]` represents $aj^2+bj+c$ for all natural $j$, including zero. Coefficients are natural numbers. The target is the entire set of natural numbers. The application must justify any reduction to that target.

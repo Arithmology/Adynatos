@@ -4,6 +4,26 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## Can a partition depending on the solution cover every exact triple?
+
+**Yes. All seven equations remain open in this trial.** Write the oriented equation as $x^3+y^3-u^3=K$ with $x,y\ge0$ and $K=\pm k$. Set $s=x+y-u$ and order $u-x,u-y$ as $a\le b$. The [existing reduction](../../Product.lean) gives $0<a\le b$ and
+
+$$s^3-K=3ab(a+b+2s).$$
+
+The [search](exact_trial.py) supplies this polynomial and a verified lower bound $s\ge30$ to the [general engine](../../engine/exact_partition.py). It finds $s<3b$ and assigns **every** exact solution to a unique quotient and remainder
+
+$$s=qb+r,\qquad q\in\{0,1,2,3\},\qquad -b\le2r<b,\qquad b\mid r^3-K,\qquad b\le |r^3-K|.$$
+
+For fixed $r$ the divisor list is finite. Substituting $s$ leaves a quadratic in $a$. Checking both roots rules out **every** $|r|\le32$ for both signs of all seven targets, with no bound on the bases. Equivalently, $|s-jb|>32$ for every integer $j$. For comparison, the represented level $K=-651$ has $(s,b,a)=(69,65,8)$ with $r=4$ and $(1995,986,491)$ with $r=23$.
+
+The [pilot proof](ExactTrial.lean) also shows why increasing the radius alone cannot finish. For any positive $k$ and any finite radius $R$, take $v=|R|+k+10$, $b=v^3+k$ and $s=b-v$. These pairs pass the quotient, divisor, size and distance tests with $q=1,r=-v$. They even satisfy $0<s^3-k<3b^2(2b+2s)$. The missing step is to decide whether an **integer** $1\le a\le b$ satisfies the quadratic for any remaining pair. These examples make no assertion about that equality.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/exact_trial.py --out "$run/exact"
+lake env python3 -BS recheck.py "$run/exact"
+```
+
 ## Can finitely many quadratic families cover the candidates?
 
 **Every finite collection leaves gaps, even after imposing any finite list of congruences.** The [pilot theorem](Coverage.lean) covers all seven targets and the represented control 282. For any bound $B$, it gives integers $B<x<y<z$, with $z-y>B$ and $4(z-y)\le x$, satisfying

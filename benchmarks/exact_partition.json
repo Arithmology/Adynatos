@@ -1,0 +1,6 @@
+{
+  "pell_product": {"bss":-1, "ass":-1, "aab":13, "aaa":13, "":53},
+  "quartic_product": {"bssss":-1, "abss":-2, "aab":6, "":35},
+  "represented_pell": {"bss":-1, "ass":-1, "aab":13, "aaa":13, "":9},
+  "represented_quartic": {"bssss":-1, "abss":-2, "aab":6, "":18}
+}
