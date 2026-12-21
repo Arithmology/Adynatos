@@ -19,6 +19,7 @@ import quadratic_divisor
 import quotient
 import square_tail
 import power_gap
+import power_cover
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
 
@@ -90,6 +91,9 @@ def propose(cases, src, compile_one, imports):
         if seed is None:
             method = norm_factor
             seed = norm_factor.discover(rec['polynomials'])
+        if seed is None or (method is power_gap and seed['plan']['nonneg']):
+            if full:=power_cover.discover(rec['polynomials']):
+                method,seed = power_cover,full
         if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
@@ -111,8 +115,10 @@ def propose(cases, src, compile_one, imports):
             modules.extend(['Forced','Sweep'])
         if 'square_tail' in methods:
             modules.extend(['Reduction','Sieve','Rules','NearSquare','SquareTail'])
-        if 'power_gap' in methods:
+        if methods & {'power_gap','power_cover'}:
             modules.append('PowerGap')
+        if 'power_cover' in methods:
+            modules.extend(['FamilyCover','PowerCover'])
         if 'quadratic_divisor' in methods:
             modules.append('QuadraticDivisor')
         if 'norm_factor' in methods:

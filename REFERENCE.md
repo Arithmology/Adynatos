@@ -132,6 +132,31 @@ For example, $y^2+z^2=x^4-4$ forces $x$ odd, since two squares cannot sum to 12 
 
 Search tries equations with at most 24 terms, $0<|a|\le 2$ after removing at most one factor of four, monic quadratic factors with remaining coefficients between $-8$ and $8$, and $0<|gk|\le512$. For each modulus $m$ up to 16 it compares the two sides at fixed $x$, requiring at most $2m^2$ evaluations.
 
+## Proving coverage
+
+The [family checker](engine/family_cover.py) accepts a JSON object mapping names to lists of triples. Each triple `[a,b,c]` represents $aj^2+bj+c$ for all natural $j$, including zero. Coefficients are natural numbers. The target is the entire set of natural numbers. The application must justify any reduction to that target.
+
+| Result in inputs.json | Meaning |
+|---|---|
+| `COVERED` | Every natural number occurs. |
+| `MISSING_POINT` | The indicated natural number occurs in no branch. |
+| `INFINITE_MISSES` | The indicated residue class contains arbitrarily large missed values. |
+| `UNKNOWN` | Search exceeded the period limit of 512 or the limit of 128 initial values. |
+
+The checker finds a common period for linear progressions and looks for a starting point in every residue class. A [Lean proof](lean/FamilyCover.lean) checks that the witness for a class can advance by that period. It checks every earlier value separately. For example, $2j+2$, $4j+3$ and $4j+5$ cover everything from 2 onward. Adding $j^2$ supplies 0 and 1. Adding only the constant 0 leaves 1 uncovered.
+
+If the linear progressions miss a residue class, a finite collection of quadratics and constants cannot fill it. Beyond a threshold each quadratic has at most one value in a block of a chosen length. Start with a sufficiently long block and retain an empty half for each successive family. The final block contains a missed value with the required residue. An audit proof certifies exactly the proposition in its statement. A coverage proof can be combined with exclusions via `Adynatos.FamilyCover.close`.
+
+The [theorem search](engine/power_cover.py) uses the same partition lemma to try both signs of $x$ in $ay^n=F(x)$. It searches for a polynomial gap on each shifted half-line and checks every earlier value between adjacent powers or by sign. The search tries shifts $0,1,3,\ldots,63$ for univariate polynomials of degree at least $2n$ within the existing degree-eight limit. A missing branch prevents an unconditional conclusion. The [examples](benchmarks/power_cover.json) cover square, cube and fourth-power equations with no solution despite individual witnesses modulo every integer from 2 to 256.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS engine/family_cover.py --cases benchmarks/family_cover.json --out "$run/families"
+lake env python3 -BS recheck.py "$run/families"
+lake env python3 -BS theorems.py --cases benchmarks/power_cover.json --out "$run/signed"
+lake env python3 -BS recheck.py "$run/signed"
+```
+
 ## Finding intermediate arguments
 
 Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
