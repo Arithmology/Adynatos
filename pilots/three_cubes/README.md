@@ -18,13 +18,13 @@ The [general search](../../engine/exhaustive.py) finds $Q=(u+v)(u-2v)+3v^2$. A c
 
 ## Unbounded square exclusions
 
-**All seven targets remain UNKNOWN.** For each target the [pilot](SquareFamilies.lean) certifies two families of coprime splits. In both, the divisor, cofactor and third coordinate can simultaneously exceed any prescribed bound. One family violates the new necessary condition. The other passes it for every choice of square factor and comparison point.
+**All seven targets remain UNKNOWN.** For each target the [pilot](SquareFamilies.lean) certifies two families of coprime splits. In both, the divisor, cofactor and third coordinate can simultaneously exceed any prescribed bound. One family violates the original near-square inequality. The other passes it for every choice of square factor and comparison point. **The power-gap proof excludes exact equality in both families.**
 
 Write $K=k$ or $K=-k$ and $Z^3+K=DQ$, with $D,Q>1$. The constructions give $Q>D^2$, $\gcd(D,Q)=1$, and $p\equiv1\bmod 3$ for every prime $p\mid Q$. One integer $w$ witnesses
 
 $$4Q-D^2\equiv 3w^2\pmod{3M},\qquad M=\operatorname{lcm}(1,\ldots,256).$$
 
-Thus $(4Q-D^2)/3$ passes every square test through modulus 256. To recover an integer pair we need equality for some integer, which might differ from the modular witness. The first family rules out equality for every integer. The second family makes no assertion about equality. Neither result addresses other divisors of the same residual. The solvable control $282=(-5)^3+4^3+7^3$ also has both families.
+Thus $(4Q-D^2)/3$ passes every square test through modulus 256. To recover an integer pair we need equality for some integer, which might differ from the modular witness. The two constructions do not exhaust the possible factorizations. The solvable control $282=(-5)^3+4^3+7^3$ also has both families.
 
 ### How the inequality works
 
@@ -46,7 +46,17 @@ The [search](square_families.py) starts with $h=u^3+K$ and $4h(Z+2u)=3S^2+9u^4$.
 
 $$4(Z+2u)(Z^3+K)=(2Z^2+2uZ-u^2)^2+3S^2.$$
 
-A coprimality certificate removes the exceptional primes. The [lifting lemma](../../lean/LiftDigits.lean) lets the search prescribe divisibility of $Z^3+K$ by arbitrarily large odd powers $D$ of $h$, leaving the quotient coprime to $D$. It also controls where the next parameter lies. Taking that parameter sufficiently large forces a square gap. Taking it in a shorter interval gives $Z\le D^3$, which proves the limitation above. All algebraic identities and bounds are checked in Lean. The pilot supplies the parametrization.
+A coprimality certificate removes the exceptional primes. The [lifting lemma](../../lean/LiftDigits.lean) lets the search prescribe divisibility of $Z^3+K$ by arbitrarily large odd powers $D$ of $h$, leaving the quotient coprime to $D$. It also controls where the next parameter lies. Taking that parameter sufficiently large forces a square gap. Taking it in a shorter interval gives $Z\le D^3$, which proves the limitation above. Lean checks both constructions against the following stronger exclusion.
+
+### Excluding the entire constructed range
+
+The pilot supplies the parametrization. Write $D=h v^2$, $r=9u^4-8hu$, $S=B+hJ$ and $4hZ=3S^2+r$. For a certified starting value $B$ the proof covers **every** integer $v$ and $J\ge4D$, including indices never used by the lifting procedure. An exact square would give
+
+$$3Y^2=(3S^2+r)^3+16h^3(4K-D^3),\qquad Y=4h^2vw.$$
+
+The [general search](../../engine/power_gap.py) receives the expanded polynomial in $J-4D$, $v^2$ and $Y$. It searches for a translation and a rational polynomial near the required root. Here it finds $3S^3+3rS/2$. Once denominators are cleared the two neighboring squares lie strictly outside the possible range. The center is impossible because the gcd of the nonconstant coefficients of the difference does not divide its constant. Lean checks the translation, inequalities, divisibility and the substitution back into both constructions.
+
+For $K=114$ the certificate has $h=457$, $r=-3983$ and $B=7487318$. It says nothing about a split that admits no such parameters. The missing step is a proof covering every admissible split or a different argument that avoids the restriction.
 
 ```sh
 run=$(mktemp -d)

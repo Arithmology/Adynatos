@@ -1,0 +1,9 @@
+{
+  "progression": "∀ x u y : ℤ, 0 ≤ x → 0 ≤ u → y^2 = (x+(u+1)^2)*(x+(u+1)^2+(u+1))*(x+(u+1)^2+2*(u+1))*(x+(u+1)^2+3*(u+1)) → False",
+  "cube": "∀ x z y : ℤ, y^3 = (x^2+3*z^2+5)^3 + 2*x^2 - 2*z^2 + 1 → False",
+  "fourth": "∀ x y : ℤ, (x^2+4)^4 - x^4 - 48 = y^4 → False",
+  "scaled": "∀ x y : ℤ, 0 ≤ x → 4*y^2 = (2*x^2+2*x+9)^2+x+2 → False",
+  "control_middle": "∀ x z y : ℤ, y^3 = (x^2+3*z^2+5)^3 + 2*x^2 - 2*z^2 → False",
+  "control_next": "∀ x y : ℤ, y^4 = (x^2+8)^4+2465 → False",
+  "control_signed": "∀ x y : ℤ, y^2 = (x^2+x+9)^2+x+2 → False"
+}

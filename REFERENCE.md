@@ -102,12 +102,22 @@ For equal odd powers $x^n+y^n=N$ with nonzero constant $N$, the [next search](en
 
 The [square search](engine/square_tail.py) recognizes $a y^2=(b x^2+r)^3+c$ after expanding either equation orientation. When $a=A m^2$ and $b=A n^2$ with $A,m,n>0$, it sets $t=n|x|$. For $c\ne0$, the [gap lemma](lean/NearSquare.lean) excludes every $t\ge4$ with $4|c|<At^2$ and $4r^2<At$. Lean checks the finite interval left over, including zero and both signs. The driver declines intervals requiring more than 128 nonnegative inputs or containing a solution.
 
-The [benchmark](benchmarks/square_tail.json) includes four impossible equations, each soluble modulo every integer from 2 through 256, and three soluble controls. The [cube pilot](pilots/three_cubes/README.md#unbounded-square-exclusions) also proves where the same inequality stops eliminating candidates.
+The [benchmark](benchmarks/square_tail.json) includes four selected instances of this one family, each soluble modulo every integer from 2 through 256, and three soluble controls.
+
+For $a y^n=F$ the [power-gap search](engine/power_gap.py) can use several parameters. It cancels successive leading monomials of $F-aq^n$ in graded lexicographic order, starting with an exact rational root of the leading term. For each truncation $q=P/L$ it tries to prove
+
+$$a(P-1)^n<L^n F<a(P+1)^n,\qquad L^n F\ne aP^n.$$
+
+With $a,P>0$ the [Lean theorem](lean/PowerGap.lean) rules out every integer $y$, including negative values. Strict inequalities follow from positive constant terms and nonnegative coefficients. For the middle value the search also tries divisibility by the gcd of the nonconstant coefficients of the residual. Any required sign conditions become explicit hypotheses. A caller can search for a shifted tail and must justify its coverage, as in the [cube pilot](pilots/three_cubes/README.md#excluding-the-entire-constructed-range). Failure to find a certificate leaves this method inconclusive.
+
+The [power examples](benchmarks/power_gap.json) include a product of four terms in arithmetic progression with positive step $d=u+1$ and first term $x+d^2\ge d^2$. The three soluble controls hit the center, the next power or a negative input outside the proposed bound.
 
 ```sh
 run=$(mktemp -d)
 lake env python3 -BS theorems.py --cases benchmarks/square_tail.json --out "$run/tails"
 lake env python3 -BS recheck.py "$run/tails"
+lake env python3 -BS theorems.py --cases benchmarks/power_gap.json --out "$run/powers"
+lake env python3 -BS recheck.py "$run/powers"
 ```
 
 ## Finding intermediate arguments
