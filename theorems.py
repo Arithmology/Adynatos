@@ -14,6 +14,7 @@ import dilation
 import exhaustive
 import forced
 import jump
+import quadratic_divisor
 import quotient
 import square_tail
 import power_gap
@@ -83,6 +84,9 @@ def propose(cases, src, compile_one, imports):
             method = power_gap
             seed = power_gap.discover(rec['polynomials'])
         if seed is None:
+            method = quadratic_divisor
+            seed = quadratic_divisor.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -105,6 +109,8 @@ def propose(cases, src, compile_one, imports):
             modules.extend(['Reduction','Sieve','Rules','NearSquare','SquareTail'])
         if 'power_gap' in methods:
             modules.append('PowerGap')
+        if 'quadratic_divisor' in methods:
+            modules.append('QuadraticDivisor')
         for mod in modules:
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
@@ -131,7 +137,8 @@ def math_imports():
 def claims_text(rows, tactic=False, facts=()):
     imports = math_imports()
     # Keep the exported terms independent of the tactic and any local .olean files.
-    has_residues = any(r.get('seed',{}).get('method') in ('dilation','exhaustive') for r in rows.values())
+    has_residues = any(r.get('seed',{}).get('method') in ('dilation','exhaustive','quadratic_divisor')
+                       for r in rows.values())
     if not tactic and not has_residues and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
         checker = (ROOT/'Residues.lean').read_text()
         imports = ''.join(line for line in imports.splitlines(True) if line not in checker) + checker
