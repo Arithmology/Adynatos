@@ -4,6 +4,30 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## When the quadratic root grows proportionally
+
+**All seven remain UNKNOWN.** For each signed target $K$, each of the slopes $m/n=1,2,5/2$, and every integer quotient $j$, the [pilot](slope_trial.py) gives an explicit limit on clustering. Write
+
+$$t=ns-mb,\qquad t^3-n^3 K=jb,\qquad R=t^3-n^3 K.$$
+
+The [conversion proof](SlopeTrial.lean) starts at $s^3-K=3ab(a+b+2s)$. Expanding the cube proves that $j$ is integral. Negating $K,s,a,b$ together makes $t$ nonnegative when needed. Both signs are checked. Every solution maps into **each** slope, with a quotient that can depend on the solution. No quotient bound or approximation to $s/b$ is assumed.
+
+With $y=n^2ja$, the [general search](../../engine/root_spacing.py) receives the expanded form of
+
+$$3y^2+3n((n+2m)R+2jt)y-n(m^3R^2+3m^2jtR+3mj^2t^2+j^3)=0.$$
+
+The three discriminants in $y$ have leading terms $93t^6$, $321t^6$ and $8184t^6$. The generated theorems bound the number of distinct $t$ with roots in $[T,T+H]$ by **three**, for $T\ge N$ and $T>WH^9$. For instance, for slope 1,
+
+$$N=1+24|j|+31|K|,\quad W=4(1+15624j^2+11532|j|^3)(2\cdot93\cdot31+1).$$
+
+For any positive integer $H$, every block of $4H$ consecutive inputs starting at $T\ge N$, $T>W(4H)^9$ contains $H$ consecutive inputs without a hit. This leaves isolated roots and the possibility that the quotient grows with the input. The theorem does not bound the combined count across all quotients.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/slope_trial.py --out "$run/slopes"
+lake env python3 -BS recheck.py "$run/slopes"
+```
+
 ## Which unbounded quadratic families can be eliminated?
 
 **All seven targets remain UNKNOWN.** For either sign of each target the [proof](RootTrial.lean) excludes an unbounded family in quotient class 0. These pairs pass the earlier distance and divisor checks. The proof also gives a limit on the two new inequalities. When $s\ge65536$ and $0<b\le2s$, both hold automatically. This includes every such pair in quotient classes 1, 2 and 3.
