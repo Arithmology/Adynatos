@@ -75,6 +75,14 @@ lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/dilation.j
 lake env python3 -BS recheck.py "$run/all/proofs"
 ```
 
+## Descent on sums of cubes
+
+The [search](../engine/cube_descent.py) looks for three pure cubes with two coefficients equal in absolute value. It removes common content and chooses signs so the equation reads $A(x^3+y^3)=Bz^3$. Multiplication by $A^2$ gives $X^3+Y^3=kz^3$ with $k=A^2B$. The search tries a prime or prime square $k>2$ with prime base at most 1,024. It checks that cubing is invertible modulo that prime and that $k$ reduces to 2, 4, 5 or 7 modulo nine.
+
+The [Lean proof](../lean/CubeDescent.lean) shows $z=0$. A common prime dividing both summands also divides $z$ and can be removed. For coprime summands, reduction modulo nine gives two cases. When $3$ divides $X+Y$, use $(X^2-XY+Y^2)/3$. Otherwise $3$ divides $X-Y$ and we use $X^2-XY+Y^2$. In either case the resulting norm is a cube. Its integral parametrization gives three pairwise coprime factors. Assigning the prime power to one factor produces another solution with strictly smaller nonzero $|z|$.
+
+The conclusion needs a separate contradiction, such as $z\ne0$ in the input. [Tests](../test_cube_descent.py) include a case without that premise and the solvable coefficients 2 and 7.
+
 ## Exhaustive arithmetic cases
 
 The [six new claims](exhaustive.json) give the search integer equations without suggested factors, inequalities or cases. The previous engine at `9f225e7` closed none. The new search proved all six. Lean and Nanoda also verified witnesses for the six nearby false claims separately. These examples guided development.
@@ -258,6 +266,8 @@ Lean and Nanoda verified all 14 proofs. Replay checked each against the original
 The [Vieta search](#exhaustive-arithmetic-cases) retained all 14 proof plans from `9c29f8c` and proved impossibility for the remaining nine Markoff surfaces. The second batch now has **23 proved and 77 unknown**. The first batch remains at 80 proved. These nine examples guided the change. The table above preserves the initial transfer measurement. Coverage on the 57 additions with new sets of monomials remains at three.
 
 The new thresholds range from 8 to 26. Of 909 signed branches, 24 need modulus 23. Lean and Nanoda verified the proofs and replay matched both runs to their frozen inputs. Neither set of 100 matched controls received a proof. [Separate tests](../test_exhaustive.py) cover a threshold of seven, a quartic requiring modulus 25 and two solvable controls.
+
+The [cube descent](#descent-on-sums-of-cubes) retained all 23 proof plans from `8798f95` and closed the ten rational cube sums. This brings the second batch to **33 proved and 67 unknown**. Among the 57 additions with new sets of monomials, coverage rose from 3 to 13 examples and from 2 to 3 of the 28 distinct sets. All ten gains use the same set. The first batch remains at 80 proved. Lean, Nanoda and replay passed for both batches. Neither set of 100 matched controls received a proof.
 
 ### Selection of the 80 additions
 
