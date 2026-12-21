@@ -267,6 +267,8 @@ The [Vieta search](#exhaustive-arithmetic-cases) retained all 14 proof plans fro
 
 The new thresholds range from 8 to 26. Of 909 signed branches, 24 need modulus 23. Lean and Nanoda verified the proofs and replay matched both runs to their frozen inputs. Neither set of 100 matched controls received a proof. [Separate tests](../test_exhaustive.py) cover a threshold of seven, a quartic requiring modulus 25 and two solvable controls.
 
+The [cube descent](#descent-on-sums-of-cubes) retained all 23 proof plans from `8798f95` and closed the ten rational cube sums. This brings the second batch to **33 proved and 67 unknown**. Among the 57 additions with new sets of monomials, coverage rose from 3 to 13 examples and from 2 to 3 of the 28 distinct sets. All ten gains use the same set. The first batch remains at 80 proved. Lean, Nanoda and replay passed for both batches. Neither set of 100 matched controls received a proof.
+
 ### Selection of the 80 additions
 
 Every addition has a solution to the polynomial congruence for every modulus from 2 through 64. For homogeneous equations the residue vector can be chosen primitive modulo each prime. An integer required to be nonzero may reduce to zero. No addition repeats an original or another addition up to overall scaling, permutations and sign changes of variables.
