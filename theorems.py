@@ -16,6 +16,7 @@ import forced
 import jump
 import norm_factor
 import quadratic_divisor
+import quadratic_gap
 import quotient
 import square_tail
 import power_gap
@@ -95,6 +96,9 @@ def propose(cases, src, compile_one, imports):
             if full:=power_cover.discover(rec['polynomials']):
                 method,seed = power_cover,full
         if seed is None:
+            method = quadratic_gap
+            seed = quadratic_gap.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -121,6 +125,8 @@ def propose(cases, src, compile_one, imports):
             modules.extend(['FamilyCover','PowerCover'])
         if 'quadratic_divisor' in methods:
             modules.append('QuadraticDivisor')
+        if 'quadratic_gap' in methods:
+            modules.append('QuadraticGap')
         if 'norm_factor' in methods:
             modules.append('NormFactor')
         for mod in modules:
