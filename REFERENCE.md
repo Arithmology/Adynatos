@@ -140,6 +140,17 @@ For three variables the search also tries shifts $|r|\le2$ leaving $\pm(u^2-a)$ 
 
 After optionally removing a factor of four from $a$, the search uses a symbol period $P$ of at most 16. It tries moduli $P,2P,3P,4P,8P$ up to 64 and checks their odd and power-of-two parts separately. Full enumeration is limited to 1,024 assignments per part. Larger tables require the two remaining variables to occur on separate sides of the equation at fixed $x$.
 
+## A square and a cube
+
+The [cubic search](engine/cubic.py) tries both variable orders and scales the equation to $aw^2+b=4u^3$ with positive integers $a,b$, $u=x+r$ and $w=ky+mx+n$. The scale must be integral and $k$ is one or two.
+
+The [Lean proof](lean/Cubic.lean) chooses a positive minimum $P$ of a quadratic form with $3P^2\le ab$. Write $L=\lfloor\sqrt{ab/3}\rfloor$. The associated cubic form has value $F$ at the minimum.
+
+- If $F\ne0$, then $aW^2=4P^3-bF^2$ for some integer $W$. Search tests $1\le P\le L$ and $1\le |F|\le M=\lfloor\sqrt{4L^3/b}\rfloor$.
+- If $F=0$, then $P=av^2$ and $3v^2s^2=a(b-4v^3)$ for integers $v,s$. Search tests every $v$ with $av^2\le L$.
+
+Lean checks the identity, bounds and exclusion of every square in both cases. Search stops without a proof if any check fails, $L>32$ or $LM>512$. These limits leave the original variables unbounded.
+
 ## Quadratics over unbounded parameters
 
 For $F(y)=Ay^2+By+C$, the [search](engine/quadratic_gap.py) tries to bound a nonnegative root between adjacent points of a rational grid. For positive integral parameters it looks at leading monomials of $-C/B$ and tries the resulting ratio $P/L$ as either endpoint. Both $P$ and $L$ may grow with the parameters. The [Lean lemma](lean/QuadraticGap.lean) checks $A,L,P>0$, $B\ge0$ and
