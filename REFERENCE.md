@@ -168,6 +168,36 @@ lake env python3 -BS recheck.py "$run/rational"
 lake env python3 -BS recheck.py "$run/spacing"
 ```
 
+## Excluding isolated roots
+
+The [root search](engine/root_obstruction.py) starts from $A Y^2+B Y+C=0$, where $Y$ may be a power of one variable. It constructs an integer polynomial identity $Z^2-F=L(AY^2+BY+C)$. Common monomial squares can be canceled in the identity before specialization. This keeps the implication valid even at zeros of the leading coefficient.
+
+The [Lean proof](lean/RootObstruction.lean) checks two routes to a contradiction.
+
+- **Variable divisors.** Every divisor $d$ of $F-r$ must satisfy $\left(\frac{r}{|d|}\right)\ne-1$ for odd $d$. Search groups coefficients by powers of each parameter and tries their primitive polynomial parts as divisors. Exact division must leave a constant $r$. If the divisor stays in one obstructing class modulo $4|r|$, no input can work. A divisor of unknown sign must pass the test for both signs. The search caps the period at 4096 and division at 40 terms.
+- **Descent.** The search extracts two fourth powers by matching leading terms along each axis. After clearing denominators the required equation has the form $X^4-qV^4=cW^2$ for polynomial expressions $X,V,W$. It tries primes $q\equiv1\pmod8$ up to 1024, leading coefficient magnitudes up to 4096, and squarefree $c$. A certificate gives $b^2\equiv c\pmod q$ with Jacobi symbol $-1$ for $b$ modulo $q$. If $q\nmid W$, factoring $X^4-b^2W^2$ modulo $q$ forces the same negative symbol for $W$. Reciprocity supplies a prime dividing both $X$ and $V$. If $q\mid W$, the equation forces $q$ itself to divide both. In either case the prime's square divides $W$. Dividing yields a strictly smaller solution unless all three expressions vanish. Search must still rule out their simultaneous vanishing to prove impossibility.
+
+The [benchmark](benchmarks/root_obstruction.json) includes the Reichardt–Lind equation, other quartics, nonlinear substitutions, variable leading coefficients and a sixth power. For example $y^2+1=(4x^2+4v^4+3)t$ forces a square congruent to $-1$ modulo a positive integer congruent to 3 modulo 4. In the control $y^2+1=(4x+3)t$ the divisor can be negative and $(y,x,t)=(0,-1,-1)$ works.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS theorems.py --cases benchmarks/root_obstruction.json --out "$run/roots"
+lake env python3 -BS recheck.py "$run/roots"
+```
+
+The Python interface also produces partial results on open questions. With `engine` on `PYTHONPATH`, the following three calls return a Lean proposition and proof body. Use the existing `leanpipe.certify` pipeline with the `RootObstruction` library. The input format is the same sorted monomial dictionary as for root spacing. The named root can be any lowercase variable.
+
+```python
+import root_obstruction as roots
+
+pell = {'yy':1, 'tt':-2, '':-1}
+necessary = roots.project(pell, 'y')
+progression = roots.project(pell, 'y', {'t':4})
+individual = roots.exclude(pell, 'y', {'t':4})
+```
+
+Here `project` gives a necessary condition for all inputs. With an anchor it searches odd residues below 1024 and lifts one negative symbol to a class of variable moduli. For example the last two calls use $2\cdot4^2+1=33$ and the obstruction modulo 5. The progression excludes every $t$ with $d\mid t-4$ for a positive $d\equiv5\pmod{132}$. The individual search tries odd parts of parameter differences from $0,\pm1,\pm2$ and their pairwise gcds. It returns `None` when it finds no witness. The unrestricted Pell equation remains soluble.
+
 ## Partitions determined by a solution
 
 The [partition search](engine/exact_partition.py) takes $F(a,b,s)=0$ on $s\ge H\ge1$ and $0<a\le b$ over the integers. The CLI uses $H=1$. Each JSON entry maps a case name to a polynomial of degree at most eight. Each sorted monomial is a string of letters from `abs` with a nonzero integer coefficient. The empty string denotes the constant term.

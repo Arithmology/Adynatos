@@ -4,6 +4,28 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## Isolated roots with an unbounded quotient
+
+**All seven targets remain UNKNOWN.** The [pilot](isolated_trial.py) applies the [general root test](../../engine/root_obstruction.py) to every signed factorization. From $s^3-K=3ab(a+b+2s)$ it derives
+
+$$(6ab+3b^2+6bs)^2=F,\qquad F=9b^2(b+2s)^2+12b(s^3-K).$$
+
+For any positive odd $d$ dividing both $s$ and $b-n$, the right side is congruent to $R=9n^4-12nK$ modulo $d$. The engine finds a class of $d$ modulo $4|R|$ where the Jacobi symbol of $R$ is $-1$. This excludes **every integer root** at that input. For $K=114,n=1$ the class is $d\equiv7\pmod{5436}$. The generated test also permits other remainders and divisors.
+
+The [family proof](IsolatedTrial.lean) exhibits unbounded exclusions for each sign and each of the three slopes $m/n=1,2,5/2$. Search tests scale choices modulo 16 when selecting examples. For the third slope it uses $10/4$ if $5/2$ fails that test. The scale choice never restricts the general necessary condition. Set
+
+$$h=x^3-K,\quad t=x+hz,\quad B=1+3x^2z+3xhz^2+h^2z^3,\quad b=nB,\quad s=mB+t.$$
+
+Then $t^3-K=hB$ and $(ns-mb)^3-n^3K=jb$ with $j=n^2h$. Taking $d\mid m+x$ and $d\mid z$ puts the pair in the desired congruence classes. The proof makes $d,b,j$ simultaneously arbitrarily large, with $3b\mid s^3-K$ and all earlier centered quotient, distance and quadratic inequality tests satisfied. The positive real root lies strictly between $(b+2s)/100$ and $b$. Thus the exclusion works where the missing root grows proportionally to its linear coefficient. It needs no neighboring solutions.
+
+These 42 families do **not** exhaust all splits. A solution outside the selected congruences, or with no detected negative symbol, is still possible.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/isolated_trial.py --out "$run/isolated"
+lake env python3 -BS recheck.py "$run/isolated"
+```
+
 ## When the quadratic root grows proportionally
 
 **All seven remain UNKNOWN.** For each signed target $K$, each of the slopes $m/n=1,2,5/2$, and every integer quotient $j$, the [pilot](slope_trial.py) gives an explicit limit on clustering. Write

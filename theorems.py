@@ -17,6 +17,7 @@ import jump
 import norm_factor
 import quadratic_divisor
 import quadratic_gap
+import root_obstruction
 import quotient
 import square_tail
 import power_gap
@@ -99,6 +100,9 @@ def propose(cases, src, compile_one, imports):
             method = quadratic_gap
             seed = quadratic_gap.discover(rec['polynomials'])
         if seed is None:
+            method = root_obstruction
+            seed = root_obstruction.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -127,6 +131,8 @@ def propose(cases, src, compile_one, imports):
             modules.append('QuadraticDivisor')
         if 'quadratic_gap' in methods:
             modules.append('QuadraticGap')
+        if 'root_obstruction' in methods:
+            modules.append('RootObstruction')
         if 'norm_factor' in methods:
             modules.append('NormFactor')
         for mod in modules:
