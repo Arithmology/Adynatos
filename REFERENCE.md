@@ -140,6 +140,24 @@ For three variables the search also tries shifts $|r|\le2$ leaving $\pm(u^2-a)$ 
 
 After optionally removing a factor of four from $a$, the search uses a symbol period $P$ of at most 16. It tries moduli $P,2P,3P,4P,8P$ up to 64 and checks their odd and power-of-two parts separately. Full enumeration is limited to 1,024 assignments per part. Larger tables require the two remaining variables to occur on separate sides of the equation at fixed $x$.
 
+## Integrality over two half-lines
+
+The [division search](engine/integrality.py) reads $D(t) \mid N(t)$ or $D(t)y^j=N(t)$ from an integer hypothesis. It tries a constant bound, then polynomial division with denominators cleared. On each side of an integer cut it looks for integer $m,Q(t)$ and a sign $s$ with
+
+$$0 < mN(t)-Q(t)D(t) < sD(t).$$
+
+Substitution of the endpoint plus or minus a nonnegative integer makes both gaps polynomials. Positive constant terms and nonnegative remaining coefficients suffice. [Lean](lean/Integrality.lean) checks that the proposed positive multiple is too small. A failed side leaves the claim open.
+
+For example, if $(2t^2+3)y=(t^2+1)^2$, then $2y-t^2=(t^2+2)/(2t^2+3)$ is strictly between zero and one for every signed integer $t$. The [benchmark](benchmarks/integrality.json) contains four exclusions and three soluble controls.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS theorems.py --cases benchmarks/integrality.json --out "$run/controls"
+lake env python3 -BS recheck.py "$run/controls"
+```
+
+The [projection search](engine/projection.py) factors a ternary equation as $(x-cy)Q+f(z)=0$ and tries dilation descent on the homogeneous form of $f$. It generates a [necessary bound](lean/Projection.lean) for every signed scale and shift. The [weighted cubic search](engine/pencil.py) supplies families on which to test exact division. The [pilot](pilots/three_cubes/README.md#integrality-and-coverage) checks both the scope and the limitations of these tools.
+
 ## Quadratics over unbounded parameters
 
 For $F(y)=Ay^2+By+C$, the [search](engine/quadratic_gap.py) tries to bound a nonnegative root between adjacent points of a rational grid. For positive integral parameters it looks at leading monomials of $-C/B$ and tries the resulting ratio $P/L$ as either endpoint. Both $P$ and $L$ may grow with the parameters. The [Lean lemma](lean/QuadraticGap.lean) checks $A,L,P>0$, $B\ge0$ and
