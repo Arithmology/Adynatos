@@ -98,6 +98,10 @@ $$|C|-|B|+1 \ge (|x|-1)(|z|-1) \ge t^2.$$
 
 The search completes squares in $sB+C$ and $sB-C$ for $s=\pm1$ to prove $|C|<|B|+t^2-1$. The [smallRoot lemma](../lean/Exhaustive.lean) then guarantees a root in $[-t,t]$. Either root suffices because the search excludes every value in this interval for the same equation, with the other coordinates unchanged. The original root can lie outside the interval.
 
+For repeated Vieta jumps the search chooses a solution minimizing $|x|+|y|+|z|$. Write the equation in the largest eligible coordinate as $f(z)=z^2+p y z+c=0$, with $|y|\le|z|$. If $|y^2+c|<|p|y^2$, then $f(y)f(-y)<0$. The other integer root lies strictly between $-|y|$ and $|y|$, contradicting minimality.
+
+The [descent rule](../engine/exhaustive.py) tries this argument on a sum of signed squares and a constant with a mixed term $rxyz$ or $rx^2yz$. In the first case all three square coefficients must be units. In the second, only $y$ and $z$ need unit coefficients. Search tries magnitude thresholds from one through six and checks every smaller signed value by substitution. Boundary cases can also use a definite binary quadratic or a residue check with up to 256 assignments. [Lean](../lean/Exhaustive.lean) checks every ordering, the strict inequality and all boundary cases.
+
 The driver tries equations with up to four binders and 24 terms, subject to the polynomial reader’s degree limit of eight. Each search tries up to 160 nodes. Divisor lists use $0<|c|\le256$ and at most 16 values. Intervals have at most 12 values. Hitting a limit leaves the branch open. These limits place no bound on the solutions covered by a proof.
 
 ```sh
