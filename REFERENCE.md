@@ -100,6 +100,16 @@ If the descent attempts fail, the batch driver looks for [exhaustive alternative
 
 For equal odd powers $x^n+y^n=N$ with nonzero constant $N$, the [next search](engine/forced.py) finds primes dividing $N$ for which raising to the $n$th power permutes the residues. Their product $r$ must divide $x+y$. Lean verifies $|x+y|^n\le 2^{n-1}|N|$ and checks every possible multiple of $r$ against consecutive values of the right parity for $|x-y|$. The batch driver recognizes degrees 3, 5 and 7. It tries primes up to 1,024 and at most 128 multiples. If those limits prevent complete coverage, the method provides no proof. See the [examples and replay commands](pilots/three_cubes/README.md#which-factorizations-can-be-eliminated).
 
+The [square search](engine/square_tail.py) recognizes $a y^2=(b x^2+r)^3+c$ after expanding either equation orientation. When $a=A m^2$ and $b=A n^2$ with $A,m,n>0$, it sets $t=n|x|$. For $c\ne0$, the [gap lemma](lean/NearSquare.lean) excludes every $t\ge4$ with $4|c|<At^2$ and $4r^2<At$. Lean checks the finite interval left over, including zero and both signs. The driver declines intervals requiring more than 128 nonnegative inputs or containing a solution.
+
+The [benchmark](benchmarks/square_tail.json) includes four impossible equations, each soluble modulo every integer from 2 through 256, and three soluble controls. The [cube pilot](pilots/three_cubes/README.md#unbounded-square-exclusions) also proves where the same inequality stops eliminating candidates.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS theorems.py --cases benchmarks/square_tail.json --out "$run/tails"
+lake env python3 -BS recheck.py "$run/tails"
+```
+
 ## Finding intermediate arguments
 
 Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
