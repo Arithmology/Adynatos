@@ -165,7 +165,7 @@ The [frozen batch](impossible100.json) contains 100 distinct claims over the int
 
 ### Three-round results
 
-Adynatos compiled all 100 declarations and proved **77**. The remaining **23** returned `UNKNOWN`. All 77 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,153 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
+Adynatos compiled all 100 declarations and proved **80**. The remaining **20** returned `UNKNOWN`. All 80 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,245 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
 
 The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
@@ -197,6 +197,13 @@ forces all three coordinates to be multiples of three. In table 7.10,
 close the last two cases. One combines residues modulo four and nine.
 The other uses residues modulo 64. These three cases guided development.
 
+The [cubic reduction](../REFERENCE.md#a-square-and-a-cube) retained all 77
+proof plans from `d08686c`. It closed $y^2+y=x^3-n$ for $n=3,4,5$ in
+table 7.3 by completing the square and excluding 13 possibilities across
+the three equations. These cases guided development. A [separate
+regression](../test_cubic.py) checks a shifted and scaled equation and
+its solvable control.
+
 ### Selection
 
 The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to Diophantine equations*, v3](https://arxiv.org/abs/2404.08719v3). Each key names a table, a data row and an equation column, starting at one. For example, `t73_r2c1` denotes table 7.3, second row, first equation column. The equations retain their original domains. For table 6.1 we require a nonzero triple. For table 7.5 we test the implied impossibility over integers.
@@ -204,7 +211,7 @@ The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to 
 | Source | Problems | Proved | Unknown | Selection |
 |---|---:|---:|---:|---|
 | [6.1, p. 358](https://arxiv.org/pdf/2404.08719v3#page=358) | 10 | 8 | 2 | Cubics from exercises 6.3 and 6.5 |
-| [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 14 | 4 | All almost Weierstrass equations |
+| [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 17 | 1 | All almost Weierstrass equations |
 | [7.5, p. 392](https://arxiv.org/pdf/2404.08719v3#page=392) | 16 | 0 | 16 | All genus one equations |
 | [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 18 | 0 | All Vieta jumping problems |
 | [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 10 | 0 | All linear transformation problems |

@@ -33,6 +33,54 @@ theorem zeroParam {a b u w s t x y : ℤ} (ha : 0 < a) (h : a*w^2+b=4*u^3)
   · linear_combination h - h2
   · linear_combination hm
 
+/-- The minimum reduces the nonzero cubic covariant to a finite norm check.
+    When it vanishes, zeroParam gives a separate bounded square equation. -/
+theorem cubeWindow {a b u w : ℤ} {L M V : ℕ}
+    (ha : 0 < a) (hb : 0 < b) (hL : a*b < 3*((L:ℤ)+1)^2)
+    (hM : 4*(L:ℤ)^3 < b*((M:ℤ)+1)^2) (hV : (L:ℤ) < a*((V:ℤ)+1)^2)
+    (norms : every L (fun i => every M (fun j =>
+      nonsq a (4*((i:ℤ)+1)^3-b*((j:ℤ)+1)^2))) = true)
+    (zeros : every (2*V+1) (fun i =>
+      let v := (i:ℤ)-V
+      nonsq (3*v^2) (a*(b-4*v^3))) = true)
+    (eq : a*w^2+b=4*u^3) : False := by
+  have hu : 0 < u := by
+    by_contra! h
+    nlinarith only [eq,hb,mul_nonneg ha.le (sq_nonneg w),
+      mul_nonpos_of_nonpos_of_nonneg h (sq_nonneg u)]
+  obtain ⟨s,t,hp,limit,x,y,det⟩ := minimum ha hb hu eq
+  have bound : Q a u w s t ≤ L := by
+    by_contra! h
+    nlinarith only [limit,hL,pow_le_pow_left₀ (by positivity : 0 ≤ (L:ℤ)+1)
+      (show (L:ℤ)+1 ≤ Q a u w s t by omega) 2]
+  by_cases zero : F a u w s t = 0
+  · obtain ⟨v,hq,hb',hs⟩ := zeroParam ha eq det zero
+    rw [hq] at bound
+    have small : v^2 < ((V:ℤ)+1)^2 := lt_of_mul_lt_mul_left (bound.trans_lt hV) ha.le
+    have range : -(V:ℤ) ≤ v ∧ v ≤ V := by constructor <;> by_contra! h <;> nlinarith
+    have no := atIndex zeros (i:=(v+V).toNat) (by omega)
+    simp only [Int.toNat_of_nonneg (by omega : 0≤v+(V:ℤ)),add_sub_cancel_right] at no
+    apply nonsq_sound no s
+    rw [hs,hb']
+    ring
+  have norm := covariant eq s t
+  have low := mul_nonneg ha.le (sq_nonneg (W a u w s t))
+  have small : (F a u w s t)^2 < ((M:ℤ)+1)^2 := by
+    apply lt_of_mul_lt_mul_left _ hb.le
+    nlinarith only [norm,low,hM,pow_le_pow_left₀ hp.le bound 3]
+  have range : (F a u w s t).natAbs ≤ M := by
+    by_contra! h
+    have := pow_le_pow_left₀ (by positivity : 0 ≤ (M:ℤ)+1)
+      (show (M:ℤ)+1 ≤ ↑(F a u w s t).natAbs by omega) 2
+    rw [Int.natAbs_sq] at this
+    omega
+  have row := atIndex norms (i:=(Q a u w s t-1).toNat) (by omega)
+  have no := atIndex row (i:=(F a u w s t).natAbs-1) (by omega)
+  simp only [show ((Q a u w s t-1).toNat:ℤ)+1 = Q a u w s t by omega,
+    show (((F a u w s t).natAbs-1:ℕ):ℤ)+1 = ↑(F a u w s t).natAbs by omega,
+    Int.natAbs_sq] at no
+  exact nonsq_sound no (W a u w s t) (by linarith only [norm])
+
 /-- A necessary height relation for a sparse square near a fourth power. -/
 theorem quarticGap {d x l : ℤ} (hd : 2 ≤ d) (he : d^4-x^2=4*d*l) (hl : l ≠ 0) :
     9*d^3 ≤ 64*l^2 := by
