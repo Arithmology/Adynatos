@@ -70,6 +70,18 @@ class CaseSearch(unittest.TestCase):
         # A true equation at the strict threshold must keep an open branch.
         self.assertFalse(exhaustive.vieta({'aa':1,'bb':1,'cc':1,'abc':1,'':16},[160])['closed'])
 
+    def test_vieta_budget(self):
+        poly = {'aa':1,'bb':1,'cc':1,'abc':-1,'':109}
+        # Threshold seven needs thirteen signed values on each of three axes.
+        self.assertIsNone(exhaustive.vieta(poly,[38]))
+        budget = [39]
+        plan = exhaustive.vieta(poly,budget)
+        self.assertTrue(plan['closed'])
+        self.assertEqual((len(plan['children']),budget[0]),(39,0))
+        # A squared coordinate can use the larger threshold independently.
+        pair = {'aa':1,'bb':1,'cc':1,'aabc':-1,'':354}
+        self.assertEqual(exhaustive.vieta(pair,[160])['bounds'],dict(a=7,b=3,c=3))
+
     def test_primitive_split(self):
         for d in (3,5,7):
             poly = {'u'*d:1,'v'*d:1}
@@ -123,6 +135,11 @@ class CaseProofs(unittest.TestCase):
         # The controls have witnesses (2,2,-2) and (2,1,-1).
         cases['control_triple'] = cases['triple'].replace('2+x', '4+x')
         cases['control_pair'] = cases['pair'].replace('3+x', '2+x')
+        cases['larger'] = '∀ x y z : ℤ, x^2+y^2+z^2-x*y*z+109=0 → False'
+        cases['wider'] = '∀ x y z : ℤ, x^2+y^2+z^2-x^2*y*z+26=0 → False'
+        # Witnesses (6,6,6) and (2,4,4).
+        cases['control_larger'] = cases['larger'].replace('109=', '108=')
+        cases['control_wider'] = cases['wider'].replace('26=', '28=')
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/'proofs'
             audit = search(cases,3,out)
@@ -139,6 +156,8 @@ class CaseProofs(unittest.TestCase):
                 self.assertIn(row['seed']['name'],row['used'])
         self.assertEqual([c['rule'] for c in trace['two_norms'][0]['plan']['children']],['norm','norm'])
         self.assertEqual(trace['signed_root'][0]['plan']['rule'],'smallRoot')
+        self.assertEqual(trace['larger'][0]['plan']['bounds'],dict(a=7,b=7,c=7))
+        self.assertIn(25,[c.get('m') for c in trace['wider'][0]['plan']['children']])
         self.assertEqual(trace['triple'][0]['plan']['axes'],'abc')
         self.assertEqual(trace['pair'][0]['plan']['axes'],'bc')
 
