@@ -71,7 +71,7 @@ class CaseSearch(unittest.TestCase):
         self.assertFalse(exhaustive.vieta({'aa':1,'bb':1,'cc':1,'abc':1,'':16},[160])['closed'])
 
     def test_vieta_budget(self):
-        poly = {'aa':1,'bb':1,'cc':1,'abc':-1,'':109}
+        poly = {'aa':1,'bb':1,'cc':1,'abc':-1,'':158}
         # Threshold seven needs thirteen signed values on each of three axes.
         self.assertIsNone(exhaustive.vieta(poly,[38]))
         budget = [39]
@@ -135,10 +135,10 @@ class CaseProofs(unittest.TestCase):
         # The controls have witnesses (2,2,-2) and (2,1,-1).
         cases['control_triple'] = cases['triple'].replace('2+x', '4+x')
         cases['control_pair'] = cases['pair'].replace('3+x', '2+x')
-        cases['larger'] = '∀ x y z : ℤ, x^2+y^2+z^2-x*y*z+109=0 → False'
+        cases['larger'] = '∀ x y z : ℤ, x^2+y^2+z^2-x*y*z+158=0 → False'
         cases['wider'] = '∀ x y z : ℤ, x^2+y^2+z^2-x^2*y*z+26=0 → False'
-        # Witnesses (6,6,6) and (2,4,4).
-        cases['control_larger'] = cases['larger'].replace('109=', '108=')
+        # Witnesses (3,13,13) and (2,4,4).
+        cases['control_larger'] = cases['larger'].replace('158=', '160=')
         cases['control_wider'] = cases['wider'].replace('26=', '28=')
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/'proofs'
