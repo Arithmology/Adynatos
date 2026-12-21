@@ -253,6 +253,12 @@ Ten of the 14 new proofs use quotient cycles. Outside Pell, the engine closed fo
 
 Lean and Nanoda verified all 14 proofs. Replay checked each against the original input. Neither standalone tactic closed a case. All 100 matched controls remained open. The all-ones construction yields 89 distinct control polynomials up to scaling, signs and permutations.
 
+### Subsequent development
+
+The [Vieta search](#exhaustive-arithmetic-cases) retained all 14 proof plans from `9c29f8c` and proved impossibility for the remaining nine Markoff surfaces. The second batch now has **23 proved and 77 unknown**. The first batch remains at 80 proved. These nine examples guided the change. The table above preserves the initial transfer measurement. Coverage on the 57 additions with new sets of monomials remains at three.
+
+The new thresholds range from 8 to 26. Of 909 signed branches, 24 need modulus 23. Lean and Nanoda verified the proofs and replay matched both runs to their frozen inputs. Neither set of 100 matched controls received a proof. [Separate tests](../test_exhaustive.py) cover a threshold of seven, a quartic requiring modulus 25 and two solvable controls.
+
 ### Selection of the 80 additions
 
 Every addition has a solution to the polynomial congruence for every modulus from 2 through 64. For homogeneous equations the residue vector can be chosen primitive modulo each prime. An integer required to be nonzero may reduce to zero. No addition repeats an original or another addition up to overall scaling, permutations and sign changes of variables.
