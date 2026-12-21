@@ -4,6 +4,8 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+The [Gödel experiment](../../research/godel/README.md) extends this result to a single compatible family across all moduli. It also checks what adaptive residue queries can establish about an integer lift.
+
 ## Integrality and coverage
 
 **All seven remain UNKNOWN.** The [projection trial](ProjectionTrial.lean) proves a condition for every signed solution and all three choices of pair. Put $s=x+y$. For every integer $m$, nonzero integer $n$ and common divisor $g$ of $s,n$, write $R=(nz-ms)^3-kn^3$. Then
