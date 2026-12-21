@@ -194,12 +194,15 @@ theorem exclude {k d r base : ℤ}
 
 /-- All sizes can exceed B at once. Both families pass the same congruences.
     Only one passes the earlier restriction. Neither gives an exact square. -/
-def Families (k M : ℤ) := ∀ outside : Bool,
-  ∀ B : ℕ, ∃ d z q w : ℤ, B<d ∧ B<z ∧ B<q ∧ 1<d ∧ d^2<q ∧
+def FamiliesAt (k M w : ℤ) := ∀ outside : Bool,
+  ∀ B : ℕ, ∃ d z q : ℤ, B<d ∧ B<z ∧ B<q ∧ 1<d ∧ d^2<q ∧
     z^3+k=d*q ∧ d.natAbs.Coprime q.natAbs ∧
-    (∀ p : ℕ, p.Prime → (p:ℤ) ∣ q → p ≡ 1 [MOD 3]) ∧
+    (∀ p : ℕ, p.Prime → (p:ℤ) ∣ d*q → p ≡ 1 [MOD 3]) ∧
+    (∀ p : ℕ, p.Prime → (p:ℤ) ∣ d → (p:ℤ) ∣ q-3) ∧
     (4*q-d^2 ≡ 3*w^2 [ZMOD 3*M]) ∧
     (if outside then Passes k d z else ¬ Passes k d z) ∧ ∀ y : ℤ, 4*q-d^2≠3*y^2
+
+def Families (k M : ℤ) := ∃ w, FamiliesAt k M w
 
 theorem grow {k M d G t s z q w inv mu base h : ℤ}
     (blocked : Excludes k d (4*d*z-3*s^2) base) (start : s=base+d*h) (ph : 0≤h)
@@ -209,7 +212,7 @@ theorem grow {k M d G t s z q w inv mu base h : ℤ}
     (step : 6*C k t ∣ G) (period : 3*M ∣ G)
     (cop : d.natAbs.Coprime (3*M).natAbs)
     (unit : d∣1-18*G*s*z^2*inv) (cancel : d*mu ≡ 1 [ZMOD 3*M])
-    (localSq : 4*q-d^2 ≡ 3*w^2 [ZMOD 3*M]) : Families k M := by
+    (localSq : 4*q-d^2 ≡ 3*w^2 [ZMOD 3*M]) : FamiliesAt k M w := by
   intro outside B
   have pd : 0<d := by omega
   have mpos : 0<3*M := by omega
@@ -240,13 +243,13 @@ theorem grow {k M d G t s z q w inv mu base h : ℤ}
   have zero : d∣F 0 := by simpa [F,coord] using (show d∣z^3+k from ⟨_,origin⟩)
   let H := if outside then D else 5+T+R+D^3+|k|
   obtain ⟨i,hi,cap,_,a,he⟩ := liftDigits hd unit zero (progression d G z s k)
-    D dD (2*n+1) H
+    (3*D) (dvd_mul_of_dvd_right dD _) (2*n+1) H
   rw [pow_succ d (2*n+1),←hdv] at he
   let S := s+4*d*G*i
   let Z := coord d G z s i
-  let Q := 1+d*a
+  let Q := 3+d*a
   have fac : Z^3+k=D*Q := by
-    change Z^3+k-D=D*d*a at he
+    change Z^3+k-3*D=D*d*a at he
     unfold Q
     linear_combination he
   have posD : 0<D := by omega
@@ -285,8 +288,9 @@ theorem grow {k M d G t s z q w inv mu base h : ℤ}
     intro p _ left right
     have h := Int.dvd_sub (Int.natCast_dvd.mpr right)
       (dvd_mul_of_dvd_left (Int.natCast_dvd.mpr left) a)
-    rw [show Q-d*a=1 by unfold Q; ring] at h
-    exact_mod_cast h
+    rw [show Q-d*a=3 by unfold Q; ring] at h
+    have right' := Int.natCast_dvd.mp (dvd_mul_of_dvd_left h M)
+    exact (Nat.dvd_gcd left right').trans (by rw [cop.gcd_eq_one])
   have shift : z ≡ Z [ZMOD G] := by
     rw [Int.modEq_iff_dvd]
     unfold Z coord
@@ -297,10 +301,14 @@ theorem grow {k M d G t s z q w inv mu base h : ℤ}
     rw [←id]
     unfold r at law
     linear_combination law+rel
-  refine ⟨D,Z,Q,w,by omega,by omega,by omega,dp,big,fac,cq,?_,?_,?_,?_⟩
+  refine ⟨D,Z,Q,by omega,by omega,by omega,dp,big,fac,cq,?_,?_,?_,?_,?_⟩
   · have c := transfer safe (((shift.of_dvd step).pow 3).add_right k)
     intro p hp dq
-    exact primes eqn c p hp (by rw [fac]; exact dvd_mul_of_dvd_right dq _)
+    exact primes eqn c p hp (by rwa [fac])
+  · intro p hp h
+    rw [hdv,Int.natCast_dvd,Int.natAbs_pow] at h
+    rw [show Q-3=d*a by unfold Q; ring]
+    exact dvd_mul_of_dvd_left (Int.natCast_dvd.mpr (hp.dvd_of_dvd_pow h)) _
   · have same : D ≡ d [ZMOD 3*M] := by
       simpa only [one_pow,mul_one] using (mod.pow 2).mul_left d
     have h := ((shift.of_dvd period).pow 3).add_right k

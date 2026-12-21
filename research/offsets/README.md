@@ -53,7 +53,33 @@ The same plans work for all positive targets congruent to 114, 390 or 975 modulo
 
 $$r \mid s,\qquad s \mid k-z^3,\qquad s(k-z^3)>0,\qquad |s|^3≤4|k-z^3|.$$
 
-A compatible family solves the binary congruences at all moduli and its sums agree with $s$ modulo $M$. This leaves open whether the sum can equal $s$ over the integers. The theorem chooses $r$ before $z$. Changing $r$ in response to $z$, or requiring further information, calls for a new check.
+A compatible family solves the binary congruences at all moduli and its sums agree with $s$ modulo $M$. This leaves open whether the sum can equal $s$ over the integers. The theorem chooses $r$ before $z$. The next experiment allows the prime tests to depend on the residual.
+
+## Choosing tests after seeing the residual
+
+[Adaptive.lean](Adaptive.lean) certifies a stronger limitation for all seven targets and the represented control $282=(-5)^3+4^3+7^3$. Write $N=k-z^3$ and $L=\operatorname{lcm}(1,\ldots,343)$. There are splits $N=sq$ with $|z|,|s|,q$ simultaneously above any threshold, $\gcd(s,q)=1$ and $q>s^2$. For each split the same signed sum $s$ satisfies all of the following.
+
+* A single family of pairs $(x_m,y_m)$ is compatible under reduction. At every positive $m$, the cubes sum to $N$ modulo $m$ and the pair sums to $s$ modulo $(L|N|)^m$. This covers all powers of **every prime through 343 and every prime dividing the residual**, including primes chosen after seeing it.
+* The only divisor of $N$ with bijective cubing is 1. The earlier permutation test has no nontrivial choice here.
+* No integer pair of sum $s$ works. [Outside.lean](Outside.lean) proves there is a prime $p>343$ with $p\nmid N$ and a power $p^e$ at which even the two simultaneous congruences for the sum and cubes fail.
+
+The [progression](../../pilots/three_cubes/SquareFamilies.lean) now keeps the same square witness through the family and prescribes $q\equiv3$ at every prime of $s$. This gives a root 2 for $4q-s^2\equiv3w^2$. At primes of $q$, a nontrivial cube root of unity supplies a root. [Residual.lean](Residual.lean) lifts and combines these witnesses. At the small primes the search reserves enough precision to remove singular factors before lifting.
+
+### A complete criterion for a given split
+
+[SquareSupport.lean](../../lean/SquareSupport.lean) proves a general fact. A nonnegative integer $T$ is a square exactly when it is a square modulo $T^2$, with modulus zero interpreted as equality. If it fails, some $p^e\mid T^2$ with $p$ prime dividing $T$ already detects failure. The proof removes prime squares by induction.
+
+For every integer $k$, the generated theorem `Checked.criterion` proves that no integer triple exists **if and only if** every split
+
+$$k-z^3=sq,\qquad 4q-s^2=3T,\qquad T\ge0$$
+
+has such a failing prime power. Here $z,s,q$ range over all signed integers, including zero, without a coprimality assumption. An actual triple gives $s=x+y$, $q=x^2-xy+y^2$ and $T=(x-y)^2$. Conversely an exact square gives the required parity and reconstructs the pair. Unlike a fixed list of modular tests, the test modulus depends on the split.
+
+The family proof supplies this failure for particular unbounded sets of splits. **It does not supply it for every split.** The control 282 has the same families alongside an actual solution.
+
+### A small example for 114
+
+Take $z=-937$, so $N=822657067$. The size bound gives $0<x+y<1488$ for an integer pair. No integer from 2 through 1487 divides $N$, leaving only $s=1$. The sum is compatible to arbitrary precision at all primes through **19** and every prime of $N$. But $T=(4N-1)/3=1096876089$ is divisible by 71 and not by $71^2$. No square has that property. The root `Checked.small` certifies the compatible family and excludes **all** integer pairs at this coordinate. The cutoff 343 belongs to the separate unbounded construction.
 
 ## Reproduce
 
@@ -67,6 +93,8 @@ lake env python3 -BS recheck.py "$run/offsets"
 python3 -BS research/offsets/check_symbols.py "$run/offsets"
 lake env python3 -BS research/offsets/survivors.py --out "$run/survivors"
 lake env python3 -BS recheck.py "$run/survivors"
+lake env python3 -BS research/offsets/adaptive.py --out "$run/adaptive"
+lake env python3 -BS recheck.py "$run/adaptive"
 ```
 
-Expect 16 roots for the plans and concrete cases, 9 for the surviving families, and seven `UNKNOWN` original obligations in each export. The search budgets limit certificate discovery. They impose no bounds on integer pairs in checked exclusions. This research module leaves default proof search unchanged.
+Expect 16 roots for the plans and concrete cases, 9 for the preselected divisors, 13 for the adaptive tests, and seven `UNKNOWN` original obligations in each export. The search budgets limit certificate discovery. They impose no bounds on integer pairs in checked exclusions. This research module leaves default proof search unchanged.
