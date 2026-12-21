@@ -60,8 +60,8 @@ def signed_splits(poly, vs):
                 yield dict(rule='divisors',x=x,f=f,constant=n,quotient=q,values=ds)
 
 
-def squares(poly, vs):
-    """Complete every square and bound the shortest coordinate interval."""
+def complete_squares(poly, vs):
+    """Write multiplier * poly as a sum of weighted squares minus n."""
     if not vs or any(x+x not in poly for x in vs) or any(
             t and (len(t)>2 or t[0]!=t[-1]) for t in poly):
         return None
@@ -72,7 +72,15 @@ def squares(poly, vs):
     scale = lcm(*a.values())
     parts = {x:(scale//a[x],2*a[x],sign*poly.get(x,0)) for x in vs}
     n = sum(w*b*b for w,_,b in parts.values())-4*scale*sign*poly.get('',0)
-    base = dict(parts=parts,n=n,multiplier=4*scale*sign)
+    return dict(parts=parts,n=n,multiplier=4*scale*sign)
+
+
+def squares(poly, vs):
+    """Complete every square and bound the shortest coordinate interval."""
+    base = complete_squares(poly,vs)
+    if not base:
+        return None
+    parts,n = base['parts'],base['n']
     if n<0:
         return dict(rule='negative',**base)
     if len(vs)==1 and isqrt(n)**2!=n:
@@ -86,6 +94,36 @@ def squares(poly, vs):
     if intervals:
         _,x,t,lo,hi = min(intervals)
         return dict(rule='interval',x=x,t=t,values=list(range(lo,hi+1)),**base)
+
+
+def small_roots(poly, vs):
+    """Find a bounded root of a monic quadratic, possibly the other root."""
+    for x in vs:
+        a = poly.get(x+x)
+        if a not in (1,-1) or any(t.count(x)>=2 and t!=x+x for t in poly):
+            continue
+        b = {t.replace(x,''):a*k for t,k in poly.items() if t.count(x)==1}
+        c = {t:a*k for t,k in poly.items() if x not in t}
+        for sign in (1,-1):
+            # Lower bounds on both sign*b ± c give a lower bound on |b|-|c|.
+            bounds, shifts = [], []
+            for side in (1,-1):
+                gap = jump.add(jump.add({},b,sign),c,side)
+                if not variables(gap):
+                    bounds.append(gap.get('',0))
+                    continue
+                form = complete_squares(gap,variables(gap))
+                if not form or form['multiplier']<0:
+                    break
+                bounds.append(-form['n']//form['multiplier'])
+                shifts.extend((v,m,d) for v,(_,m,d) in form['parts'].items())
+            else:
+                # Stay within the existing interval budget of twelve values.
+                for t in range(6):
+                    if min(bounds)+t*t>1:
+                        yield dict(rule='smallRoot',x=x,a=a,b=b,c=c,t=t,sign=sign,
+                                   shifts=shifts,values=list(range(-t,t+1)))
+                        break
 
 
 def residue(poly, vs, limit=32):
@@ -122,6 +160,8 @@ def search(poly, budget, root=False):
             if m:
                 return dict(poly=poly,rule='residue',m=m,closed=True)
     choices = [split] if split else sorted(signed_splits(poly,vs), key=lambda s:len(s['values']))
+    if not choices:
+        choices = small_roots(poly,vs)
     best = unknown
     for case in choices:
         children = []
@@ -207,6 +247,17 @@ def certificate(node, depth):
                  f'have cover := Adynatos.Coverage.signed (ds:={node["values"]})',
                  '  (by decide) (by decide +kernel) div',
                  'simp only [List.mem_cons,List.not_mem_nil,or_false] at cover']
+    elif rule=='smallRoot':
+        b,c,t = jump.expr(node['b']),jump.expr(node['c']),node['t']
+        bound = 'le_abs_self' if node['sign']==1 else 'neg_le_abs'
+        facts = [f'{bound} ({b} : ℤ)']
+        facts.extend(f'sq_nonneg ({m}*{v}+({d}))' for v,m,d in node['shifts'])
+        x,f = f'r{depth}','0'
+        lines = [f'obtain ⟨{x},bd,h{depth}⟩ := Adynatos.Coverage.smallRoot',
+                 f'  (x:={node["x"]}) (b:={b}) (c:={c}) (t:={t}) (by decide)',
+                 f'  (by rw [abs_lt]; constructor <;> nlinarith only [{", ".join(facts)}])',
+                 f'  (by linear_combination ({node["a"]})*{eq})']
+        eq = f'h{depth}'
     else:
         n = node['n']
         terms = {x:f'({a}*{x}+({b}))' for x,(_,a,b) in node['parts'].items()}
@@ -225,12 +276,13 @@ def certificate(node, depth):
                   f'  (t:={node["t"]}) (by decide) (by decide) (by decide) le']
         if not node['values']:
             return lines+['omega']
+    if rule!='divisors':
         cases = ' ∨ '.join(f'{x}=({d})' for d in node['values'])
         lines.append(f'have cover : {cases} := by omega')
     lines.append('rcases cover with '+'|'.join('hit' for _ in node['values']))
     for d,child in zip(node['values'],node['children'],strict=True):
         branch = [f'have link : {x}=({f})+({d}) := by omega',f'rw [link] at {eq}',
-                  f'have {nxt} : {equation(child["poly"])} := by linear_combination {eq}']
+                  f'have {nxt} : {equation(child["poly"])} := by linear_combination ({node.get("a",1)})*{eq}']
         lines.append(bullet(branch+certificate(child,depth+1)))
     return lines
 

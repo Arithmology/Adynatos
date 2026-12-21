@@ -92,6 +92,12 @@ All six equations have solutions separately modulo every integer from 2 through 
 
 The [search](../engine/exhaustive.py) tries $f=0,\pm1,\pm y$ for each other coordinate $y$. When $P(f)=c$ is a nonzero constant it computes $P(x)=(x-f)Q+c$. Every integer root has $x-f\mid c$. [Lean](../lean/Exhaustive.lean) checks the identity, both signs of every divisor and the substitutions. For definite diagonal quadratics, completing squares yields a finite interval. Leaves can use inequalities, consecutive squares, shared residues or an existing norm descent. The [regression test](../test_exhaustive.py) also combines two separate norm descents after splitting a zero product.
 
+For $x^2+Bx+C=0$, one integer root $x$ gives another $z=-B-x$. If both magnitudes exceed a nonnegative integer $t$, then
+
+$$|C|-|B|+1 \ge (|x|-1)(|z|-1) \ge t^2.$$
+
+The search completes squares in $sB+C$ and $sB-C$ for $s=\pm1$ to prove $|C|<|B|+t^2-1$. The [smallRoot lemma](../lean/Exhaustive.lean) then guarantees a root in $[-t,t]$. Either root suffices because the search excludes every value in this interval for the same equation, with the other coordinates unchanged. The original root can lie outside the interval.
+
 The driver tries equations with up to four binders and 24 terms, subject to the polynomial reader’s degree limit of eight. Each search tries up to 160 nodes. Divisor lists use $0<|c|\le256$ and at most 16 values. Intervals have at most 12 values. Hitting a limit leaves the branch open. These limits place no bound on the solutions covered by a proof.
 
 ```sh
@@ -142,9 +148,9 @@ The [frozen batch](impossible100.json) contains 100 distinct claims over the int
 
 ### Three-round results
 
-Adynatos compiled all 100 declarations and proved **19**. The remaining **81** returned `UNKNOWN`. All 19 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 5,524 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
+Adynatos compiled all 100 declarations and proved **28**. The remaining **72** returned `UNKNOWN`. All 28 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 5,812 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
 
-Seven proofs used forced substitutions on homogeneous cubics. Twelve used descent on negative Pell equations. The search did not close any of the 74 equations in the five chapter 7 tables.
+The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
 ### Selection
 
@@ -155,7 +161,7 @@ The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to 
 | [6.1, p. 358](https://arxiv.org/pdf/2404.08719v3#page=358) | 10 | 7 | 3 | Cubics from exercises 6.3 and 6.5 |
 | [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 0 | 18 | All almost Weierstrass equations |
 | [7.5, p. 392](https://arxiv.org/pdf/2404.08719v3#page=392) | 16 | 0 | 16 | All genus one equations |
-| [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 0 | 18 | All Vieta jumping problems |
+| [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 9 | 9 | All Vieta jumping problems |
 | [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 0 | 10 | All linear transformation problems |
 | [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | 0 | 12 | All quadratic form reductions |
 | Negative Pell | 16 | 12 | 4 | First 16 qualifying discriminants after 34 |
