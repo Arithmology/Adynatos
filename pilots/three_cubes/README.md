@@ -4,6 +4,22 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## Can finitely many quadratic families cover the candidates?
+
+**Every finite collection leaves gaps, even after imposing any finite list of congruences.** The [pilot theorem](Coverage.lean) covers all seven targets and the represented control 282. For any bound $B$, it gives integers $B<x<y<z$, with $z-y>B$ and $4(z-y)\le x$, satisfying
+
+$$x^3+y^3+(-z)^3\equiv k\pmod m$$
+
+simultaneously for all the requested positive moduli. All three absolute coordinates avoid every listed sequence $aj^2+bj+c$ with natural coefficients, $a>0$, $j\ge0$. Constants are allowed too. This includes every finite list of $Z_j=Z+12Dtj+48D^3j^2$ with positive $D$ and natural $Z,t$, even if the pair sums differ between sequences. It also covers permutations since all three magnitudes avoid the list.
+
+The [general coverage lemma](../../lean/FamilyCover.lean) produces a long interval free of those sequences. The pilot chooses three representatives of the required residues in separate portions of that interval. This rules out exhausting the modular candidates by this method. The witnesses need not solve the equation or meet additional non-modular restrictions. A proof covering just the exact solutions could still succeed.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/coverage_trial.py --out "$run/coverage"
+lake env python3 -BS recheck.py "$run/coverage"
+```
+
 ## What must every solution satisfy?
 
 **At least one of the three pairs must give two coprime nonunit factors.** This holds separately for every target in the pilot. For a suitable cyclic ordering $(x,y,z)$ write $x=gu$, $y=gv$ with $g>0$ and $\gcd(u,v)=1$. Then

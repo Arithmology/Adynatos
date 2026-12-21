@@ -63,7 +63,9 @@ class PowerGapProofs(unittest.TestCase):
                 self.assertEqual(row['status'],'UNKNOWN',key)
             else:
                 self.assertEqual(row['status'],'PROVED',key)
-                self.assertEqual(row['seed']['method'],'power_gap')
+                # The scaled example now gets a stronger proof for both signs.
+                method = 'power_cover' if key=='scaled' else 'power_gap'
+                self.assertEqual(row['seed']['method'],method)
                 self.assertIn(row['seed']['name'],row['used'])
         signed = report['results']['control_signed']
         self.assertTrue(signed['seed']['plan']['nonneg'])
