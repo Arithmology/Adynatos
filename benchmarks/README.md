@@ -233,3 +233,38 @@ lake env python3 -BS manifest.py manifest "$run/checks/controls.json" --batch --
 ```
 
 The [control generator](impossible100.py) changes the constant term of each equation $P=0$ to obtain $P(x)=P(1,\ldots,1)$. Lean checks all 100 witnesses outside search. The controls must all remain `UNKNOWN`. Read `proofs/audit.json` for individual search outcomes and `checks/baselines.json` for the cases closed by each standalone tactic.
+
+## Transfer to 80 additional problems
+
+The [second batch](transfer100.json) keeps the 20 unresolved declarations from `db2ec95` and adds 80. Commit `08822dc` froze the inputs before either run. The two versions compiled identical statements and used three rounds with no supplied facts. Count the additions separately to measure transfer. The carryovers were selected because the newer engine had already missed them.
+
+| Group | Cases | Proved at `2ff9ba3` | Proved at `db2ec95` |
+|---|---:|---:|---:|
+| Mixed catalogue | 40 | 0 | 3 |
+| Fourth-power differences | 10 | 0 | 0 |
+| Markoff surfaces | 10 | 0 | 1 |
+| Rational cube sums | 10 | 0 | 0 |
+| Negative Pell equations | 10 | 0 | 10 |
+| **New problems** | **80** | **0** | **14** |
+| Carried forward | 20 | 0 | 0 |
+| **Full batch** | **100** | **0** | **14** |
+
+Ten of the 14 new proofs use quotient cycles. Outside Pell, the engine closed four of 70. Comparing sets of nonconstant monomials after expansion, we ignore coefficients and allow variable renaming. The engine proved 11 of the 23 additions with a familiar set and three of the 57 with a new set. Those three proofs cover two of 28 new sets. `rat_27090` uses shifted divisors. `rat_27226` and `rat_27227` use a quadratic norm and differ by one sign.
+
+Lean and Nanoda verified all 14 proofs. Replay checked each against the original input. Neither standalone tactic closed a case. All 100 matched controls remained open. The all-ones construction yields 89 distinct control polynomials up to scaling, signs and permutations.
+
+### Selection of the 80 additions
+
+Every addition has a solution to the polynomial congruence for every modulus from 2 through 64. For homogeneous equations the residue vector can be chosen primitive modulo each prime. An integer required to be nonzero may reduce to zero. No addition repeats an original or another addition up to overall scaling, permutations and sign changes of variables.
+
+The size $H$ sums $|c|2^d$ over monomials of coefficient $c$ and total degree $d$ after expanding and moving all terms to one side. The median rose from 30 in the first batch to 83 in the additions. Size and the modular screen are proxies for difficulty.
+
+- `rat_` keys give the [v3 TeX source](https://arxiv.org/src/2404.08719v3) line in `SystematicApproachExamples.tex`. Take the [catalogue](https://arxiv.org/pdf/2404.08719v3#page=473) entries marked “No solutions” in two or three variables with $H\ge31$. Exclude eight repeats, one row with inconsistent size, one failing the modular screen and one admitting $(-3,-1,-2)$ on [page 474](https://arxiv.org/pdf/2404.08719v3#page=474). This leaves 40.
+- `quartic_` uses all ten equations from [Table 6.22](https://arxiv.org/pdf/2404.08719v3#page=386), in order, with $xyz\ne0$.
+- `markoff_` uses $x^2+y^2+z^2-xyz=4-2v^2$ for the first ten odd primes $v\equiv1,3\pmod8$ by [Ghosh and Sarnak, Proposition 8.1(i)](https://arxiv.org/pdf/1706.06712#page=23).
+- `cubes_` uses the first ten primes $p\ge5$ congruent to 2 or 5 modulo nine. A solution of $x^3+y^3=pz^3$ with $z\ne0$ would express $p$ as a [sum of two rational cubes](https://sites.math.duke.edu/~dasgupta/papers/Sylvester.pdf#page=1).
+- `pell_` continues the original selection beyond 674, taking the first ten with even period longer than the previous maximum of 22. The new periods range from 26 through 50.
+
+### Reproduce the transfer run
+
+Use the [same commands](#one-hundred-impossibility-problems) with `cases=benchmarks/transfer100.json` and add `--transfer` to the `benchmarks.impossible100` command. For the historical comparison, pass the same file by absolute path in both checkouts. An all-`UNKNOWN` result has no proofs to replay.
