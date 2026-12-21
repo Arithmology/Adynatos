@@ -12,10 +12,10 @@ class NormSearch(unittest.TestCase):
     def test_shifted_factors(self):
         # x=6, y=15 gives x*(x²+3)=y²+9. Both factors share 3.
         self.assertIsNone(norm.shifted({'aaa':1,'a':3,'':-9,'bb':-1},'ab'))
-        # With x=6 mod 8 the two divisors x and 1-x cover opposite signs.
-        plan = norm.shifted({'aaa':1,'a':-1,'':-1,'bb':-1},'ab')
-        self.assertEqual(plan['rs'],[6])
-        self.assertEqual([a['d'] for a in plan['shifts']],[{'a':1},{'a':-1,'':1}])
+        # With x=2 mod 8 the two divisors 1-x and 1+x cover opposite signs.
+        plan = norm.shifted({'aaa':1,'a':-5,'':-5,'bb':-1},'ab')
+        self.assertEqual(plan['rs'],[2])
+        self.assertCountEqual([a['d'] for a in plan['shifts']],[{'a':1,'':1},{'a':-1,'':1}])
 
     def test_shared_prime(self):
         # Both factors vanish at x=0 modulo 3. A shared prime is possible.
@@ -53,14 +53,14 @@ class NormProofs(unittest.TestCase):
             'shared': '∀ x y z : ℤ, 2+x^3*y+y^2+z^2=0 → False',
             'alternating': '∀ u v w : ℤ, 1+4*v+(u-1)*v+(u-1)^2*v-v^2+2*w^2=0 → False',
             'even': '∀ x y : ℤ, y^2=x^3+2*x-6 → False',
-            'paired': '∀ x y : ℤ, x^3-x-1=y^2 → False',
+            'paired': '∀ x y : ℤ, x^3-5*x-5=y^2 → False',
             # Witnesses (0,0,0), (1,-1,0) and (1,0,0).
             'control_shifted': '∀ x y z : ℤ, y^2+z^2+x^2*y=2*x^2 → False',
             'control_shared': '∀ x y z : ℤ, x^3*y+y^2+z^2=0 → False',
             'control_alternating': '∀ u v w : ℤ, 4*v+(u-1)*v+(u-1)^2*v-v^2+2*w^2=0 → False',
-            # Witnesses (2,2) and (1,0).
+            # Witnesses (2,2) and (-1,0).
             'control_even': '∀ x y : ℤ, y^2=x^3+2*x-8 → False',
-            'control_paired': '∀ x y : ℤ, x^3-x=y^2 → False',
+            'control_paired': '∀ x y : ℤ, x^3-5*x-4=y^2 → False',
         }
         with tempfile.TemporaryDirectory() as tmp:
             report = search(cases,3,Path(tmp)/'proofs')
