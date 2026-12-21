@@ -165,7 +165,7 @@ The [frozen batch](impossible100.json) contains 100 distinct claims over the int
 
 ### Three-round results
 
-Adynatos compiled all 100 declarations and proved **69**. The remaining **31** returned `UNKNOWN`. All 69 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,072 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
+Adynatos compiled all 100 declarations and proved **74**. The remaining **26** returned `UNKNOWN`. All 74 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,111 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
 
 The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
@@ -183,6 +183,13 @@ and 18 steps respectively. These cases guided development. A
 $5u^2+4=41v^2$ being impossible uses the generated lemma. Replacing 4
 with 9 admits $(u,v)=(20,7)$ and the search leaves the claim open.
 
+[Shifted divisors of sums of two squares](../REFERENCE.md#cooperative-search)
+retained all 69 proof plans from `1d928d2` and added two proofs from table
+7.3 and three from table 7.10. Three of the five need the residue six
+modulo eight. One uses both $1-x$ and $1+x$ to cover the possible signs.
+These cases guided development. [Separate regressions](../test_norm_factor.py)
+check both arguments and nearby solvable equations.
+
 ### Selection
 
 The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to Diophantine equations*, v3](https://arxiv.org/abs/2404.08719v3). Each key names a table, a data row and an equation column, starting at one. For example, `t73_r2c1` denotes table 7.3, second row, first equation column. The equations retain their original domains. For table 6.1 we require a nonzero triple. For table 7.5 we test the implied impossibility over integers.
@@ -190,10 +197,10 @@ The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to 
 | Source | Problems | Proved | Unknown | Selection |
 |---|---:|---:|---:|---|
 | [6.1, p. 358](https://arxiv.org/pdf/2404.08719v3#page=358) | 10 | 7 | 3 | Cubics from exercises 6.3 and 6.5 |
-| [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 12 | 6 | All almost Weierstrass equations |
+| [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 14 | 4 | All almost Weierstrass equations |
 | [7.5, p. 392](https://arxiv.org/pdf/2404.08719v3#page=392) | 16 | 0 | 16 | All genus one equations |
 | [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 18 | 0 | All Vieta jumping problems |
-| [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 5 | 5 | All linear transformation problems |
+| [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 8 | 2 | All linear transformation problems |
 | [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | 11 | 1 | All quadratic form reductions |
 | Negative Pell | 16 | 16 | 0 | First 16 qualifying discriminants after 34 |
 
