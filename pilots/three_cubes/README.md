@@ -6,7 +6,7 @@
 
 The [Gödel experiment](../../research/godel/README.md) extends this result to a single compatible family across all moduli. It also checks what adaptive residue queries can establish about an integer lift.
 
-The [integer obstruction experiment](../../research/offsets/README.md) excludes arbitrarily large fixed coordinates on which the remaining two cubes have compatible solutions at every modulus. It also checks which candidates survive when the divisor is fixed in advance.
+The [integer obstruction experiment](../../research/offsets/README.md) excludes arbitrarily large fixed coordinates on which the remaining two cubes have compatible solutions at every modulus. It also certifies candidates that survive every power of every prime dividing the residual. Each of those candidates fails at a prime outside the residual.
 
 ## Integrality and coverage
 

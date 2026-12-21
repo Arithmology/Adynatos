@@ -13,7 +13,7 @@ import power_gap
 from jump import add
 
 
-def choose(K,t,d,s,limit):
+def choose(K,t,d,s,limit,precision=1):
     C = t**6+20*K*t**3-8*K**2
     z = (3*s*s+9*t**4)//(4*d)-2*t
     if (z**3+K)%d or not C:
@@ -25,7 +25,10 @@ def choose(K,t,d,s,limit):
 
     def allowed(i,m):
         _,q = point(i)
-        return gcd(q*d,gcd(6*C,m))==1 and gcd(q,gcd(d,m))==1
+        if gcd(q*d,gcd(6*C,m))!=1 or gcd(q,gcd(d,m))!=1:
+            return False
+        # Reserve enough digits after cancelling singular square factors.
+        return (m//gcd(4*q-d*d,m))%gcd(precision,m)==0
 
     hit = witness(lambda i:4*point(i)[1]-d*d,3,limit,allowed)
     if not hit:
@@ -42,7 +45,7 @@ def choose(K,t,d,s,limit):
                         inv=pow(derivative,-1,d),mu=pow(d,-1,m),limit=limit)
 
 
-def find(k,limit=256):
+def find(k,limit=256,precision=1):
     if type(k) is not int or k<=0 or k%9 not in (3,6):
         return None
     K = k if k%9==6 else -k
@@ -57,7 +60,7 @@ def find(k,limit=256):
                 continue
             z = (3*a*a+9*t**4)//(4*d)-2*t
             j = (t-z)*pow(3*a,-1,d)%d
-            row = choose(K,t,d,a+2*d*j,limit)
+            row = choose(K,t,d,a+2*d*j,limit,precision)
             if row:
                 return row
 
@@ -77,20 +80,27 @@ def exclusion(row):
     return r,residue+d*shift,upper-shift,prop,proof
 
 
-def claim(k,row):
+def family(row):
     ns = 'SignedCubes.SquareFamilies'
     r,base,h,gap,script = exclusion(row)
     block = f"{ns}.Excludes ({row['K']}) {row['d']} ({r}) {base}"
-    prop = f"{ns}.Result {k} ({row['K']}) {row['M']} {row['limit']} ∧ {block}"
     args = ' '.join(f'({a}:={row[a]})' for a in ('d','G','t','s','z','q','w','inv','mu'))
     proof = (f'have blocked : {block} := by\n'
              f'    have gap : {gap} := by\n      '+script.replace('\n','\n      ')+'\n'
              f'    apply {ns}.exclude\n    intro a b c ha hb eq\n'
-             '    apply gap a b c <;> first | assumption | rw [eq]; ring\n'
-             '  refine ⟨?_,blocked⟩\n'
+             '    apply gap a b c <;> first | assumption | rw [eq]; ring\n')
+    grow = f'apply {ns}.grow {args} (h:={h}) blocked <;> decide +kernel'
+    return block,proof,grow
+
+
+def claim(k,row):
+    ns = 'SignedCubes.SquareFamilies'
+    block,proof,grow = family(row)
+    prop = f"{ns}.Result {k} ({row['K']}) {row['M']} {row['limit']} ∧ {block}"
+    proof += ('  refine ⟨?_,blocked⟩\n'
              f'  apply {ns}.finish ({ns}.reduced (by decide +kernel))\n'
              f'    ({ns}.reduced (by decide +kernel)) (by decide) (by decide) (by decide +kernel)\n'
-             f'  apply {ns}.grow {args} (h:={h}) blocked <;> decide +kernel')
+             f"  refine ⟨{row['w']},?_⟩\n  {grow}")
     return f'{ns}.level{k}',prop,proof
 
 
