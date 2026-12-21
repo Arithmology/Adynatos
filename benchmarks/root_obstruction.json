@@ -1,0 +1,17 @@
+{
+  "reichardt_lind": "∀ x z y : ℤ, x^4-17*z^4=2*y^2 → ¬ (x=0 ∧ z=0 ∧ y=0) → False",
+  "reversed": "∀ u v w : ℤ, 41*v^4=u^4+2*w^2 → v≠0 → False",
+  "large_parameter": "∀ x y z : ℤ, x^4=113*z^4+11*y^2 → y≠0 → False",
+  "affine_curve": "∀ t u : ℤ, t^4-17=2*u^2 → False",
+  "mixed": "∀ t u v w : ℤ, (t^2+u)^4-17*(v+1)^4=2*(w+t*v)^2 → v≠ -1 → False",
+  "moving_leading": "∀ a b c d : ℤ, a^4-17*b^4=2*(c*d+a*b)^2 → b≠0 → False",
+  "positive_divisor": "∀ y x t v : ℤ, y^2+1=(4*x^2+4*v^4+3)*t → False",
+  "signed_divisor": "∀ y x t v : ℤ, y^2-2=(8*x+3)*(t^2+v) → False",
+  "variable_quadratic": "∀ y x t v : ℤ, (v^2-2)*y^2+2*v*y+1=(8*x+3)*(v+t) → False",
+  "sixth_power": "∀ y x t : ℤ, y^6+3=(12*x^2+5)*t → False",
+  "control_sign": "∀ y x t : ℤ, y^2+1=(4*x+3)*t → False",
+  "control_residue": "∀ y x t : ℤ, y^2+1=(4*x^2+5)*t → False",
+  "control_zero": "∀ x z y : ℤ, x^4-17*z^4=2*y^2 → False",
+  "control_nonzero": "∀ x z y : ℤ, x^4-17*z^4= -1*y^2 → z≠0 → False",
+  "control_shift": "∀ t u v w : ℤ, (t^2+u)^4-17*(v+1)^4=2*(w+t*v)^2 → w≠0 → False"
+}
