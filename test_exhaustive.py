@@ -55,6 +55,21 @@ class CaseSearch(unittest.TestCase):
         for term in ('aa','aaa','aab'):
             self.assertFalse(list(exhaustive.small_roots(jump.add(poly,{term:1}),'abc')))
 
+    def test_vieta(self):
+        poly = {'aa':1,'bb':1,'cc':-1,'abc':1,'':2}
+        plan = exhaustive.vieta(poly,[160])
+        self.assertTrue(plan['closed'])
+        self.assertEqual(plan['bounds'],dict(a=4,b=4,c=4))
+        self.assertEqual(len(plan['children']),21)
+        partial = exhaustive.vieta(poly,[2])
+        self.assertFalse(partial['closed'])
+        with self.assertRaisesRegex(ValueError,'unresolved'):
+            exhaustive.emit(poly,'abc',partial)
+        for extra in ({'aa':2},{'ab':1},{'abbc':1}):
+            self.assertIsNone(exhaustive.vieta({**poly,**extra},[160]))
+        # A true equation at the strict threshold must keep an open branch.
+        self.assertFalse(exhaustive.vieta({'aa':1,'bb':1,'cc':1,'abc':1,'':16},[160])['closed'])
+
     def test_primitive_split(self):
         for d in (3,5,7):
             poly = {'u'*d:1,'v'*d:1}
@@ -103,6 +118,11 @@ class CaseProofs(unittest.TestCase):
         cases['signed_root'] = '∀ u v w : ℤ, -u^2+u*(v^2+w^2)-v^2-10=0 → False'
         # u=3, v=3, w=0 solves the neighboring equation.
         cases['control_signed_root'] = cases['signed_root'].replace('-10=', '-9=')
+        cases['triple'] = '∀ x y z : ℤ, 2+x^2+y^2+2*x*y*z+z^2=0 → False'
+        cases['pair'] = '∀ x y z : ℤ, 3+x^2+y^2+2*x^2*y*z+z^2=0 → False'
+        # The controls have witnesses (2,2,-2) and (2,1,-1).
+        cases['control_triple'] = cases['triple'].replace('2+x', '4+x')
+        cases['control_pair'] = cases['pair'].replace('3+x', '2+x')
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/'proofs'
             audit = search(cases,3,out)
@@ -119,6 +139,8 @@ class CaseProofs(unittest.TestCase):
                 self.assertIn(row['seed']['name'],row['used'])
         self.assertEqual([c['rule'] for c in trace['two_norms'][0]['plan']['children']],['norm','norm'])
         self.assertEqual(trace['signed_root'][0]['plan']['rule'],'smallRoot')
+        self.assertEqual(trace['triple'][0]['plan']['axes'],'abc')
+        self.assertEqual(trace['pair'][0]['plan']['axes'],'bc')
 
     def test_proper_cover(self):
         # The result must also hold on a level containing a real solution.

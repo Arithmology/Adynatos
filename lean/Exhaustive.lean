@@ -82,4 +82,60 @@ theorem nonsquare {x n t : ℤ} (lo : t^2<n) (hi : n<(t+1)^2) (ht : 0≤t)
   rw [sq_abs] at this
   omega
 
+/-- Pick a solution of least total magnitude before replacing any roots. -/
+theorem least {P : ℤ → ℤ → ℤ → Prop} {a b c : ℤ} (h : P a b c) :
+    ∃ x y z, P x y z ∧ ∀ u v w, P u v w → |x|+|y|+|z| ≤ |u|+|v|+|w| := by
+  classical
+  let Q := fun n : ℕ => ∃ x y z, P x y z ∧ |x|+|y|+|z| = (n:ℤ)
+  have size (i j k : ℤ) := Int.toNat_of_nonneg
+    (add_nonneg (add_nonneg (abs_nonneg i) (abs_nonneg j)) (abs_nonneg k))
+  have ex : ∃ n, Q n := ⟨(|a|+|b|+|c|).toNat,a,b,c,h,(size a b c).symm⟩
+  obtain ⟨x,y,z,eq,sz⟩ := Nat.find_spec ex
+  refine ⟨x,y,z,eq,?_⟩
+  intro u v w hu
+  have le := Nat.find_min' ex (m:=(|u|+|v|+|w|).toNat) ⟨u,v,w,hu,(size u v w).symm⟩
+  rw [sz,← size u v w]
+  exact_mod_cast le
+
+/-- Opposite signs at y and -y force one of the two integer roots
+    strictly between them. The other root is already outside. -/
+theorem smaller {y z p c : ℤ} (ord : |y| ≤ |z|)
+    (gap : |y^2+c| < |p| * y^2) (root : z^2+p*y*z+c=0) :
+    ∃ w : ℤ, |w| < |z| ∧ w^2+p*y*w+c=0 := by
+  let w := -p*y-z
+  refine ⟨w,?_,by dsimp [w]; linear_combination root⟩
+  by_contra! h
+  have prod := mul_nonneg (sub_nonneg.mpr (sq_le_sq.mpr ord))
+    (sub_nonneg.mpr (sq_le_sq.mpr (ord.trans h)))
+  rw [show |p| * y^2 = |p*y^2| by rw [abs_mul,abs_of_nonneg (sq_nonneg y)]] at gap
+  have neg := sq_lt_sq.mpr gap
+  rw [show c = z*w by dsimp [w]; linear_combination root] at neg
+  dsimp [w] at neg prod
+  nlinarith only [neg,prod]
+
+/-- With ordered magnitudes, the smallest bounds the mixed coefficient
+    from below and the middle bounds the constant term from above. -/
+theorem productGap {x y t n r : ℤ} (lo : t ≤ |x|) (ord : |x| ≤ |y|)
+    (pos : 0 ≤ t) (scale : 0 < r) (slope : 3 ≤ r*t)
+    (bound : n < (r*t-3)*t^2) :
+    2*y^2+x^2+n < r * |x| * y^2 := by
+  have ty := pow_le_pow_left₀ pos (lo.trans ord) 2
+  rw [sq_abs] at ty
+  nlinarith only [bound,sq_le_sq.mpr ord,
+    mul_le_mul_of_nonneg_left ty (sub_nonneg.mpr slope),
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left lo scale.le) (sq_nonneg y)]
+
+/-- For a coefficient proportional to x², check the gap at the corner
+    and that its slope stays nonnegative above that corner. -/
+theorem squareGap {x y t u n r d : ℤ} (hx : u ≤ |x|) (hy : t ≤ |y|)
+    (pu : 0 ≤ u) (pt : 0 ≤ t) (scale : 0 < r) (large : 2 ≤ r*u^2)
+    (slope : d ≤ r*t^2) (bound : d*u^2+n < (r*u^2-2)*t^2) :
+    2*y^2+d*x^2+n < r*x^2*y^2 := by
+  have ux := pow_le_pow_left₀ pu hx 2
+  have ty := pow_le_pow_left₀ pt hy 2
+  rw [sq_abs] at ux ty
+  have rx := mul_le_mul_of_nonneg_left ux scale.le
+  nlinarith only [bound,mul_nonneg (sub_nonneg.mpr slope) (sub_nonneg.mpr ux),
+    mul_le_mul_of_nonneg_left ty (sub_nonneg.mpr (large.trans rx))]
+
 end Adynatos.Coverage

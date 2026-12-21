@@ -3,7 +3,7 @@
 Substitutions reduce the number of variables. Search budgets bound
 discovery only. Lean checks the domain of every split and all its leaves.
 """
-from itertools import product
+from itertools import permutations, product
 from math import isqrt, lcm, prod
 
 import dilation
@@ -126,9 +126,9 @@ def small_roots(poly, vs):
                         break
 
 
-def residue(poly, vs, limit=32):
+def residue(poly, vs, limit=32, assignments=128):
     for m in range(2,limit+1):
-        if m**len(vs)>128:
+        if m**len(vs)>assignments:
             break
         for row in product(range(m),repeat=len(vs)):
             env = dict(zip(vs,row))
@@ -179,6 +179,54 @@ def search(poly, budget, root=False):
     return best
 
 
+def vieta(poly, budget):
+    """Descend in the largest eligible coordinate, then cover the boundary."""
+    vs = variables(poly)
+    if len(vs)!=3:
+        return None
+    n = abs(poly.get('',0))
+    mixed = set(poly)-{'',*(v+v for v in vs)}
+    if len(mixed)!=1:
+        return None
+    term = mixed.pop()
+    if set(term)!=set(vs):
+        return None
+    r = abs(poly[term])
+    if term==vs and all(abs(poly.get(v+v,0))==1 for v in vs):
+        axes = vs
+        sizes = [(t,t) for t in range(1,7) if n < (r*t-3)*t*t]
+    elif len(term)==4:
+        x = next(v for v in vs if term.count(v)==2)
+        axes = vs.replace(x,'')
+        if any(abs(poly.get(v+v,0))!=1 for v in axes):
+            return None
+        d = abs(poly.get(x+x,0))
+        sizes = [(u,t) for u,t in product(range(1,7),repeat=2)
+                 if r*u*u>=2 and r*t*t>=d and d*u*u+n < (r*u*u-2)*t*t]
+    else:
+        return None
+    if not sizes:
+        return None
+    u,t = min(sizes,key=lambda pair:pair[0]+2*pair[1])
+    bounds = {v:t if v in axes else u for v in vs}
+    children = []
+    for v,limit in bounds.items():
+        for i in range(1-limit,limit):
+            q = jump.substitute(poly,{v:{'':i} if i else {}})
+            child = search(q,budget)
+            if not child['closed'] and budget[0]>0:
+                # A mixed binary quadratic at the boundary can be definite.
+                a,b = vs.replace(v,'')
+                A,B,C = q.get(a+a,0),q.get(a+b,0),q.get(b+b,0)
+                if (set(q)<={'',a+a,a+b,b+b} and A*q.get('',0)>0 and 4*A*C>=B*B):
+                    child = dict(rule='definite',poly=q,closed=True)
+                elif m:=residue(q,variables(q),assignments=256):
+                    child = dict(rule='residue',poly=q,m=m,closed=True)
+            children.append(child)
+    return dict(rule='vieta',poly=poly,axes=axes,bounds=bounds,term=term,
+                children=children,closed=all(c['closed'] for c in children))
+
+
 def discover(trees, trace=None):
     for tree in trees:
         binders = {}
@@ -193,6 +241,8 @@ def discover(trees, trace=None):
             continue
         budget = [160]
         plan = search(poly,budget,root=True)
+        if not plan['closed']:
+            plan = vieta(poly,budget) or plan
         if (not plan['closed'] and tree[0]=='-' and tree[2]==0 and
                 isinstance(tree[1],list) and tree[1][0]=='*'):
             factors = [jump.read_tree(t,binders) for t in tree[1][1:]]
@@ -210,12 +260,69 @@ def equation(poly):
     return f'({jump.expr(poly)} : ℤ) = 0'
 
 
+def vieta_certificate(node, depth):
+    poly,axes,bounds,term = (node[k] for k in ('poly','axes','bounds','term'))
+    vs = variables(poly)
+    eq,nxt = f'eq{depth}',f'eq{depth+1}'
+    lines = [f'obtain ⟨{",".join(vs)},{eq},least⟩ := Adynatos.Coverage.least',
+             f'  (P:=fun {" ".join(vs)} : ℤ => {equation(poly)}) {eq}']
+    children = iter(node['children'])
+    for v,limit in bounds.items():
+        values = range(1-limit,limit)
+        cases = ' ∨ '.join(f'{v}=({i})' for i in values)
+        lines += [f'have lo{v} : {limit} ≤ |{v}| := by',
+                  '  by_contra! h','  have := abs_lt.mp h']
+        if limit==1:
+            lines.append(f'  have hit : {cases} := by omega')
+        else:
+            lines += [f'  have cases : {cases} := by omega',
+                      '  rcases cases with '+'|'.join('hit' for _ in values)]
+        for _ in values:
+            child = next(children)
+            branch = [f'rw [hit] at {eq}',
+                      f'have {nxt} : {equation(child["poly"])} := by linear_combination {eq}']
+            lines.append('  · '+'\n'.join(branch+certificate(child,depth+1)).replace('\n','\n    '))
+
+    fixed = ''.join(v for v in vs if v not in axes)
+    orders = [fixed+''.join(p) for p in permutations(axes)]
+    triple = len(axes)==3
+    tests = [f'(|{x}| ≤ |{y}| ∧ |{y}| ≤ |{z}|)' if triple else f'|{y}| ≤ |{z}|'
+             for x,y,z in orders]
+    lines += ['have orders : '+' ∨ '.join(tests)+' := by omega',
+              'rcases orders with '+'|'.join('⟨xy,yz⟩' if triple else 'yz' for _ in orders)]
+    for x,y,z in orders:
+        sign = poly[z+z]
+        c = jump.expr({t:sign*k for t,k in poly.items() if z not in t})
+        p = f'({sign*poly[term]})*{x}' + ('' if triple else '^2')
+        args = f'(n:={abs(poly.get("",0))}) (r:={abs(poly[term])})'
+        if triple:
+            bound = f'productGap {args} lo{x} xy'+4*' (by decide)'
+        else:
+            d = abs(poly.get(x+x,0))
+            bound = f'squareGap {args} (d:={d}) lo{x} lo{y}'+6*' (by decide)'
+        new = ' '.join('w' if v==z else v for v in vs)
+        lines += [f'· have gap := Adynatos.Coverage.{bound}',
+                  f'  obtain ⟨w,lt,root⟩ := Adynatos.Coverage.smaller (p:={p}) (c:={c}) yz',
+                  '    (by rw [abs_lt]; norm_num [abs_mul,abs_pow,sq_abs]',
+                  f'        constructor <;> nlinarith only [gap,sq_nonneg {x},sq_nonneg {y}])',
+                  f'    (by linear_combination ({sign})*{eq})',
+                  f'  have := least {new} (by linear_combination ({sign})*root)',
+                  '  omega']
+    return lines
+
+
 def certificate(node, depth):
     if not node['closed']:
         raise ValueError('unresolved branch')
     poly,rule = node['poly'],node['rule']
     vs = variables(poly)
     eq,nxt = f'eq{depth}',f'eq{depth+1}'
+    if rule=='vieta':
+        return vieta_certificate(node,depth)
+    if rule=='definite':
+        a,b = vs
+        A,B = poly[a+a],poly.get(a+b,0)
+        return [f'nlinarith only [{eq},sq_nonneg (2*({A})*{a}+({B})*{b}),sq_nonneg {b}]']
     if rule=='constant':
         return [f'exact (by decide : ({poly[""]}:ℤ) ≠ 0) {eq}']
     if rule=='norm':

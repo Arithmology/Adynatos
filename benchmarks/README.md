@@ -98,6 +98,10 @@ $$|C|-|B|+1 \ge (|x|-1)(|z|-1) \ge t^2.$$
 
 The search completes squares in $sB+C$ and $sB-C$ for $s=\pm1$ to prove $|C|<|B|+t^2-1$. The [smallRoot lemma](../lean/Exhaustive.lean) then guarantees a root in $[-t,t]$. Either root suffices because the search excludes every value in this interval for the same equation, with the other coordinates unchanged. The original root can lie outside the interval.
 
+For repeated Vieta jumps the search chooses a solution minimizing $|x|+|y|+|z|$. Write the equation in the largest eligible coordinate as $f(z)=z^2+p y z+c=0$, with $|y|\le|z|$. If $|y^2+c|<|p|y^2$, then $f(y)f(-y)<0$. The other integer root lies strictly between $-|y|$ and $|y|$, contradicting minimality.
+
+The [descent rule](../engine/exhaustive.py) tries this argument on a sum of signed squares and a constant with a mixed term $rxyz$ or $rx^2yz$. In the first case all three square coefficients must be units. In the second, only $y$ and $z$ need unit coefficients. Search tries magnitude thresholds from one through six and checks every smaller signed value by substitution. Boundary cases can also use a definite binary quadratic or a residue check with up to 256 assignments. [Lean](../lean/Exhaustive.lean) checks every ordering, the strict inequality and all boundary cases.
+
 The driver tries equations with up to four binders and 24 terms, subject to the polynomial reader’s degree limit of eight. Each search tries up to 160 nodes. Divisor lists use $0<|c|\le256$ and at most 16 values. Intervals have at most 12 values. Hitting a limit leaves the branch open. These limits place no bound on the solutions covered by a proof.
 
 ```sh
@@ -148,13 +152,15 @@ The [frozen batch](impossible100.json) contains 100 distinct claims over the int
 
 ### Three-round results
 
-Adynatos compiled all 100 declarations and proved **56**. The remaining **44** returned `UNKNOWN`. All 56 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 38,861 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
+Adynatos compiled all 100 declarations and proved **65**. The remaining **35** returned `UNKNOWN`. All 65 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,026 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
 
 The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
 The [quadratic divisor search](../REFERENCE.md#cooperative-search) retained all 28 proofs from `1020e8d` and added 12 from table 7.3 and one from table 7.10. These cases also guided development. Including the Jacobi symbol proofs from mathlib increased the compressed proof export from 4.7 MiB to 37 MiB.
 
 The [norm factor search](../REFERENCE.md#cooperative-search) retained all 41 proofs from `d634389` and added four from table 7.10 and eleven from table 7.11. These cases guided development. Two of the new proofs choose a different factor depending on the parameter's residue. The compressed proof export is 38 MiB.
+
+[Repeated Vieta descent](#exhaustive-arithmetic-cases) retained the 56 proofs from `c053e94` and closed all nine remaining cases in table 7.8. Those cases guided development. Lean checked 107 signed boundary cases across the nine proofs.
 
 ### Selection
 
@@ -165,7 +171,7 @@ The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to 
 | [6.1, p. 358](https://arxiv.org/pdf/2404.08719v3#page=358) | 10 | 7 | 3 | Cubics from exercises 6.3 and 6.5 |
 | [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 12 | 6 | All almost Weierstrass equations |
 | [7.5, p. 392](https://arxiv.org/pdf/2404.08719v3#page=392) | 16 | 0 | 16 | All genus one equations |
-| [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 9 | 9 | All Vieta jumping problems |
+| [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 18 | 0 | All Vieta jumping problems |
 | [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 5 | 5 | All linear transformation problems |
 | [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | 11 | 1 | All quadratic form reductions |
 | Negative Pell | 16 | 12 | 4 | First 16 qualifying discriminants after 34 |
