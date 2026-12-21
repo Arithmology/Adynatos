@@ -3,8 +3,8 @@ from math import isqrt
 import jump
 
 
-def norm(poly, limit=256, base_limit=32):
-    """Match two conjugate factors. Reject any uncovered small height."""
+def diagonal(poly):
+    """Orient the equation as a*x²+c=b*y² with positive coefficients."""
     if set(poly) != {'aa','bb',''}:
         return None
     sign = 1 if poly['']>0 else -1
@@ -16,6 +16,15 @@ def norm(poly, limit=256, base_limit=32):
         order = [0,1]
     if min(a,b)<=0:
         return None
+    return a,b,c,order
+
+
+def norm(poly, limit=256, base_limit=32):
+    """Match two conjugate factors. Reject any uncovered small height."""
+    data = diagonal(poly)
+    if not data:
+        return None
+    a,b,c,order = data
     for s in range(1,limit+1):
         r = isqrt(1+a*b*s*s)
         if r*r != 1+a*b*s*s:
@@ -31,6 +40,31 @@ def norm(poly, limit=256, base_limit=32):
                 return None
             gaps.append(t if n>=0 else None)
         return dict(kind='norm',a=a,b=b,c=c,r=r,s=s,m=m,order=order,gaps=gaps)
+    return None
+
+
+def cycle(poly, limit=64):
+    """Force successive Euclidean quotients until the signed form repeats."""
+    data = diagonal(poly)
+    if not data:
+        return None
+    a,b,c,order = data
+    state = a,0,b,-c
+    seen,steps = {},[]
+    while len(steps)<limit:
+        seen[state] = len(steps)
+        A,B,C,n = state
+        q = (B+isqrt(B*B+4*A*C))//(2*A)
+        lo = A*q*q-B*q-C
+        hi = A*(q+1)**2-B*(q+1)-C
+        if not (max(-C,lo)<min(0,n) and max(0,n)<hi):
+            return None
+        steps.append(q)
+        state = -lo,2*A*q-B,A,-n
+        if state in seen:
+            i = seen[state]
+            return dict(kind='cycle',a=a,b=b,c=c,order=order,start=list(state),
+                        initial=steps[:i],loop=steps[i:])
     return None
 
 
@@ -115,16 +149,22 @@ def discover(trees, divides):
             continue
         if len(args)!=2:
             continue
-        plan = norm(poly)
+        plan = norm(poly) or cycle(poly)
         if plan:
             return dict(method='quotient',poly=poly,variables='ab',args=list(args),plan=plan)
     return None
 
 
 def emit_norm(plan):
-    a,b,c,r,s,m = (plan[k] for k in ('a','b','c','r','s','m'))
+    a,b,c = (plan[k] for k in ('a','b','c'))
     u,v = ('ab'[i] for i in plan['order'])
     prop = f'∀ a b : ℤ, {a}*{u}^2+{c}={b}*{v}^2 → False'
+    if plan['kind']=='cycle':
+        start = ','.join(map(str,plan['start']))
+        return prop,(f'intro a b h\nexact Adynatos.Quotient.cycle ⟨{start}⟩ '
+                     f'{plan["initial"]} {plan["loop"]} (by decide) (by decide) '
+                     f'(by decide +kernel) (by decide +kernel) (by decide) {u} {v} h')
+    r,s,m = (plan[k] for k in ('r','s','m'))
     lines = ['intro a b h',f'apply Adynatos.Quotient.norm (r:={r}) (s:={s}) (m:={m})',
              '  (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)',
              f'  (by decide) (by decide) _ {u} {v} h',
@@ -141,7 +181,7 @@ def emit_norm(plan):
 
 
 def emit(poly, variables, plan):
-    if plan['kind']=='norm':
+    if plan['kind'] in ('norm','cycle'):
         return emit_norm(plan)
     d,f = plan['divisor'],plan['dividend']
     n = jump.expr(plan['remainder'])

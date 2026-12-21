@@ -138,6 +138,19 @@ $$y'=\frac{y^2+ACs^2}{ry+Asx}=ry-Asx,\qquad x'=|rx-Bsy|.$$
 
 Conjugate factors prove exact division. The new point satisfies the same equation, with $0<y'<y$ for $y\ge m$ if $ACs^2<(r-1)m^2$. The search checks $m\le32$ and accounts for every smaller positive height using consecutive squares or negativity. The three proofs used $(r,s,m)=(35,6,2),(145,12,5),(1665,112,12)$. A missing unit or uncovered height ends this attempt.
 
+If that search fails, the [quotient search](../engine/quotient.py) tries
+up to 64 Euclidean steps. Starting with absolute coordinates, write the
+equation as $ax^2-bxy-cy^2=n$ with $x\ge0$ and $y>0$. For
+$f(t)=at^2-bt-c$, the search takes the integer part $q$ of its positive
+root. The [Lean checker](../lean/Quotient.lean) checks that $f(0)$ and
+$f(q)$ lie strictly below both zero and $n$, while $f(q+1)$ lies strictly
+above both. This forces $qy<x<(q+1)y$.
+
+Substituting $(y,x-qy)$ gives a smaller positive second coordinate.
+The new coefficients are $(-f(q),2aq-b,a,-n)$. Returning to the same
+four coefficients after one or more steps proves infinite descent.
+An equality at a boundary or an unfinished sequence gives no proof.
+
 ```sh
 run=$(mktemp -d)
 lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/quotients.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json
@@ -152,7 +165,7 @@ The [frozen batch](impossible100.json) contains 100 distinct claims over the int
 
 ### Three-round results
 
-Adynatos compiled all 100 declarations and proved **65**. The remaining **35** returned `UNKNOWN`. All 65 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,026 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
+Adynatos compiled all 100 declarations and proved **69**. The remaining **31** returned `UNKNOWN`. All 69 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 39,072 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
 
 The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
@@ -161,6 +174,14 @@ The [quadratic divisor search](../REFERENCE.md#cooperative-search) retained all 
 The [norm factor search](../REFERENCE.md#cooperative-search) retained all 41 proofs from `d634389` and added four from table 7.10 and eleven from table 7.11. These cases guided development. Two of the new proofs choose a different factor depending on the parameter's residue. The compressed proof export is 38 MiB.
 
 [Repeated Vieta descent](#exhaustive-arithmetic-cases) retained the 56 proofs from `c053e94` and closed all nine remaining cases in table 7.8. Those cases guided development. Lean checked 107 signed boundary cases across the nine proofs.
+
+[Euclidean quotient cycles](#descent-with-variable-divisors) retained the
+65 previous proof plans and closed the four remaining negative Pell cases.
+For $D=205,386,466,562$ the first quotient leads to a loop of 8, 12, 22
+and 18 steps respectively. These cases guided development. A
+[separate regression](../test_quotient.py) checks that the proof of
+$5u^2+4=41v^2$ being impossible uses the generated lemma. Replacing 4
+with 9 admits $(u,v)=(20,7)$ and the search leaves the claim open.
 
 ### Selection
 
@@ -174,7 +195,7 @@ The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to 
 | [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 18 | 0 | All Vieta jumping problems |
 | [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 5 | 5 | All linear transformation problems |
 | [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | 11 | 1 | All quadratic form reductions |
-| Negative Pell | 16 | 12 | 4 | First 16 qualifying discriminants after 34 |
+| Negative Pell | 16 | 16 | 0 | First 16 qualifying discriminants after 34 |
 
 For $x^2-Dy^2=-1$ take squarefree $D>34$ with no prime factor congruent to 3 modulo 4 and an even continued fraction period for $\sqrt D$. The [period criterion](https://www.math.toronto.edu/~eknight/Pell.pdf#page=1) rules out integer solutions. [The test](../test_manifest.py) independently recomputes the selection. The example $D=34$ already occurs in the development suite. These 16 are instances of one family. The overall score measures coverage on this selection alone.
 
