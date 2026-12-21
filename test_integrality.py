@@ -15,11 +15,11 @@ import projection
 
 class IntegralityTests(unittest.TestCase):
     def test_scaled_and_signed(self):
-        # Twice the quotient lies strictly between t² and t²+1.
+        # Clearing the complete polynomial quotient leaves a remainder of 1.
         d,n = [3,0,2],[1,0,2,0,1]
         g = integrality.gap(d,n)
-        self.assertEqual(g['right']['m'],2)
-        self.assertEqual(g['right']['q'],[0,0,1])
+        self.assertEqual(g['right']['m'],4)
+        self.assertEqual(g['right']['q'],[1,0,2])
         self.assertIsNotNone(integrality.gap([-c for c in d],n))
         g['left']['low'][0] = 0
         with self.assertRaises(ValueError):

@@ -148,7 +148,7 @@ $$0 < mN(t)-Q(t)D(t) < sD(t).$$
 
 Substitution of the endpoint plus or minus a nonnegative integer makes both gaps polynomials. Positive constant terms and nonnegative remaining coefficients suffice. [Lean](lean/Integrality.lean) checks that the proposed positive multiple is too small. A failed side leaves the claim open.
 
-For example, if $(2t^2+3)y=(t^2+1)^2$, then $2y-t^2=(t^2+2)/(2t^2+3)$ is strictly between zero and one for every signed integer $t$. The [benchmark](benchmarks/integrality.json) contains four exclusions and three soluble controls.
+For example, if $(2t^2+3)y=(t^2+1)^2$, then $4y-(2t^2+1)=1/(2t^2+3)$ is strictly between zero and one for every signed integer $t$. The [benchmark](benchmarks/integrality.json) contains four exclusions and three soluble controls.
 
 ```sh
 run=$(mktemp -d)
