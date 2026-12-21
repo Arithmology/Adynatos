@@ -179,20 +179,33 @@ theorem necessary {k : ℤ} (rule : Reduced k) (x y z : ℤ)
     (eq : x^3+y^3+z^3=k) (ne : x+y≠0) : Passes k (x+y) (-z) :=
   rule (x+y) (-z) (x-y) (by linear_combination 4*eq) ne
 
-/-- All sizes can exceed B at once. The square congruence uses one witness
-    for the entire modulus. One family escapes the restriction, while
-    the other fails it and cannot give an exact square. -/
+/-- Exclude the whole parameter range, including indices not selected by lifting. -/
+def Excludes (k d r base : ℤ) := ∀ v J Z Q w : ℤ, 4*(d*v^2)≤J →
+  4*d*Z=3*(base+d*J)^2+r → Z^3+k=(d*v^2)*Q → 4*Q-(d*v^2)^2≠3*w^2
+
+theorem exclude {k d r base : ℤ}
+    (gap : ∀ a b c : ℤ, 0≤a → 0≤b →
+      3*c^2=(3*(base+d*(a+4*d*b))^2+r)^3+16*d^3*(4*k-(d*b)^3) → False) :
+    Excludes k d r base := by
+  intro v J Z Q w bound law fac square
+  apply gap (J-4*(d*v^2)) (v^2) (4*d^2*v*w) (by omega) (sq_nonneg _)
+  rw [show J-4*(d*v^2)+4*d*v^2=J by ring,←law]
+  linear_combination -64*d^3*fac - 16*d^3*(d*v^2)*square
+
+/-- All sizes can exceed B at once. Both families pass the same congruences.
+    Only one passes the earlier restriction. Neither gives an exact square. -/
 def Families (k M : ℤ) := ∀ outside : Bool,
   ∀ B : ℕ, ∃ d z q w : ℤ, B<d ∧ B<z ∧ B<q ∧ 1<d ∧ d^2<q ∧
     z^3+k=d*q ∧ d.natAbs.Coprime q.natAbs ∧
     (∀ p : ℕ, p.Prime → (p:ℤ) ∣ q → p ≡ 1 [MOD 3]) ∧
     (4*q-d^2 ≡ 3*w^2 [ZMOD 3*M]) ∧
-    (if outside then Passes k d z else ¬ Passes k d z ∧ ∀ y : ℤ, 4*q-d^2≠3*y^2)
+    (if outside then Passes k d z else ¬ Passes k d z) ∧ ∀ y : ℤ, 4*q-d^2≠3*y^2
 
-theorem grow {k M d G t s z q w inv mu : ℤ} (rule : Reduced k)
+theorem grow {k M d G t s z q w inv mu base h : ℤ}
+    (blocked : Excludes k d (4*d*z-3*s^2) base) (start : s=base+d*h) (ph : 0≤h)
     (pm : 0<M) (hd : 1<d) (pg : 0<G) (ps : 0<s) (pz : 0<z)
     (id : d=t^3+k) (rel : 4*d*(z+2*t)=3*s^2+9*t^4)
-    (base : z^3+k=d*q) (safe : (z^3+k).natAbs.Coprime (6*C k t).natAbs)
+    (origin : z^3+k=d*q) (safe : (z^3+k).natAbs.Coprime (6*C k t).natAbs)
     (step : 6*C k t ∣ G) (period : 3*M ∣ G)
     (cop : d.natAbs.Coprime (3*M).natAbs)
     (unit : d∣1-18*G*s*z^2*inv) (cancel : d*mu ≡ 1 [ZMOD 3*M])
@@ -224,7 +237,7 @@ theorem grow {k M d G t s z q w inv mu : ℤ} (rule : Reduced k)
   let T := 4*|4^2*D^3*(4*k-D^3)|
   let R := 4*(v^2*r)^2
   let F := fun i => (coord d G z s i)^3+k
-  have zero : d∣F 0 := by simpa [F,coord] using (show d∣z^3+k from ⟨_,base⟩)
+  have zero : d∣F 0 := by simpa [F,coord] using (show d∣z^3+k from ⟨_,origin⟩)
   let H := if outside then D else 5+T+R+D^3+|k|
   obtain ⟨i,hi,cap,_,a,he⟩ := liftDigits hd unit zero (progression d G z s k)
     D dD (2*n+1) H
@@ -284,14 +297,14 @@ theorem grow {k M d G t s z q w inv mu : ℤ} (rule : Reduced k)
     rw [←id]
     unfold r at law
     linear_combination law+rel
-  refine ⟨D,Z,Q,w,by omega,by omega,by omega,dp,big,fac,cq,?_,?_,?_⟩
+  refine ⟨D,Z,Q,w,by omega,by omega,by omega,dp,big,fac,cq,?_,?_,?_,?_⟩
   · have c := transfer safe (((shift.of_dvd step).pow 3).add_right k)
     intro p hp dq
     exact primes eqn c p hp (by rw [fac]; exact dvd_mul_of_dvd_right dq _)
   · have same : D ≡ d [ZMOD 3*M] := by
       simpa only [one_pow,mul_one] using (mod.pow 2).mul_left d
     have h := ((shift.of_dvd period).pow 3).add_right k
-    rw [base,fac] at h
+    rw [origin,fac] at h
     have h' := (h.trans (same.mul_right Q)).mul_left mu
     have eq (u : ℤ) : mu*(d*u) ≡ u [ZMOD 3*M] := by
       rw [←mul_assoc,mul_comm mu]
@@ -306,19 +319,19 @@ theorem grow {k M d G t s z q w inv mu : ℤ} (rule : Reduced k)
       exact blind dp (by omega) (lim cap' (show W<D by omega))
     · next h =>
       simp only [H,ite_eq_right h] at hi
-      have miss : ¬ Passes k D Z := by
-        intro passed
-        have highS : S ≤ v*S := le_mul_of_one_le_left (by omega) (by omega)
-        have limS : S≤3*(v*S)^2 := by nlinarith only [highS,show 4≤S by omega]
-        have bound := passed D 1 (v*S) (by ring) (by omega) ((show T<S by omega).trans_le limS)
-        rw [show 4*D*Z-3*(v*S)^2=v^2*r by unfold D; linear_combination v^2*law] at bound
-        omega
-      refine ⟨miss,?_⟩
-      intro y square
-      apply miss
-      apply rule D Z y _ posD.ne'
-      rw [fac]
-      linear_combination -D*square
+      intro passed
+      have highS : S ≤ v*S := le_mul_of_one_le_left (by omega) (by omega)
+      have limS : S≤3*(v*S)^2 := by nlinarith only [highS,show 4≤S by omega]
+      have bound := passed D 1 (v*S) (by ring) (by omega) ((show T<S by omega).trans_le limS)
+      rw [show 4*D*Z-3*(v*S)^2=v^2*r by unfold D; linear_combination v^2*law] at bound
+      omega
+  · intro y
+    have mul := le_mul_of_one_le_left ip.le (show 1≤G by omega)
+    apply blocked v (h+4*G*i) Z Q y _ _ fac
+    · change 4*D≤h+4*G*i
+      linarith only [lower,mul,ph]
+    · rw [show base+d*(h+4*G*i)=S by unfold S; rw [start]; ring]
+      exact law
 
 /-- Both signs of the original equation obey the global restriction.
     For the displayed sign K the same split passes every indicated local test. -/
@@ -329,8 +342,8 @@ def Result (k K M : ℤ) (limit : ℕ) :=
 theorem finish {k K M : ℤ} {limit : ℕ} (a : Reduced k) (b : Reduced (-k))
     (sign : K=k ∨ K= -k) (pos : 0<M)
     (mods : (List.range limit).all (fun i => decide (((i:ℤ)+1) ∣ M))=true)
-    (proof : Reduced K → Families K M) : Result k K M limit := by
-  refine ⟨a,b,sign,pos,?_,proof (by rcases sign with rfl|rfl; exact a; exact b)⟩
+    (proof : Families K M) : Result k K M limit := by
+  refine ⟨a,b,sign,pos,?_,proof⟩
   intro m pm cap
   have row := List.all_eq_true.mp mods (m-1) (List.mem_range.mpr (by omega))
   rw [show ((m-1:ℕ):ℤ)+1=m by omega] at row

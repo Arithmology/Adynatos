@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'engine'))
 from leanpipe import certify,require
 from local_squares import witness
+import power_gap
+from jump import add
 
 
 def choose(K,t,d,s,limit):
@@ -60,18 +62,40 @@ def find(k,limit=256):
                 return row
 
 
+def exclusion(row):
+    """Use b=v² and expand the necessary power equation on J≥4*d*b."""
+    k,d,s,z = (row[key] for key in ('K','d','s','z'))
+    r = 4*d*z-3*s*s
+    upper,residue = divmod(s,d)
+    S = {'':residue,'a':d,'b':4*d*d}
+    Z4d = add({'':r},power_gap.power(S,2),3)
+    f = add(power_gap.power(Z4d,3),{'':4*k,'bbb':-d**3},16*d**3)
+    found = power_gap.tail(add(f,{'cc':-3}),'a',upper)
+    require(found,'no uniform power gap found')
+    shift,poly,cert = found
+    prop,proof = power_gap.emit(poly,'abc',cert)
+    return r,residue+d*shift,upper-shift,prop,proof
+
+
 def claim(k,row):
     ns = 'SignedCubes.SquareFamilies'
-    prop = f"{ns}.Result {k} ({row['K']}) {row['M']} {row['limit']}"
+    r,base,h,gap,script = exclusion(row)
+    block = f"{ns}.Excludes ({row['K']}) {row['d']} ({r}) {base}"
+    prop = f"{ns}.Result {k} ({row['K']}) {row['M']} {row['limit']} ∧ {block}"
     args = ' '.join(f'({a}:={row[a]})' for a in ('d','G','t','s','z','q','w','inv','mu'))
-    proof = (f'apply {ns}.finish ({ns}.reduced (by decide +kernel))\n'
+    proof = (f'have blocked : {block} := by\n'
+             f'    have gap : {gap} := by\n      '+script.replace('\n','\n      ')+'\n'
+             f'    apply {ns}.exclude\n    intro a b c ha hb eq\n'
+             '    apply gap a b c <;> first | assumption | rw [eq]; ring\n'
+             '  refine ⟨?_,blocked⟩\n'
+             f'  apply {ns}.finish ({ns}.reduced (by decide +kernel))\n'
              f'    ({ns}.reduced (by decide +kernel)) (by decide) (by decide) (by decide +kernel)\n'
-             f'  intro rule\n  apply {ns}.grow {args} rule <;> decide +kernel')
+             f'  apply {ns}.grow {args} (h:={h}) blocked <;> decide +kernel')
     return f'{ns}.level{k}',prop,proof
 
 
 def submit(ks,out,limit=256):
-    libs = {m:ROOT/'lean'/(m+'.lean') for m in ['NearSquare','LiftDigits','Forced','ForcedPrimes']}
+    libs = {m:ROOT/'lean'/(m+'.lean') for m in ['NearSquare','LiftDigits','Forced','ForcedPrimes','PowerGap']}
     libs['SquareFamilies'] = Path(__file__).with_name('SquareFamilies.lean')
     rows,claims,goals = {},{},{}
     for k in ks:
@@ -79,7 +103,7 @@ def submit(ks,out,limit=256):
         require(row,f'no certified progression proposed for {k}')
         rows[str(k)] = row
         claims[str(k)] = claim(k,row)
-        goals[str(k)] = dict(status='UNKNOWN',reason='arbitrarily large coprime splits pass the square restriction')
+        goals[str(k)] = dict(status='UNKNOWN',reason='both constructed families excluded, other factorizations remain open')
     audit = certify(rows,out,libs,claims,goals)
     print(audit['lean'],audit['nanoda'],audit['declarations'],'declarations')
 
