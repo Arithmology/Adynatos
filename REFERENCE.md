@@ -126,6 +126,12 @@ For example, $y^2=x^3-5$ forces $x\equiv1\pmod4$. The shift $r=1$ gives $(x-1)(x
 
 The search tries at most four variables, 24 terms, moduli through 16 and 512 residue assignments per modulus. It can remove one factor of four from the symbol's numerator. For a negative numerator it proves the factor positive by completing squares, using the product identity when necessary. For a positive numerator it checks both signs. The bounds limit discovery only.
 
+The [norm factor search](engine/norm_factor.py) completes two independent squares in a three-variable equation to obtain $u^2-av^2=g d(x)e(x)$. If one positive odd factor has Jacobi symbol $-1$ for $a$, the [Lean proof](lean/NormFactor.lean) finds a prime with the same symbol dividing both $gd$ and $ge$. A polynomial identity $sd+te=k$ limits these primes to divisors of $gk$. Lean checks the prime list and excludes each candidate by its symbol or a residue calculation. The choice of factor can depend on $x$ modulo the search modulus.
+
+For example, $y^2+z^2=x^4-4$ forces $x$ odd, since two squares cannot sum to 12 modulo 16. Then $x^2+2$ is positive and congruent to three modulo four. Its Jacobi symbol for $-1$ forces an odd prime shared with $x^2-2$, but the factors differ by four.
+
+Search tries equations with at most 24 terms, $0<|a|\le 2$ after removing at most one factor of four, monic quadratic factors with remaining coefficients between $-8$ and $8$, and $0<|gk|\le512$. For each modulus $m$ up to 16 it compares the two sides at fixed $x$, requiring at most $2m^2$ evaluations.
+
 ## Finding intermediate arguments
 
 Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
