@@ -110,6 +110,12 @@ lake env python3 -BS theorems.py --cases benchmarks/square_tail.json --out "$run
 lake env python3 -BS recheck.py "$run/tails"
 ```
 
+The [quadratic divisor search](engine/quadratic_divisor.py) tries shifts $r=0,\pm1,\pm2$ where substituting $x=r$ into $P$ leaves $ay^2+c$. At a solution, both factors in $P(x)-P(r)=(x-r)Q$ divide $(ay)^2+ac$. The [Lean proof](lean/QuadraticDivisor.lean) checks that the equation forces an odd divisor $d$ with Jacobi symbol $(-ac\mid |d|)=-1$. This contradicts the square congruence modulo $|d|$.
+
+For example, $y^2=x^3-5$ forces $x\equiv1\pmod4$. The shift $r=1$ gives $(x-1)(x^2+x+1)=y^2+4$. The second factor is positive and congruent to three modulo four, so the Jacobi symbol of $-4$ at this factor is $-1$.
+
+The search tries at most four variables, 24 terms, moduli through 16 and 512 residue assignments per modulus. It can remove one factor of four from the symbol's numerator. For a negative numerator it proves the factor positive by completing squares, using the product identity when necessary. For a positive numerator it checks both signs. The bounds limit discovery only.
+
 ## Finding intermediate arguments
 
 Adynatos can work backward from a denied conclusion. It matches a theorem to that conclusion, fills its available premises and tries to derive a missing premise from the current facts. For example, given `a ≡ b [ZMOD m]` and a denial of `m ∣ b^n-a^n`, the target fixes the exponent. The search derives the congruence of the two powers and then the divisibility. This two-step search uses up to 600 attempts per round and runs only when a further round is available.
