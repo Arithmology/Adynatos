@@ -84,6 +84,14 @@ def discover(trees):
                         args=list(binders),plan=plan)
 
 
+def restriction(poly, variables, d, name, m, rs):
+    return [f'have mem : {name} % {m} ∈ {rs} := Adynatos.QuadraticDivisor.restrict {m}',
+            f'  {dilation.expression(poly,variables)} {dilation.expression(d,variables)}',
+            f'  {rs} [{",".join(variables)}] (by decide)',
+            '  (by simp only [List.length_cons,List.length_nil]; decide +kernel) eq',
+            'simp only [List.mem_cons,List.not_mem_nil,or_false] at mem']
+
+
 def emit(poly, variables, plan):
     p = plan
     a,b,y = p['a'],p['b'],p['y']
@@ -92,11 +100,7 @@ def emit(poly, variables, plan):
     prop = f'∀ {" ".join(variables)} : ℤ, {exhaustive.equation(poly)} → False'
     lines = [f'intro {" ".join(variables)} eq',
              f'let divisor : ℤ := {d}',
-             f'have mem : divisor % {m} ∈ {rs} := Adynatos.QuadraticDivisor.restrict {m}',
-             f'  {dilation.expression(poly,variables)} {dilation.expression(p["d"],variables)}',
-             f'  {rs} [{",".join(variables)}] (by decide)',
-             '  (by simp only [List.length_cons,List.length_nil]; decide +kernel) eq',
-             'simp only [List.mem_cons,List.not_mem_nil,or_false] at mem',
+             *restriction(poly,variables,p['d'],'divisor',m,rs),
              f'have div : divisor ∣ ({a}*{y})^2-({p["rad"]}) := by',
              f'  refine ⟨{abs(a)}*({e}), ?_⟩',
              f'  dsimp [divisor]; linear_combination ({a})*eq']

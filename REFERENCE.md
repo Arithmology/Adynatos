@@ -132,6 +132,10 @@ For example, $y^2+z^2=x^4-4$ forces $x$ odd, since two squares cannot sum to 12 
 
 Search tries equations with at most 24 terms, $0<|a|\le 2$ after removing at most one factor of four, monic quadratic factors with remaining coefficients between $-8$ and $8$, and $0<|gk|\le512$. For each modulus $m$ up to 16 it compares the two sides at fixed $x$, requiring at most $2m^2$ evaluations.
 
+The same search tries shifts $|r|\le4$ in two or three variables when substituting $x=r$ leaves $\pm(y^2+v^2)$ for a positive integer constant $v$. Write $de=y^2+v^2$ with $d=\pm(x-r)$. If $d>0$ and $d\bmod8\in\{3,6,7\}$, its odd part is three modulo four. The norm argument forces an odd prime dividing $d$, $e$ and $v$. Lean checks a polynomial identity $sd+te+wv=1$ that excludes such a prime. To justify the sign, the search either proves $e\ge0$ whenever $d\le0$ or finds two eligible shifts whose divisors sum to a positive constant.
+
+For example, $y^2=x^3+2x-6$ forces $x\equiv5\pmod8$. Then $(x+1)(x^2-x+3)=y^2+9$. The second factor is positive and equals 5 at $x=-1$, so no prime shared by both factors can divide 3. The first factor is six modulo eight.
+
 ## Quadratics over unbounded parameters
 
 For $F(y)=Ay^2+By+C$, the [search](engine/quadratic_gap.py) tries to bound a nonnegative root between adjacent points of a rational grid. For positive integral parameters it looks at leading monomials of $-C/B$ and tries the resulting ratio $P/L$ as either endpoint. Both $P$ and $L$ may grow with the parameters. The [Lean lemma](lean/QuadraticGap.lean) checks $A,L,P>0$, $B\ge0$ and

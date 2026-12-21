@@ -63,6 +63,32 @@ theorem reject {a d e u v g k s t : ℤ}
   rw [show g*k = s*(g*d)+t*(g*e) by linear_combination -g*comb]
   exact dvd_add (dvd_mul_of_dvd_right pg _) (dvd_mul_of_dvd_right pe _)
 
+/-- A positive divisor of a sum of squares cannot have odd part 3 mod 4
+    if no prime divides both factors and the second summand's root. -/
+theorem rejectSum {d e x y s t w : ℤ} (eq : d*e = x^2+y^2)
+    (unit : s*d+t*e+w*y = 1) (pos : 0 < d) (bad : d%4 = 3 ∨ d%8 = 6) : False := by
+  obtain ⟨n,g,hn,fac,hg⟩ : ∃ n : ℕ, ∃ g : ℤ, n%4 = 3 ∧ d = n*g ∧ g ∣ 2 := by
+    rcases bad with h|h
+    · exact ⟨d.toNat,1,by omega,by omega,one_dvd _⟩
+    · exact ⟨(d/2).toNat,2,by omega,by omega,dvd_refl _⟩
+  have neg : jacobiSym (-1) n = -1 := by
+    rw [jacobiSym.mod_right (-1) (Nat.odd_iff.mpr (by omega : n%2 = 1))]
+    change jacobiSym (-1) (n%4) = -1
+    norm_num [hn]
+  have norm : (n:ℤ)*(g*e) = x^2-(-1)*y^2 := by rw [← mul_assoc,← fac,eq]; ring
+  obtain ⟨p,hp,pn,pe,jp⟩ := common neg norm
+  let _ : Fact p.Prime := ⟨hp⟩
+  have pd : (p:ℤ) ∣ d := by rw [fac]; exact dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.mpr pn) _
+  have py := (jacobiSym.prime_dvd_of_eq_neg_one jp (x:=x) (y:=y)
+    (norm ▸ dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.mpr pn) (g*e))).2
+  have pg : (p:ℤ) ∣ g := by
+    rw [show g = s*g*d+t*(g*e)+w*g*y by linear_combination -g*unit]
+    exact dvd_add (dvd_add (dvd_mul_of_dvd_right pd _) (dvd_mul_of_dvd_right pe _))
+      (dvd_mul_of_dvd_right py _)
+  have two : p ∣ 2 := by exact_mod_cast dvd_trans pg hg
+  obtain rfl : p = 2 := Nat.le_antisymm (Nat.le_of_dvd (by decide) two) hp.two_le
+  omega
+
 def column (m : ℕ) (f : Form ℤ) (r : ℤ) :=
   (residues m).flatMap fun s => values m f [r,s]
 

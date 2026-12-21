@@ -1,12 +1,12 @@
 """Complete two squares and look for a factor incompatible with the norm."""
 from itertools import product
-from math import gcd
+from math import gcd, isqrt
 
 import dilation
 import exhaustive
 import jump
 from jump import add, multiply
-from quadratic_divisor import negative_symbol, value
+from quadratic_divisor import negative_symbol, restriction, value
 
 
 def scale(poly, n):
@@ -151,6 +151,56 @@ def search(poly, vs):
                                 primes=test[0],miss=test[1])
 
 
+def shifted(poly, vs):
+    """At x=r look for (±(x-r))*e = y²+v² with v a positive constant."""
+    if len(vs) not in (2,3):
+        return
+    solutions = None
+    squares = {z+z for z in vs}
+    for x in vs:
+        alternatives = []
+        for r in (0,1,-1,2,-2,3,-3,4,-4):
+            f = {'':r} if r else {}
+            rest = jump.substitute(poly,{x:f})
+            y = exhaustive.variables(rest)
+            if len(y)!=1 or set(rest)!={y+y,''} or abs(rest[y+y])!=1:
+                continue
+            n = rest[y+y]*rest['']
+            if n<=0 or (v:=isqrt(n))**2!=n:
+                continue
+            if solutions is None:
+                rows = (dict(zip(vs,row)) for row in product(range(8),repeat=len(vs)))
+                solutions = [row for row in rows if value(poly,row)%8==0]
+            rs = sorted({row[x] for row in solutions})
+            if not rs:
+                return
+            for h in (1,-1):
+                if any(h*(i-r)%8 not in (3,6,7) for i in rs):
+                    continue
+                d = scale(add({x:1},f,-1),h)
+                e = scale(exhaustive.divided_difference(poly,x,f),-h*rest[y+y])
+                # If e(r)=k is coprime to v, lift t*k+w*v=1 to s*d+t*e+w*v=1.
+                s,t,w = {},0,1
+                if v!=1:
+                    k = jump.substitute(e,{x:f})
+                    if set(k)!={''} or gcd(k[''],v)!=1:
+                        continue
+                    t = pow(k[''],-1,v)
+                    w = (1-t*k[''])//v
+                    s = scale(exhaustive.divided_difference(e,x,f),-h*t)
+                step = dict(d=d,e=e,s=s,t=t,w=w,y=y,v=v,coeff=-rest[y+y])
+                # On d≤0 expand e in -d and squares. Otherwise try two
+                # oppositely oriented shifts whose sum is a positive constant.
+                terms = jump.substitute(e,{x:add(f,{x:-h})})
+                if all(c>0 and (m in ('',x) or m in squares) for m,c in terms.items()):
+                    return dict(x=x,rs=rs,shifts=[step])
+                for other in alternatives:
+                    total = add(d,other['d'])
+                    if set(total)=={''} and total['']>0:
+                        return dict(x=x,rs=rs,shifts=[other,step])
+                alternatives.append(step)
+
+
 def discover(trees):
     for tree in trees:
         binders = {}
@@ -159,7 +209,7 @@ def discover(trees):
         except ValueError:
             continue
         vs = ''.join(binders.values())
-        if len(poly)<=24 and (plan:=search(poly,vs)):
+        if len(poly)<=24 and (plan:=search(poly,vs) or shifted(poly,vs)):
             return dict(method='norm_factor',poly=poly,variables=vs,args=list(binders),plan=plan)
 
 
@@ -209,13 +259,41 @@ def reject(p, index):
     return lines+['rcases cover with '+'|'.join('hit' for _ in rs)+' <;> norm_num [hit]']
 
 
+def emit_shifted(poly, vs, plan):
+    x,rs,steps = plan['x'],plan['rs'],plan['shifts']
+    lines = restriction(poly,vs,{x:1},f'1*{x}',8,rs)
+    if len(steps)==2:
+        cases = ' ∨ '.join(f'0 < ({jump.expr(a["d"])} : ℤ)' for a in steps)
+        lines += [f'have cases : {cases} := by omega','rcases cases with hd|hd']
+    for a in steps:
+        d,e,s = (jump.expr(a[k]) for k in ('d','e','s'))
+        y,v = a['y'],a['v']
+        proof = [f'have fac : ({d})*({e}) = {y}^2+{v}^2 := by linear_combination ({a["coeff"]})*eq']
+        if len(steps)==1:
+            squares = ', '.join(f'sq_nonneg ({d if z==x else z})' for z in vs)
+            proof += [f'have hd : 0 < ({d} : ℤ) := by','  by_contra! h',
+                      f'  have he : 0 ≤ ({e} : ℤ) := by linarith only [h, {squares}]',
+                      '  have le := mul_nonpos_of_nonpos_of_nonneg h he',
+                      f'  nlinarith only [fac, le, sq_nonneg {y}]']
+        proof += [f'exact Adynatos.NormFactor.rejectSum (s:={s}) (t:={a["t"]}) (w:={a["w"]})',
+                  '  fac (by ring) hd (by omega)']
+        if len(steps)==2:
+            lines.append('· '+'\n  '.join(proof))
+        else:
+            lines += proof
+    return lines
+
+
 def emit(poly, variables, plan):
     p = plan
+    prop = f'∀ {" ".join(variables)} : ℤ, {exhaustive.equation(poly)} → False'
+    if 'shifts' in p:
+        lines = [f'intro {" ".join(variables)} eq'] + emit_shifted(poly,variables,p)
+        return prop,'\n'.join(lines)
     x,m,ds,es = (p[v] for v in ('x','m','ds','es'))
     y,z = variables.replace(x,'')
     lhs,rhs = sides(poly,z)
     d,e,s,t,u,v = (jump.expr(p[k]) for k in ('d','e','s','t','u','v'))
-    prop = f'∀ {" ".join(variables)} : ℤ, {exhaustive.equation(poly)} → False'
     lines = [f'intro {" ".join(variables)} eq',f'let d : ℤ := {d}',f'let e : ℤ := {e}',
              f'have fac : ({p["g"]})*d*e = ({u})^2-({p["a"]})*({v})^2 := by',
              f'  dsimp [d,e]; linear_combination ({p["coeff"]})*eq',
