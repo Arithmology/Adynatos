@@ -8,8 +8,26 @@ import tempfile
 import unittest
 
 from theorems import ROOT, search, tool_env
+import cubic
 import dilation
 import secant
+
+
+class CubeWindowTests(unittest.TestCase):
+    def test_both_branches_are_required(self):
+        # w²+7=4u³ at (u,w)=(2,5) survives only the zero branch.
+        self.assertIsNone(cubic.window(1,7))
+        # w²+27=4u³ at (3,9) survives only the nonzero branch.
+        self.assertIsNone(cubic.window(1,27))
+        self.assertEqual(cubic.window(2,18),dict(a=2,b=18,L=3,M=2,V=1))
+        self.assertIsNone(cubic.window(1,0))
+
+    def test_witnesses(self):
+        for x in range(1,9):
+            for y in range(-5,6):
+                n = x**3-y*y-y
+                self.assertIsNone(cubic.search({'aaa':-1,'bb':1,'b':1,'':n}),(x,y))
+        self.assertIsNone(cubic.discover([['^',['var',0],12]]))
 
 
 class DilationTests(unittest.TestCase):
@@ -70,6 +88,22 @@ ENV = tool_env()
 @unittest.skipUnless(all(shutil.which(x,path=ENV['PATH']) for x in
                          ('lean','leanexport','nanoda_bin')), 'requires both proof checkers')
 class CubicProofTests(unittest.TestCase):
+    def test_shifted_cube(self):
+        cases = {
+            'scaled': '∀ x y : ℤ, 2*(x+y)^2+2*(x+y)+5=(x+1)^3 → False',
+            # Witness (1,0).
+            'control': '∀ x y : ℤ, 2*(x+y)^2+2*(x+y)+4=(x+1)^3 → False',
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            report = search(cases,3,Path(tmp)/'proofs')
+        self.assertEqual((report['lean'],report['nanoda']),('PASS','PASS'))
+        row = report['results']['scaled']
+        self.assertEqual(row['status'],'PROVED')
+        self.assertEqual(row['seed']['method'],'cubic')
+        self.assertIn(row['seed']['name'],row['used'])
+        self.assertEqual(report['results']['control']['status'],'UNKNOWN')
+        self.assertNotIn('seed',report['results']['control'])
+
     def test_discovered_proofs_and_controls(self):
         cases = json.loads((ROOT/'benchmarks/dilation.json').read_text())
         cases['refined'] = '∀ x y z : ℤ, 2*x^3+y^3+z^3+x*y^2+2*y^2*z=0 → x≠0 → False'

@@ -10,6 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
+import cubic
 import dilation
 import exhaustive
 import forced
@@ -103,6 +104,9 @@ def propose(cases, src, compile_one, imports):
             method = root_obstruction
             seed = root_obstruction.discover(rec['polynomials'])
         if seed is None:
+            method = cubic
+            seed = cubic.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -121,8 +125,12 @@ def propose(cases, src, compile_one, imports):
         modules.extend(m for m in ['Dilation','Quotient','Exhaustive'] if m.lower() in methods)
         if 'forced' in methods:
             modules.extend(['Forced','Sweep'])
+        if methods & {'square_tail','cubic'}:
+            modules.extend(['Reduction','Sieve','Rules'])
         if 'square_tail' in methods:
-            modules.extend(['Reduction','Sieve','Rules','NearSquare','SquareTail'])
+            modules.extend(['NearSquare','SquareTail'])
+        if 'cubic' in methods:
+            modules.extend(['Gap','Cubic'])
         if methods & {'power_gap','power_cover'}:
             modules.append('PowerGap')
         if 'power_cover' in methods:
