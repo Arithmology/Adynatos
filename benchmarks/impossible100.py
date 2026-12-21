@@ -36,9 +36,10 @@ def check_witnesses(docs):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='fresh directory for controls and baseline results')
+    parser.add_argument('--transfer', action='store_true', help='use the second frozen batch')
     args = parser.parse_args()
     args.out.mkdir()
-    original = read(Path(__file__).with_suffix('.json'))
+    original = read(Path(__file__).with_name('transfer100.json' if args.transfer else 'impossible100.json'))
     cases = prepare(original)[0]
     require(len(set(cases.values())) == 100, 'expected 100 distinct targets')
     shifted = controls(original)

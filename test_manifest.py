@@ -82,11 +82,21 @@ class ManifestTests(unittest.TestCase):
                     read(file)
 
     def test_frozen_batch(self):
-        path = ROOT/'benchmarks/impossible100.json'
-        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
-                         '8cd16f9366855e5dd47ad1ac2158319ad5f5a3a6c34c64e9448d4a032e902672')
-        cases, targets = prepare(read(path))
-        self.assertEqual((len(targets), len(set(cases.values()))), (100,100))
+        batches = {}
+        for name, digest in [
+            ('impossible100', '8cd16f9366855e5dd47ad1ac2158319ad5f5a3a6c34c64e9448d4a032e902672'),
+            ('transfer100', '98a02129b98578fa9c4101f692f02bff9b81e659b65b37f9bba9ef96b0c0eb37'),
+        ]:
+            path = ROOT/'benchmarks'/(name+'.json')
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+            batches[name] = read(path)
+            cases, targets = prepare(batches[name])
+            self.assertEqual((len(targets), len(set(cases.values()))), (100,100))
+        original, transfer = batches['impossible100'], batches['transfer100']
+        shared = original.keys() & transfer.keys()
+        self.assertEqual(len(shared), 20)
+        for key in shared:
+            self.assertEqual(original[key], transfer[key])
 
     def test_negative_pell_reference(self):
         # Independent continued fractions. No search code or certificates are used.
