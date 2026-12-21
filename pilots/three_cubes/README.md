@@ -16,6 +16,44 @@ The [pilot proof](Primitive.lean) supplies the choice of pairs. Modulo 9, all th
 
 The [general search](../../engine/exhaustive.py) finds $Q=(u+v)(u-2v)+3v^2$. A common prime divisor of $L,Q$ must divide 3 or both $u,v$. Both options are impossible. The [general proof](../../lean/CoprimeCases.lean) works with any remainder $Cv^n$ whose coefficient is coprime to the linear factor. The remaining gap is to exclude the proper factorizations or reconstruct a solution. The control $(-5,4,7)$ for 282 already satisfies the condition, since $4^3+7^3=11\cdot37$.
 
+## Unbounded square exclusions
+
+**All seven targets remain UNKNOWN.** For each target the [pilot](SquareFamilies.lean) certifies two families of coprime splits. In both, the divisor, cofactor and third coordinate can simultaneously exceed any prescribed bound. One family violates the new necessary condition. The other passes it for every choice of square factor and comparison point.
+
+Write $K=k$ or $K=-k$ and $Z^3+K=DQ$, with $D,Q>1$. The constructions give $Q>D^2$, $\gcd(D,Q)=1$, and $p\equiv1\bmod 3$ for every prime $p\mid Q$. One integer $w$ witnesses
+
+$$4Q-D^2\equiv 3w^2\pmod{3M},\qquad M=\operatorname{lcm}(1,\ldots,256).$$
+
+Thus $(4Q-D^2)/3$ passes every square test through modulus 256. To recover an integer pair we need equality for some integer, which might differ from the modular witness. The first family rules out equality for every integer. The second family makes no assertion about equality. Neither result addresses other divisors of the same residual. The solvable control $282=(-5)^3+4^3+7^3$ also has both families.
+
+### How the inequality works
+
+The [general lemma](../../lean/NearSquare.lean) starts from $aY^2=X^3+c$ with $a>0$. For any integer $t\ge4$, put $r=X-at^2$ and $P=t(2at^2+3r)$. Then
+
+$$a((2Y)^2-P^2)=r^2(3at^2+4r)+4c.$$
+
+If $4|c|<at^2$ and $4r^2<at$, the right side is too small to reach the next distinct square after scaling. Lean proves $r=c=0$ in this case.
+
+Given an exact split $D(D^2+3w^2)=4(Z^3+K)$, write $D=dv^2$ in **any** way. The substitution uses $a=3$, $X=4dZ$, $Y=4d^2vw$ and $c=16d^3(4K-D^3)$. For these targets $4K$ cannot be a cube modulo 9. Hence whenever $4|c|<3t^2$, we must have
+
+$$3t\le 4(4dZ-3t^2)^2.$$
+
+Removing $v^2$ lowers the height threshold by $v^6$. The inequality is automatic for $D>8|K|$ and $Z\le D^3$, even with this refinement.
+
+### Why there are two families
+
+The [search](square_families.py) starts with $h=u^3+K$ and $4h(Z+2u)=3S^2+9u^4$. This gives the identity
+
+$$4(Z+2u)(Z^3+K)=(2Z^2+2uZ-u^2)^2+3S^2.$$
+
+A coprimality certificate removes the exceptional primes. The [lifting lemma](../../lean/LiftDigits.lean) lets the search prescribe divisibility of $Z^3+K$ by arbitrarily large odd powers $D$ of $h$, leaving the quotient coprime to $D$. It also controls where the next parameter lies. Taking that parameter sufficiently large forces a square gap. Taking it in a shorter interval gives $Z\le D^3$, which proves the limitation above. All algebraic identities and bounds are checked in Lean. The pilot supplies the parametrization.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/square_families.py --out "$run/families"
+lake env python3 -BS recheck.py "$run/families"
+```
+
 ## Which factorizations can be eliminated?
 
 **Every solution would have $|x|, |y|, |z|>1000$.** For each of the seven targets, the [interval proof](CubeRange.lean) covers every $z$ from $-1000$ through $1000$ and all integers $x,y$. Symmetry gives the claim for each coordinate. This interval was chosen to test the proof pipeline. It sets no search record.

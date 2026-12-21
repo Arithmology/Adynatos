@@ -15,6 +15,7 @@ import exhaustive
 import forced
 import jump
 import quotient
+import square_tail
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
 
@@ -75,6 +76,9 @@ def propose(cases, src, compile_one, imports):
             method = forced
             seed = forced.discover(rec['polynomials'])
         if seed is None:
+            method = square_tail
+            seed = square_tail.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -93,6 +97,8 @@ def propose(cases, src, compile_one, imports):
         modules.extend(m for m in ['Dilation','Quotient','Exhaustive'] if m.lower() in methods)
         if 'forced' in methods:
             modules.extend(['Forced','Sweep'])
+        if 'square_tail' in methods:
+            modules.extend(['Reduction','Sieve','Rules','NearSquare','SquareTail'])
         for mod in modules:
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
