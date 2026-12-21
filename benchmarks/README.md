@@ -148,11 +148,13 @@ The [frozen batch](impossible100.json) contains 100 distinct claims over the int
 
 ### Three-round results
 
-Adynatos compiled all 100 declarations and proved **41**. The remaining **59** returned `UNKNOWN`. All 41 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 38,641 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
+Adynatos compiled all 100 declarations and proved **56**. The remaining **44** returned `UNKNOWN`. All 56 proofs passed Lean, Nanoda and replay against the original batch. Nanoda checked 38,861 exported declarations. Neither standalone tactic closed a case. Adynatos proved zero of the 100 matched false claims.
 
 The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
 The [quadratic divisor search](../REFERENCE.md#cooperative-search) retained all 28 proofs from `1020e8d` and added 12 from table 7.3 and one from table 7.10. These cases also guided development. Including the Jacobi symbol proofs from mathlib increased the compressed proof export from 4.7 MiB to 37 MiB.
+
+The [norm factor search](../REFERENCE.md#cooperative-search) retained all 41 proofs from `d634389` and added four from table 7.10 and eleven from table 7.11. These cases guided development. Two of the new proofs choose a different factor depending on the parameter's residue. The compressed proof export is 38 MiB.
 
 ### Selection
 
@@ -164,8 +166,8 @@ The first 84 equations come from [Ashleigh Ratcliffe, *A systematic approach to 
 | [7.3, p. 388](https://arxiv.org/pdf/2404.08719v3#page=388) | 18 | 12 | 6 | All almost Weierstrass equations |
 | [7.5, p. 392](https://arxiv.org/pdf/2404.08719v3#page=392) | 16 | 0 | 16 | All genus one equations |
 | [7.8, p. 393](https://arxiv.org/pdf/2404.08719v3#page=393) | 18 | 9 | 9 | All Vieta jumping problems |
-| [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 1 | 9 | All linear transformation problems |
-| [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | 0 | 12 | All quadratic form reductions |
+| [7.10, p. 397](https://arxiv.org/pdf/2404.08719v3#page=397) | 10 | 5 | 5 | All linear transformation problems |
+| [7.11, p. 400](https://arxiv.org/pdf/2404.08719v3#page=400) | 12 | 11 | 1 | All quadratic form reductions |
 | Negative Pell | 16 | 12 | 4 | First 16 qualifying discriminants after 34 |
 
 For $x^2-Dy^2=-1$ take squarefree $D>34$ with no prime factor congruent to 3 modulo 4 and an even continued fraction period for $\sqrt D$. The [period criterion](https://www.math.toronto.edu/~eknight/Pell.pdf#page=1) rules out integer solutions. [The test](../test_manifest.py) independently recomputes the selection. The example $D=34$ already occurs in the development suite. These 16 are instances of one family. The overall score measures coverage on this selection alone.

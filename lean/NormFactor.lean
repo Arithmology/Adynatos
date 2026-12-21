@@ -1,0 +1,84 @@
+import Residues
+import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+
+namespace Adynatos.NormFactor
+open Residues
+
+/-- An inert prime occurs to even order in a norm. Strip its square from d
+    until a negative symbol forces a prime shared with the other factor. -/
+theorem common {d : ℕ} {a e u v : ℤ} (bad : jacobiSym a d = -1)
+    (eq : (d:ℤ)*e = u^2-a*v^2) :
+    ∃ p : ℕ, p.Prime ∧ p ∣ d ∧ (p:ℤ) ∣ e ∧ jacobiSym a p = -1 := by
+  induction d using Nat.strong_induction_on generalizing u v with
+  | ind d ih =>
+    have nz : d ≠ 0 := by rintro rfl; simp at bad
+    obtain ⟨p,hp,pd,jp⟩ := jacobiSym.eq_neg_one_at_prime_divisor_of_eq_neg_one bad
+    by_cases pe : (p:ℤ) ∣ e
+    · exact ⟨p,hp,pd,pe,jp⟩
+    let _ : Fact p.Prime := ⟨hp⟩
+    obtain ⟨⟨x,rfl⟩,⟨y,rfl⟩⟩ := jacobiSym.prime_dvd_of_eq_neg_one jp
+      (x:=u) (y:=v) (eq ▸ dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.mpr pd) e)
+    obtain ⟨t,rfl⟩ := pd
+    have ne : (p:ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
+    have next : (t:ℤ)*e = p*(x^2-a*y^2) := by
+      apply mul_left_cancel₀ ne
+      push_cast at eq
+      linear_combination eq
+    have pt := (Nat.prime_iff_prime_int.mp hp).dvd_or_dvd (show (p:ℤ) ∣ (t:ℤ)*e from ⟨_,next⟩)
+    obtain ⟨r,rfl⟩ := Int.natCast_dvd_natCast.mp (pt.resolve_right pe)
+    have rn : r ≠ 0 := by rintro rfl; simp at nz
+    have lt : r < p*(p*r) := by
+      have grow (k : ℕ) (hk : k ≠ 0) : k < p*k := by
+        simpa using Nat.mul_lt_mul_of_pos_right hp.one_lt (Nat.pos_of_ne_zero hk)
+      exact (grow r rn).trans (grow _ (mul_ne_zero hp.ne_zero rn))
+    have jr : jacobiSym a r = -1 := by
+      rw [jacobiSym.mul_right' a hp.ne_zero (mul_ne_zero hp.ne_zero rn),
+          jacobiSym.mul_right' a hp.ne_zero rn, jp] at bad
+      linarith
+    have reduced : (r:ℤ)*e = x^2-a*y^2 := by
+      apply mul_left_cancel₀ ne
+      push_cast at next
+      linear_combination next
+    obtain ⟨q,hq,qr,qe,jq⟩ := ih r lt jr reduced
+    exact ⟨q,hq,dvd_mul_of_dvd_right (dvd_mul_of_dvd_right qr _) _,qe,jq⟩
+
+/-- A constant polynomial combination limits the possible shared primes. -/
+theorem reject {a d e u v g k s t : ℤ}
+    (eq : g*d*e = u^2-a*v^2) (comb : s*d+t*e = k)
+    (hd : 0 ≤ d) (odd : d.natAbs % 2 = 1)
+    (bad : jacobiSym a (d.natAbs % (4*a.natAbs)) = -1)
+    (exclude : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ (g*k).natAbs →
+      (p:ℤ) ∣ g*d → (p:ℤ) ∣ g*e → jacobiSym a p ≠ -1) : False := by
+  rw [← jacobiSym.mod_right a (Nat.odd_iff.mpr odd)] at bad
+  have fac : (d.natAbs:ℤ)*(g*e) = u^2-a*v^2 := by
+    rw [Int.natCast_natAbs,abs_of_nonneg hd]
+    linear_combination eq
+  obtain ⟨p,hp,pd,pe,jp⟩ := common bad fac
+  have two : p ≠ 2 := by rintro rfl; omega
+  have pg := dvd_mul_of_dvd_right (Int.natCast_dvd.mpr pd) g
+  apply exclude p hp two _ pg pe jp
+  apply Int.natCast_dvd.mp
+  rw [show g*k = s*(g*d)+t*(g*e) by linear_combination -g*comb]
+  exact dvd_add (dvd_mul_of_dvd_right pg _) (dvd_mul_of_dvd_right pe _)
+
+def column (m : ℕ) (f : Form ℤ) (r : ℤ) :=
+  (residues m).flatMap fun s => values m f [r,s]
+
+/-- At fixed x, compare the two sides f(x,y) and h(x,z) independently.
+    Only residues allowing equality need an obstructing factor. -/
+theorem choose (m : ℕ) (f h d e : Form ℤ) (ds es : List ℤ) (x y z : ℤ)
+    (pos : 0<m) (eq : eval f [x,y] = eval h [x,z])
+    (cert : ((residues m).all fun r => decide (∀ i ∈ values m d [r], ∀ j ∈ values m e [r],
+      i ∈ ds ∨ j ∈ es) || apart (column m f r) (column m h r)) = true) :
+    eval d [x] % (m:ℤ) ∈ ds ∨ eval e [x] % (m:ℤ) ∈ es := by
+  have mem (a : Form ℤ) (b : ℤ) : eval a [x,b] % m ∈ column m a (x % m) :=
+    List.mem_flatMap.mpr ⟨_,memResidues m pos b,sound m pos a [x,b]⟩
+  rcases Bool.or_eq_true _ _ |>.mp (List.all_eq_true.mp cert _ (memResidues m pos x)) with ok|no
+  · exact of_decide_eq_true ok _ (sound m pos d [x]) _ (sound m pos e [x])
+  · have ne := of_decide_eq_true (List.all_eq_true.mp no _ (mem f y))
+    rw [eq] at ne
+    exact False.elim (ne (mem h z))
+
+end Adynatos.NormFactor
