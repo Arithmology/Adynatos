@@ -138,6 +138,19 @@ $$y'=\frac{y^2+ACs^2}{ry+Asx}=ry-Asx,\qquad x'=|rx-Bsy|.$$
 
 Conjugate factors prove exact division. The new point satisfies the same equation, with $0<y'<y$ for $y\ge m$ if $ACs^2<(r-1)m^2$. The search checks $m\le32$ and accounts for every smaller positive height using consecutive squares or negativity. The three proofs used $(r,s,m)=(35,6,2),(145,12,5),(1665,112,12)$. A missing unit or uncovered height ends this attempt.
 
+If that search fails, the [quotient search](../engine/quotient.py) tries
+up to 64 Euclidean steps. Starting with absolute coordinates, write the
+equation as $ax^2-bxy-cy^2=n$ with $x\ge0$ and $y>0$. For
+$f(t)=at^2-bt-c$, the search takes the integer part $q$ of its positive
+root. The [Lean checker](../lean/Quotient.lean) checks that $f(0)$ and
+$f(q)$ lie strictly below both zero and $n$, while $f(q+1)$ lies strictly
+above both. This forces $qy<x<(q+1)y$.
+
+Substituting $(y,x-qy)$ gives a smaller positive second coordinate.
+The new coefficients are $(-f(q),2aq-b,a,-n)$. Returning to the same
+four coefficients after one or more steps proves infinite descent.
+An equality at a boundary or an unfinished sequence gives no proof.
+
 ```sh
 run=$(mktemp -d)
 lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/quotients.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json

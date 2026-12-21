@@ -53,4 +53,95 @@ theorem norm {a b c r s m : ℤ}
     rw [div]
     linarith only [less,show 0≤a*s*x*y by positivity]
 
+/-- A binary quadratic equation at a positive second coordinate. -/
+structure Form where
+  a : ℤ
+  b : ℤ
+  c : ℤ
+  n : ℤ
+
+def Form.atHeight (f : Form) (y : ℤ) : Prop :=
+  ∃ x : ℤ, 0 ≤ x ∧ f.a*x^2 - f.b*x*y - f.c*y^2 = f.n
+
+-- Force q*y < x < (q+1)*y. Substituting x = q*y+t and negating
+-- the equation leaves the same kind of problem on (y,t).
+def Form.next (f : Form) (q : ℤ) : Form :=
+  ⟨f.c + f.b*q - f.a*q^2, 2*f.a*q - f.b, f.a, -f.n⟩
+
+def Form.valid (f : Form) (q : ℤ) : Bool :=
+  decide (0 < f.a ∧ 0 ≤ q ∧ -f.c < min 0 f.n ∧
+    f.a*q^2 - f.b*q - f.c < min 0 f.n ∧
+    max 0 f.n < f.a*(q+1)^2 - f.b*(q+1) - f.c ∧ 0 ≤ f.a*(q+1)-f.b)
+
+private theorem move {f : Form} {q y : ℤ} (ok : f.valid q = true)
+    (hy : 0 < y) (eq : f.atHeight y) :
+    ∃ t, 0 < t ∧ t < y ∧ (f.next q).atHeight t := by
+  obtain ⟨x,hx,eq⟩ := eq
+  unfold Form.valid at ok
+  obtain ⟨ha,_,hc,lo,hi,hb⟩ := of_decide_eq_true ok
+  rw [lt_min_iff] at hc lo
+  rw [max_lt_iff] at hi
+  have yy : (1 : ℤ) ≤ y^2 := by nlinarith
+  have left : q*y < x := by
+    by_contra! h
+    have le := mul_nonneg (sub_nonneg.mpr h) (mul_nonneg ha.le hx)
+    rcases le_total 0 (f.a*q-f.b) with hp|hp
+    · have h₁ := mul_nonneg (sub_nonneg.mpr h) (mul_nonneg hp hy.le)
+      have h₂ := mul_nonpos_of_nonpos_of_nonneg lo.1.le (sub_nonneg.mpr yy)
+      linarith only [eq,le,h₁,h₂,lo.2]
+    · have h₁ := mul_nonpos_of_nonpos_of_nonneg hp (mul_nonneg hx hy.le)
+      have h₂ := mul_nonpos_of_nonpos_of_nonneg hc.1.le (sub_nonneg.mpr yy)
+      linarith only [eq,le,h₁,h₂,hc.2]
+  have right : x < (q+1)*y := by
+    by_contra! h
+    have h₁ := mul_nonneg (sub_nonneg.mpr h) (mul_nonneg ha.le hx)
+    have h₂ := mul_nonneg (sub_nonneg.mpr h) (mul_nonneg hb hy.le)
+    have h₃ := mul_nonneg hi.1.le (sub_nonneg.mpr yy)
+    linarith only [eq,h₁,h₂,h₃,hi.2]
+  refine ⟨x-q*y,sub_pos.mpr left,by linarith,y,hy.le,?_⟩
+  dsimp [Form.next]
+  linear_combination -eq
+
+def walk (f : Form) : List ℤ → Option Form
+  | [] => some f
+  | q::qs => if f.valid q then walk (f.next q) qs else none
+
+private theorem follow {qs : List ℤ} {f g : Form} {y : ℤ}
+    (ok : walk f qs = some g) (hy : 0 < y) (eq : f.atHeight y) :
+    ∃ z, 0 < z ∧ z ≤ y ∧ (qs ≠ [] → z < y) ∧ g.atHeight z := by
+  induction qs generalizing f y with
+  | nil =>
+    simp [walk] at ok
+    subst g
+    exact ⟨y,hy,le_rfl,by simp,eq⟩
+  | cons q qs ih =>
+    rw [walk] at ok
+    split at ok
+    · rename_i valid
+      obtain ⟨t,ht,lt,step⟩ := move valid hy eq
+      obtain ⟨z,hz,le,_,sol⟩ := ih ok ht step
+      exact ⟨z,hz,le_trans le lt.le,fun _ => lt_of_le_of_lt le lt,sol⟩
+    · contradiction
+
+/-- Returning to a previous equation after a nonempty walk forces
+    infinite descent on the positive second coordinate. -/
+theorem cycle {a b c : ℤ} (start : Form) (initial loop : List ℤ)
+    (ha : 0 < a) (hc : 0 < c)
+    (enter : walk ⟨a,0,b,-c⟩ initial = some start)
+    (again : walk start loop = some start) (ne : loop ≠ [])
+    (x y : ℤ) (eq : a*x^2+c = b*y^2) : False := by
+  have hy : 0 < |y| := abs_pos.mpr (by
+    rintro rfl
+    simp at eq
+    nlinarith [mul_nonneg ha.le (sq_nonneg x)])
+  have h : Form.atHeight ⟨a,0,b,-c⟩ |y| := by
+    refine ⟨|x|,abs_nonneg _,?_⟩
+    simp only [sq_abs,zero_mul,sub_zero]
+    linarith
+  obtain ⟨z,hz,_,_,sol⟩ := follow enter hy h
+  apply Adynatos.descent start.atHeight ⟨z,hz,sol⟩
+  intro t ht st
+  obtain ⟨u,hu,_,lt,su⟩ := follow again ht st
+  exact ⟨u,hu,lt ne,su⟩
+
 end Adynatos.Quotient

@@ -34,6 +34,21 @@ class QuotientTests(unittest.TestCase):
         self.assertIsNone(quotient.norm({**p,'':9}))  # x=5, y=1
         self.assertIsNone(quotient.norm({'aa':1,'bb':1,'':1}))
 
+    def test_quotient_cycle(self):
+        p = {'aa':5,'bb':-17,'':2}
+        self.assertIsNone(quotient.norm(p))
+        plan = quotient.cycle(p)
+        length = len(plan['initial']) + len(plan['loop'])
+        self.assertTrue(plan['loop'])
+        self.assertIsNone(quotient.cycle(p,limit=length-1))
+        self.assertEqual(quotient.cycle(p,limit=length),plan)
+        self.assertEqual(quotient.cycle({'aa':17,'bb':-5,'':-2}),
+                         dict(plan,order=[1,0]))
+        for x,y in [(0,1),(1,1),(3,2),(9,5)]:
+            self.assertIsNone(quotient.cycle({**p,'':17*y*y-5*x*x}))
+        # A long prefix with no repetition is not a proof.
+        self.assertIsNone(quotient.cycle({'aa':1,'bb':-61,'':1}))  # (29718,3805)
+
     def test_cancelled_binder(self):
         x,y,z = (['var',i] for i in range(3))
         p = ['+',['-',['^',x,2],['*',34,['^',y,2]]],1]
@@ -79,12 +94,15 @@ class QuotientProofs(unittest.TestCase):
     def test_discovery(self):
         cases = json.loads((ROOT/'benchmarks/quotients.json').read_text())
         cases['nonmonic'] = '∀ u v : ℤ, 17*v^2 = 2*u^2+2 → False'
+        cases['cycle'] = '∀ u v : ℤ, 17*v^2 = 5*u^2+2 → False'
+        cases['control_cycle'] = '∀ u v : ℤ, 17*v^2 = 5*u^2+23 → False'  # (3,2)
         required = {'nonmonic','imo_2007_5','imo_1988_6','unit_product','negative_pell',
-                    'shifted_norm','norm_221'}
+                    'shifted_norm','norm_221','cycle'}
         with tempfile.TemporaryDirectory() as tmp:
             audit = search(cases,3,Path(tmp)/'proofs')
         self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
         self.assertEqual(set(cases),set(audit['results']))
+        self.assertEqual(audit['results']['cycle']['seed']['plan']['kind'],'cycle')
         for k,row in audit['results'].items():
             if k in required:
                 self.assertEqual(row['status'],'PROVED',k)
