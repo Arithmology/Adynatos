@@ -92,6 +92,12 @@ All six equations have solutions separately modulo every integer from 2 through 
 
 The [search](../engine/exhaustive.py) tries $f=0,\pm1,\pm y$ for each other coordinate $y$. When $P(f)=c$ is a nonzero constant it computes $P(x)=(x-f)Q+c$. Every integer root has $x-f\mid c$. [Lean](../lean/Exhaustive.lean) checks the identity, both signs of every divisor and the substitutions. For definite diagonal quadratics, completing squares yields a finite interval. Leaves can use inequalities, consecutive squares, shared residues or an existing norm descent. The [regression test](../test_exhaustive.py) also combines two separate norm descents after splitting a zero product.
 
+For $x^2+Bx+C=0$, one integer root $x$ gives another $z=-B-x$. If both magnitudes exceed a nonnegative integer $t$, then
+
+$$|C|-|B|+1 \ge (|x|-1)(|z|-1) \ge t^2.$$
+
+The search completes squares in $sB+C$ and $sB-C$ for $s=\pm1$ to prove $|C|<|B|+t^2-1$. The [smallRoot lemma](../lean/Exhaustive.lean) then guarantees a root in $[-t,t]$. Either root suffices because the search excludes every value in this interval for the same equation, with the other coordinates unchanged. The original root can lie outside the interval.
+
 The driver tries equations with up to four binders and 24 terms, subject to the polynomial reader’s degree limit of eight. Each search tries up to 160 nodes. Divisor lists use $0<|c|\le256$ and at most 16 values. Intervals have at most 12 values. Hitting a limit leaves the branch open. These limits place no bound on the solutions covered by a proof.
 
 ```sh

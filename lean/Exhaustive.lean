@@ -54,6 +54,23 @@ theorem bound {x a b c n t : ℤ} (hc : 0<c) (ht : 0≤t) (hi : n<c*(t+1)^2)
   have small : (a*x+b)^2<(t+1)^2 := lt_of_mul_lt_mul_left (le.trans_lt hi) hc.le
   constructor <;> by_contra! h <;> nlinarith
 
+/-- The two integral roots have sum -b and product c. If both magnitudes
+    exceed t, subtracting one from each gives a product at least t². -/
+theorem smallRoot {x b c t : ℤ} (ht : 0≤t) (bound : |c| < |b|+t^2-1)
+    (root : x^2+b*x+c=0) : ∃ y : ℤ, (-t≤y ∧ y≤t) ∧ y^2+b*y+c=0 := by
+  let z := -b-x
+  by_cases hx : |x|≤t
+  · exact ⟨x, abs_le.mp hx, root⟩
+  by_cases hz : |z|≤t
+  · exact ⟨z, abs_le.mp hz, by dsimp [z]; linear_combination root⟩
+  have sum : |b| ≤ |x|+|z| := by
+    rw [show b = -(x+z) by dsimp [z]; ring, abs_neg]
+    exact abs_add_le _ _
+  have prod : c = x*z := by dsimp [z]; linear_combination root
+  rw [prod, abs_mul] at bound
+  have large := mul_le_mul (show t≤|x|-1 by omega) (show t≤|z|-1 by omega) ht (by omega)
+  nlinarith only [bound, sum, large]
+
 theorem nonsquare {x n t : ℤ} (lo : t^2<n) (hi : n<(t+1)^2) (ht : 0≤t)
     (eq : x^2=n) : False := by
   have less : |x|≤t := by

@@ -41,6 +41,20 @@ class CaseSearch(unittest.TestCase):
         self.assertIsNone(exhaustive.squares({'aa':1,'bb':-1},'ab'))
         self.assertIsNone(exhaustive.squares({'aa':1,'ab':1,'bb':1},'ab'))
 
+    def test_signed_root_bounds(self):
+        # A double root meets the strict bound exactly one step too late
+        # for the interval that omits it. A distant second root is allowed.
+        for r,s in product(range(-6,7),repeat=2):
+            poly = jump.multiply({'a':1,'':-r},{'a':1,'':-s})
+            for plan in exhaustive.small_roots(poly,'a'):
+                self.assertTrue({r,s}.intersection(plan['values']))
+        poly = {'aa':1,'abb':1,'acc':1,'bb':1,'':10}
+        plan = exhaustive.search(poly,[160],root=True)
+        self.assertEqual((plan['rule'],plan['t'],plan['closed']),('smallRoot',4,True))
+        self.assertFalse(exhaustive.search(poly,[2],root=True)['closed'])
+        for term in ('aa','aaa','aab'):
+            self.assertFalse(list(exhaustive.small_roots(jump.add(poly,{term:1}),'abc')))
+
     def test_primitive_split(self):
         for d in (3,5,7):
             poly = {'u'*d:1,'v'*d:1}
@@ -86,6 +100,9 @@ class CaseProofs(unittest.TestCase):
         cases = json.loads((ROOT/'benchmarks/exhaustive.json').read_text())
         cases['two_norms'] = '∀ x y u v : ℤ, (x^2-34*y^2+1)*(u^2+17-221*v^2)=0 → False'
         cases['control_norms'] = cases['two_norms'].replace('+1)', '+9)')
+        cases['signed_root'] = '∀ u v w : ℤ, -u^2+u*(v^2+w^2)-v^2-10=0 → False'
+        # u=3, v=3, w=0 solves the neighboring equation.
+        cases['control_signed_root'] = cases['signed_root'].replace('-10=', '-9=')
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/'proofs'
             audit = search(cases,3,out)
@@ -101,6 +118,7 @@ class CaseProofs(unittest.TestCase):
                 self.assertEqual(row['seed']['method'],'exhaustive')
                 self.assertIn(row['seed']['name'],row['used'])
         self.assertEqual([c['rule'] for c in trace['two_norms'][0]['plan']['children']],['norm','norm'])
+        self.assertEqual(trace['signed_root'][0]['plan']['rule'],'smallRoot')
 
     def test_proper_cover(self):
         # The result must also hold on a level containing a real solution.
