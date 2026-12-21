@@ -13,6 +13,15 @@ import secant
 
 
 class DilationTests(unittest.TestCase):
+    def test_unproductive_prime(self):
+        # Modulo 3 only b is forced, leaving the coefficient of c³ unchanged.
+        poly = {'aaa':2,'bbb':1,'ccc':1,'abb':1,'bbc':2}
+        self.assertEqual(dilation.forced(poly,'abc',3,3),{'b':0})
+        plan = dilation.chain(poly,'abc',3)
+        self.assertTrue(plan['closed'])
+        self.assertEqual(plan['steps'][0]['modulus'],9)
+        self.assertEqual(plan['scale'],{'a':3,'b':3,'c':3})
+
     def test_return_and_shift(self):
         plan = dilation.chain({'aaa':1,'bbbbbb':2,'cccccc':4},'abc',2)
         self.assertTrue(plan['closed'])
@@ -63,6 +72,9 @@ ENV = tool_env()
 class CubicProofTests(unittest.TestCase):
     def test_discovered_proofs_and_controls(self):
         cases = json.loads((ROOT/'benchmarks/dilation.json').read_text())
+        cases['refined'] = '∀ x y z : ℤ, 2*x^3+y^3+z^3+x*y^2+2*y^2*z=0 → x≠0 → False'
+        # Witness (1,0,-1).
+        cases['control_refined'] = '∀ x y z : ℤ, 2*x^3+y^3+2*z^3+x*y^2+2*y^2*z=0 → x≠0 → False'
         with tempfile.TemporaryDirectory() as tmp:
             report = search(cases,3,Path(tmp)/'proofs')
             self.assertEqual((report['lean'],report['nanoda']),('PASS','PASS'))

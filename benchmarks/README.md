@@ -58,7 +58,7 @@ $$H(x)=\sum_{s_i>1} ((s_i-1)x_i+b_i)^2.$$
 
 Every summand of $H(x)$ is $s_i^2$ times the corresponding summand of $H(u)$. A solution of positive height would give a smaller one of positive height. [Well-founded descent](../lean/Jump.lean) therefore forces every solution to have height zero. The resulting lemma must still imply the requested conclusion.
 
-The search considers two to four integer variables, degrees three through eight, at most 24 initial terms and at most 32 after substitution. Each chain uses one of 2, 3, 5 or 7 for at most six rounds. It tries the prime and then its square, subject to a limit of 1,024 residue assignments per test. It stops at the first return. A partial chain supplies no theorem.
+The search considers two to four integer variables, degrees three through eight, at most 24 initial terms and at most 32 after substitution. Each chain uses one of 2, 3, 5 or 7 for at most six rounds. If the prime forces no coordinate or the substitution leaves no common factor to divide out, the search tries the prime squared. Both tests are subject to a limit of 1,024 residue assignments each. It stops at the first return. A partial chain supplies no theorem.
 
 | [Example](dilation.json) | Result | Witness against the nearby false claim |
 |---|---|---|

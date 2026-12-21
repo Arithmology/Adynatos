@@ -201,6 +201,79 @@ def shifted(poly, vs):
                 alternatives.append(step)
 
 
+def refinement(poly, vs, x, d, b, cache):
+    """Cover every possible divisor by an odd quotient with negative symbol."""
+    y,z = vs.replace(x,'')
+    separate = not any(y in t and z in t for t in poly)
+    period = 4*abs(b)
+    for factor in (1,2,3,4,8):
+        m = period*factor
+        if m>64:
+            break
+        # Check the two-power and odd parts independently.
+        power = m & -m
+        mods = [n for n in (power,m//power) if n>1]
+        if not separate and max(mods)**3>1024:
+            continue
+        for n in mods:
+            if n not in cache:
+                if separate:
+                    cache[n] = list(parameters(poly,vs,x,n))
+                else:
+                    rows = (dict(zip(vs,row)) for row in product(range(n),repeat=3))
+                    cache[n] = sorted({row[x] for row in rows if value(poly,row)%n==0})
+        tables = [(n,sorted({value(d,{x:i})%n for i in cache[n]})) for n in mods]
+        cases = set()
+        for i in range(m):
+            if not all(i%n in rs for n,rs in tables):
+                continue
+            s = gcd(i,factor)
+            j = i//s%period
+            if not negative_symbol(b,j) or b>0 and not negative_symbol(b,-j%period):
+                break
+            cases.add((s,j))
+        else:
+            if cases:
+                return tables,sorted(cases)
+
+
+def refined(poly, vs):
+    """At x=r look for a square minus a constant, then refine the linear divisor."""
+    if len(vs)!=3 or exhaustive.variables(poly)!=vs:
+        return
+    for x in vs:
+        y,z = vs.replace(x,'')
+        cache = {}
+        for r in (0,1,-1,2,-2):
+            f = {'':r} if r else {}
+            rest = jump.substitute(poly,{x:f})
+            # At the shift require exactly ±(u²-rad), u a linear form.
+            if not rest.get(y+y):
+                y,z = z,y
+            a = rest.get(y+y,0)
+            if abs(a)!=1:
+                continue
+            cross = rest.get(''.join(sorted(y+z)),0)
+            u = add({y:1},{z:a*cross//2})
+            rad = -a*rest.get('',0)
+            b = rad//4 if rad%4==0 else rad
+            if not 0<abs(b)<=4 or scale(rest,a)!=add(multiply(u,u),{'':-rad}):
+                continue
+            line = add({x:1},f,-1)
+            h = 1
+            if b<0:
+                # A positive sum of squares equals |k|*d*z², hence d>0.
+                k = a*poly.get(''.join(sorted(x+z+z)),0)
+                rem = add(scale(poly,a),multiply(line,{z+z:k}),-1)
+                if not k or rem.get('',0)<=0 or any(c<0 or t and t not in (x+x,y+y,z+z) for t,c in rem.items()):
+                    continue
+                h = -1 if k>0 else 1
+            d = scale(line,h)
+            if plan:=refinement(poly,vs,x,d,b,cache):
+                e = scale(exhaustive.divided_difference(poly,x,f),-a*h)
+                return dict(x=x,z=z,d=d,e=e,u=u,a=a,rad=rad,b=b,tables=plan[0],cases=plan[1])
+
+
 def discover(trees):
     for tree in trees:
         binders = {}
@@ -209,7 +282,7 @@ def discover(trees):
         except ValueError:
             continue
         vs = ''.join(binders.values())
-        if len(poly)<=24 and (plan:=search(poly,vs) or shifted(poly,vs)):
+        if len(poly)<=24 and (plan:=search(poly,vs) or shifted(poly,vs) or refined(poly,vs)):
             return dict(method='norm_factor',poly=poly,variables=vs,args=list(binders),plan=plan)
 
 
@@ -284,11 +357,56 @@ def emit_shifted(poly, vs, plan):
     return lines
 
 
+def emit_refined(poly, vs, p):
+    x,b = p['x'],p['b']
+    d,e,u = (jump.expr(p[k]) for k in ('d','e','u'))
+    lines = [f'let divisor : ℤ := {d}',
+             f'have div : divisor ∣ ({u})^2-({p["rad"]}) := by',
+             f'  refine ⟨{e},?_⟩',f'  dsimp [divisor]; linear_combination ({p["a"]})*eq']
+    if b<0:
+        squares = ', '.join(f'sq_nonneg {v}' for v in vs)
+        lines += ['have hd : 0 < divisor := by','  by_contra! h',
+                  f'  have le := mul_nonpos_of_nonpos_of_nonneg h (sq_nonneg {p["z"]})',
+                  '  dsimp [divisor] at le',f'  nlinarith only [eq, le, {squares}]']
+    for m,rs in p['tables']:
+        if m**3<=1024:
+            lines += restriction(poly,vs,p['d'],'divisor',m,rs)
+        else:
+            y,z = vs.replace(x,'')
+            lhs,rhs = sides(poly,z)
+            lines += [f'have mem : divisor % {m} ∈ {rs} ∨ (0:ℤ) % {m} ∈ [] := Adynatos.NormFactor.choose {m}',
+                      f'  {dilation.expression(lhs,x+y)} {dilation.expression(rhs,x+z)}',
+                      f'  {dilation.expression(p["d"],x)} (.lit 0) {rs} [] {x} {y} {z} (by decide)',
+                      f'  (by change {jump.expr(lhs)} = {jump.expr(rhs)}; linear_combination eq)',
+                      '  (by decide +kernel)',
+                      'simp only [List.mem_cons,List.not_mem_nil,or_false] at mem']
+    period = 4*abs(b)
+    classes = {j for _,j in p['cases']}
+    if b>0:
+        classes |= {-j%period for j in classes}
+    cover = ' ∨ '.join(f't.natAbs % {period} = {j}' for j in sorted(classes))
+    lines += [f'have reject (t : ℤ) (sub : t ∣ divisor) (hit : {cover}) : False := by',
+              f'  apply Adynatos.QuadraticDivisor.reject (b:=({b})) (dvd_trans sub div) (by omega) (by decide)']
+    if len(classes)==1:
+        lines.append('  norm_num [hit]')
+    else:
+        lines.append('  rcases hit with '+'|'.join('k' for _ in classes)+' <;> norm_num [k]')
+    split = ' ∨ '.join(f'divisor % {s*period} = {s*j}' for s,j in p['cases'])
+    lines.append(f'have cases : {split} := by omega')
+    if len(p['cases'])>1:
+        lines.append('rcases cases with '+'|'.join('h' for _ in p['cases']))
+    for s,_ in p['cases']:
+        prefix = '· ' if len(p['cases'])>1 else ''
+        lines.append(f'{prefix}exact reject (divisor/{s}) ⟨{s},by omega⟩ (by omega)')
+    return lines
+
+
 def emit(poly, variables, plan):
     p = plan
     prop = f'∀ {" ".join(variables)} : ℤ, {exhaustive.equation(poly)} → False'
-    if 'shifts' in p:
-        lines = [f'intro {" ".join(variables)} eq'] + emit_shifted(poly,variables,p)
+    if 'shifts' in p or 'tables' in p:
+        emit_plan = emit_shifted if 'shifts' in p else emit_refined
+        lines = [f'intro {" ".join(variables)} eq'] + emit_plan(poly,variables,p)
         return prop,'\n'.join(lines)
     x,m,ds,es = (p[v] for v in ('x','m','ds','es'))
     y,z = variables.replace(x,'')
