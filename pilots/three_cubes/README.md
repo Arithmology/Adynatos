@@ -4,6 +4,26 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+## Integrality and coverage
+
+**All seven remain UNKNOWN.** The [projection trial](ProjectionTrial.lean) proves a condition for every signed solution and all three choices of pair. Put $s=x+y$. For every integer $m$, nonzero integer $n$ and common divisor $g$ of $s,n$, write $R=(nz-ms)^3-kn^3$. Then
+
+$$sg^2 \mid R,\qquad |sg^2|\le |R|.$$
+
+The [search](../../engine/projection.py) finds the pair factor and proves by descent that $a^3=kb^3$ forces $a=b=0$. This prevents $R=0$. The full set of checks for a pair is equivalent to $s\mid z^3-k$ by taking $m=0,n=g=1$ in the reverse direction. For each target a checked non-solution passes every projection and agrees with the target modulo 9. For 114 one such triple is $(-91,-79,74)$. Its error is $-841500$, so even a test modulo 7 rejects it. This example tests the projections in isolation.
+
+The [scale trial](ScaleTrial.lean) starts from the [two points per target](points.json). The engine searches tangent directions and produces polynomials $D,X,Y,Z$ with $X^3+Y^3+Z^3=kD^3$. A strict division gap rules out $D(t)\mid X(t)$ for **every integer parameter** $t$ in each selected family. For any positive modulus and any bound, the [witness proof](ScaleWitness.lean) finds a parameter where the reduced denominator exceeds the bound and is coprime to the modulus.
+
+These families need not contain every point. The same exclusion holds for 3 and 6 alongside checked integer representations. The trial also proves that the original equation is equivalent to a single cube or the exact divisor and square conditions at denominator one. The arbitrarily large scaled witnesses leave this last case open.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS pilots/three_cubes/scale_trial.py --out "$run/families"
+lake env python3 -BS recheck.py "$run/families"
+lake env python3 -BS pilots/three_cubes/projection_trial.py --out "$run/projections"
+lake env python3 -BS recheck.py "$run/projections"
+```
+
 ## Isolated roots with an unbounded quotient
 
 **All seven targets remain UNKNOWN.** The [pilot](isolated_trial.py) applies the [general root test](../../engine/root_obstruction.py) to every signed factorization. From $s^3-K=3ab(a+b+2s)$ it derives

@@ -14,6 +14,7 @@ import cubic
 import dilation
 import exhaustive
 import forced
+import integrality
 import jump
 import norm_factor
 import quadratic_divisor
@@ -107,6 +108,9 @@ def propose(cases, src, compile_one, imports):
             method = cubic
             seed = cubic.discover(rec['polynomials'])
         if seed is None:
+            method = integrality
+            seed = integrality.discover(rec['polynomials'],rec['divides'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -146,6 +150,8 @@ def propose(cases, src, compile_one, imports):
             modules.append('RootObstruction')
         if 'norm_factor' in methods:
             modules.append('NormFactor')
+        if 'integrality' in methods:
+            modules.append('Integrality')
         for mod in modules:
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
