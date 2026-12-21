@@ -1,0 +1,7 @@
+{
+  "pell": {"yy":1,"tt":-2,"":-1},
+  "quartic": {"yy":1,"tty":2,"tttt":-2,"t":-1},
+  "sextic": {"yy":1,"ttty":2,"tttttt":-1,"t":-1},
+  "parameters": {"yy":1,"tttttt":-2,"sttt":-2,"k":-1},
+  "square_lead": {"yy":1,"tt":-1}
+}

@@ -24,10 +24,10 @@ def root(c,n):
         return lo
 
 
-def centers(f,a,n):
-    """Cancel the leading error successively in graded lexicographic order."""
+def centers(f,a,n,*,axis=None):
+    """Cancel leading errors in graded lexicographic order, optionally prioritizing one axis."""
     def lead(p):
-        return min(p,key=lambda t:(-len(t),t))
+        return min(p,key=lambda t:(-t.count(axis) if axis else 0,-len(t),t))
 
     top = lead(f)
     if f[top]<=0 or len(top)%n or any(top.count(v)%n for v in set(top)):

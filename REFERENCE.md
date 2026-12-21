@@ -150,6 +150,24 @@ lake env python3 -BS theorems.py --cases benchmarks/quadratic_gap.json --out "$r
 lake env python3 -BS recheck.py "$run/roots"
 ```
 
+## Roots that grow with the coefficients
+
+When the leading monomials of $AC$ and $B^2$ match, the quadratic search also tries the exact positive root of the leading equation. If rational, this gives a new grid point. The same strict inequalities must still hold. The [examples](benchmarks/proportional.json) include $y^2+2ty=3t^2+1$ for $t>0$. The value of $(y+t)^2$ lies strictly between $(2t)^2$ and $(2t+1)^2$.
+
+For an irrational leading root, the [spacing search](engine/root_spacing.py) proves a different statement. Input is a JSON object mapping names to polynomials of total degree at most eight, in sorted lowercase monomials with nonzero integer coefficients. Use $y$ for the unknown, $t$ for the growing integer input and the empty monomial for a constant. For $\Delta=B^2-4AC$ of degree $2m$ in $t$, $m=1,2,3$, the leading coefficient must be a positive nonsquare integer. The sextic case also allows other integer parameters in the lower coefficients.
+
+The search constructs $L^2\Delta=DP^2+R$ with $D$ nonsquare, $\deg_t P=m$ and $\deg_t R<m$. At a root, $z=L(2Ay+B)$ is integral. The [proof](lean/RootSpacing.lean) bounds the distance from $\sqrt D P(t)$ to $|z|$ by $C/t$. Given $m+1$ distinct inputs, integer weights cancel all lower powers of $P$. The resulting nonzero multiple of $\sqrt D$ cannot be that close to an integer, by the difference of two integer squares.
+
+The conclusion counts **distinct inputs**, regardless of root sign or multiplicity. For fixed parameters, at most $m$ inputs in $[T,T+H]$ can have roots when $T\ge N$ and $T>WH^{m^2}$. The output gives $N,W$ explicitly. The search keeps each existence question UNKNOWN. For example $y^2-2t^2=1$ has infinitely many solutions. Unsupported cases have no spacing theorem.
+
+```sh
+run=$(mktemp -d)
+lake env python3 -BS theorems.py --cases benchmarks/proportional.json --out "$run/rational"
+lake env python3 -BS engine/root_spacing.py --cases benchmarks/root_spacing.json --out "$run/spacing"
+lake env python3 -BS recheck.py "$run/rational"
+lake env python3 -BS recheck.py "$run/spacing"
+```
+
 ## Partitions determined by a solution
 
 The [partition search](engine/exact_partition.py) takes $F(a,b,s)=0$ on $s\ge H\ge1$ and $0<a\le b$ over the integers. The CLI uses $H=1$. Each JSON entry maps a case name to a polynomial of degree at most eight. Each sorted monomial is a string of letters from `abs` with a nonzero integer coefficient. The empty string denotes the constant term.

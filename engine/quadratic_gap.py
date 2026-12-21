@@ -1,6 +1,6 @@
 """Exclude integer roots of a quadratic over an unbounded parameter region."""
 from itertools import combinations_with_replacement
-from math import gcd
+from math import gcd,isqrt
 
 from jump import add,read_tree,substitute
 from power_gap import expr
@@ -59,8 +59,8 @@ def thresholds(gaps,t):
         yield add({m:c},{n:b})
 
 
-def centers(B,C,t):
-    """Try the leading monomial of -C/B on either side of the root."""
+def centers(A,B,C,t):
+    """Try the linear estimate, then balance all three leading monomials."""
     def lead(p):
         return max(p,key=lambda m:(m.count(t),len(m),m))
     m,n = lead(B),lead(C)
@@ -72,6 +72,19 @@ def centers(B,C,t):
     L = {remove(m,n):b//g}
     yield P,L
     yield add(P,{'':1}),L
+    # If AC and B² have the same leading monomial, cancellation needs
+    # the quadratic formula. Rationalize its positive root before scaling.
+    k = lead(A)
+    if sorted(k+n)!=sorted(m+m):
+        return
+    D = b*b+4*A[k]*c
+    w = isqrt(D)
+    if w*w==D:
+        g = gcd(2*c,b+w)
+        P = {remove(n,m):2*c//g}
+        L = {remove(m,n):(b+w)//g}
+        yield P,L
+        yield add(P,{'':1}),L
 
 
 def differences(A,B,C,P,L):
@@ -104,7 +117,7 @@ def plan(poly,y='a',axis=None):
     if axis is not None and axis not in axes:
         raise ValueError('unknown growth parameter')
     for t in ([axis] if axis else axes):
-        for P,L in centers(B,C,t):
+        for P,L in centers(A,B,C,t):
             gaps = differences(A,B,C,P,L)
             if any(not gap or max(gap.values())<0 for gap in gaps):
                 continue

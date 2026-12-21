@@ -1,0 +1,7 @@
+{
+  "linear_slope": "∀ t y : ℤ, 0<t → y^2+2*t*y=3*t^2+1 → False",
+  "moving_slope": "∀ t u y : ℤ, 0<t → 0<u → y^2+(t^2+u)*y=2*t^4+u*t^2+1 → False",
+  "control_linear": "∀ t y : ℤ, 0<t → y^2+2*t*y=3*t^2 → False",
+  "control_moving": "∀ t u y : ℤ, 0<t → 0<u → y^2+(t^2+u)*y=2*t^4+u*t^2 → False",
+  "control_irrational": "∀ t y : ℤ, 0<t → y^2+2*t*y=t^2+1 → False"
+}
