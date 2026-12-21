@@ -50,9 +50,14 @@ def eliminate(q,r,s):
     Each column gives an identity C*u^i*v^(n-i) = Q*A + u*v*(ru+sv)*B.
     Their binomial combination applies to any primitive pair by Bézout.
     """
-    n = len(q)+1
+    return sylvester(q,[0,s,r,0])
+
+
+def sylvester(first,second):
+    """Integer multiple of the inverse for two homogeneous coefficient lists."""
+    n = len(first)+len(second)-3
     cols = []
-    for f in [q,[0,s,r,0]]:
+    for f in (first,second):
         for i in range(n-len(f)+2):
             cols.append([0]*i+f+[0]*(n+1-i-len(f)))
     rows = [list(map(Fraction,row))+[int(i==j) for j in range(n+1)]
