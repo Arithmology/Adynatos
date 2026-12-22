@@ -142,6 +142,16 @@ For three variables the search also tries shifts $|r|\le2$ leaving $\pm(u^2-a)$ 
 
 After optionally removing a factor of four from $a$, the search uses a symbol period $P$ of at most 16. It tries moduli $P,2P,3P,4P,8P$ up to 64 and checks their odd and power-of-two parts separately. Full enumeration is limited to 1,024 assignments per part. Larger tables require the two remaining variables to occur on separate sides of the equation at fixed $x$.
 
+## Quadratic forms with a parameter
+
+When the earlier searches find no step, the [conic search](engine/conic.py) treats one variable as a parameter $x$. Completing both squares in $Ay^2+Byz+Cz^2+Dy+Ez+F=0$ gives $de=u^2-\Delta v^2$, where $\Delta=B^2-4AC$ and $de=4A(AE^2-BDE+CD^2+\Delta F)$. This identity requires no division by a coefficient that could vanish.
+
+The discriminant can vary with $x$. For example, $1+2y+2y^2+x^2yz+z^2=0$ gives $\Delta=x^4-8$ and $de=8(x^2+2)(x^2-2)$. Modulo $d=x^2+2$, the discriminant is $-4$. The equation forces $x$ odd modulo four, so $d$ is three modulo four. An odd prime that is three modulo four would have to divide both $x^2+2$ and $x^2-2$.
+
+In general the search seeks $\ell^2\Delta-ar^2=dh$. Then $d(\ell^2 e+hv^2)=(\ell u)^2-a(rv)^2$. If the odd part of $|d|$ has Jacobi symbol $-1$ for $a$, the [norm argument](lean/NormFactor.lean) gives an odd prime dividing $d$, $\ell^2 e+hv^2$ and $rv$. It therefore divides $r\ell^2 e$. Lean checks an identity $sd+tr\ell^2e=k$ and excludes each possible prime dividing $k$.
+
+Discovery tries three variables, nonzero constant term, degree at most four and up to 24 terms. It tests primitive linear and quadratic factors with coefficients bounded by eight, constant or linear square roots with primitive coefficients bounded by four, $0<|a|\le8$ and $0<k\le65536$. It uses the same split moduli through 64, with at most 4,096 assignments per mixed table. The odd quotient may remove a single factor of two. [Tests](test_conic.py) exercise both signs, shared primes, scaling and solvable controls.
+
 ## A square and a cube
 
 The [cubic search](engine/cubic.py) tries both variable orders and scales the equation to $aw^2+b=4u^3$ with positive integers $a,b$, $u=x+r$ and $w=ky+mx+n$. The scale must be integral and $k$ is one or two.

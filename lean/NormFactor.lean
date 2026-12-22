@@ -89,6 +89,39 @@ theorem rejectSum {d e x y s t w : ℤ} (eq : d*e = x^2+y^2)
   obtain rfl : p = 2 := Nat.le_antisymm (Nat.le_of_dvd (by decide) two) hp.two_le
   omega
 
+/-- A discriminant can vary with the parameter. If it agrees with a
+    constant times a square modulo d, apply the constant norm obstruction.
+    The extra factor r in the combination accounts for the changed root. -/
+theorem variableNorm {a d e u v D l r h s t k g : ℤ} {n : ℕ}
+    (fac : d*e = u^2-D*v^2) (change : l^2*D-a*r^2 = d*h)
+    (comb : s*d+t*(r*l^2*e) = k) (strip : d=n*g) (small : g ∣ 2)
+    (odd : n%2=1) (bad : jacobiSym a (n % (4*a.natAbs)) = -1)
+    (exclude : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ k.natAbs →
+      (p:ℤ) ∣ d → (p:ℤ) ∣ r*l^2*e → jacobiSym a p ≠ -1) : False := by
+  rw [← jacobiSym.mod_right a (Nat.odd_iff.mpr odd)] at bad
+  have norm : (n:ℤ)*(g*(l^2*e+h*v^2)) = (l*u)^2-a*(r*v)^2 := by
+    rw [← mul_assoc,← strip]
+    linear_combination l^2*fac - v^2*change
+  obtain ⟨p,hp,pn,pe,jp⟩ := common bad norm
+  have two : p ≠ 2 := by rintro rfl; omega
+  have pg : ¬ (p:ℤ) ∣ g := by
+    intro hit
+    have le : p ∣ 2 := by exact_mod_cast dvd_trans hit small
+    exact two (Nat.le_antisymm (Nat.le_of_dvd (by decide) le) hp.two_le)
+  have pd : (p:ℤ) ∣ (n:ℤ) := Int.natCast_dvd_natCast.mpr pn
+  let _ : Fact p.Prime := ⟨hp⟩
+  have pv := (jacobiSym.prime_dvd_of_eq_neg_one jp (x:=l*u) (y:=r*v)
+    (norm ▸ dvd_mul_of_dvd_left pd _)).2
+  have left : (p:ℤ) ∣ d := by rw [strip]; exact dvd_mul_of_dvd_left pd _
+  have right : (p:ℤ) ∣ r*l^2*e := by
+    have hit := ((Nat.prime_iff_prime_int.mp hp).dvd_or_dvd pe).resolve_left pg
+    rw [show r*l^2*e=r*(l^2*e+h*v^2)-h*v*(r*v) by ring]
+    exact dvd_sub (dvd_mul_of_dvd_right hit _) (dvd_mul_of_dvd_right pv _)
+  apply exclude p hp two _ left right jp
+  apply Int.natCast_dvd.mp
+  rw [← comb]
+  exact dvd_add (dvd_mul_of_dvd_right left _) (dvd_mul_of_dvd_right right _)
+
 def column (m : ℕ) (f : Form ℤ) (r : ℤ) :=
   (residues m).flatMap fun s => values m f [r,s]
 

@@ -10,6 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
+import conic
 import cube_descent
 import cubic
 import dilation
@@ -119,6 +120,9 @@ def propose(cases, src, compile_one, imports):
             method = product_rules
             seed = product_rules.discover(rec['polynomials'])
         if seed is None:
+            method = conic
+            seed = conic.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -151,6 +155,8 @@ def propose(cases, src, compile_one, imports):
             modules.append('PowerGap')
         if 'power_cover' in methods:
             modules.extend(['FamilyCover','PowerCover'])
+        if 'conic' in methods:
+            methods.update(['norm_factor','quadratic_divisor'])
         if any(s.get('method')=='norm_factor' and ('shifts' in s['plan'] or 'tables' in s['plan'])
                for s in seeds.values()):
             methods.add('quadratic_divisor')
