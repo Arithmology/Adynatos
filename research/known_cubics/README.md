@@ -4,27 +4,37 @@ The [24 inputs](cases.json) were fixed before testing the engine at [e95620d](ht
 
 ## Results
 
-At depth three, Adynatos refuted **8 of 17 known impossibilities**. It made no false closure on seven represented controls. Repeating all 24 inputs at depth six produced the same eight proofs by the same methods.
+At depth three, Adynatos refuted **13 of 17 target claims**. All seven represented controls returned UNKNOWN. The [baseline](https://github.com/Arithmology/Adynatos/tree/a30b1a8/research/known_cubics) proved eight at depths three and six. Five of its nine misses now have certificates. See [the published proofs and what transfers](arguments.md).
 
 | Group | Proved | Route used by the final proof |
 |---|---:|---|
-| Weighted affine cubics passing every modulus | 0 / 7 | No intermediate step proposed |
-| Selmer and Fermat | 0 / 2 | No intermediate step proposed |
+| Weighted affine cubics passing every modulus | 3 / 7 | A prime divisor of a quadratic norm would have incompatible cubic residue properties |
+| Selmer and Fermat | 2 / 2 | Integral lift and descent for Selmer, transport to a checked power theorem for Fermat |
 | Prime and prime-square twists | 3 / 3 | Built-in cube descent |
 | Three modular comparisons | 3 / 3 | Direct exclusion modulo 9 |
 | Mixed products | 2 / 2 | Growth reduction |
 | Represented controls | 0 / 7 | All returned UNKNOWN as expected |
 
-Two results are worth separating. The mixed products pass every modulus and were refuted by a global inequality. The seven closest weighted examples also pass every modulus, and the engine found no proof for them. The general ability to go beyond congruences did not transfer to those examples. This is a result for a selected set and a fixed search budget. UNKNOWN is inconclusive.
+The three equal-coefficient equations and two mixed products pass every modulus. The first three now close by descent on a norm and the mixed products close by a growth inequality. The three prime-parameter equations and Cassels–Guy remain UNKNOWN. The [source audit](arguments.md#three-equations-with-a-prime-parameter) identifies a problem in the reference argument for the prime-parameter family. UNKNOWN is inconclusive.
+
+## What the remaining cases taught us
+
+[The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. One adjugate must be primitive. Without this guard, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
+
+* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. The passage through ideal classes is a written argument.
+* **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
+* **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
+
+None of these auxiliary results changes the search score. The engine still needs the global ideal argument as a checked theorem, including the class bound, local units and all exceptional primes.
 
 ## The seven closest comparisons
 
-These weighted equations change the coefficients in the sum of three cubes. In each case every finite collection of congruences has a common triple, yet the equation has no integer solution. They form three groups, so seven instances should not be read as seven independent methods.
+These weighted equations change the coefficients in the sum of three cubes. In each case every finite collection of congruences has a common triple. This by itself says nothing about a single integer triple satisfying the equation. They form three groups, so seven instances should not be read as seven independent methods.
 
-| Inputs | Equation | Basis for impossibility |
+| Inputs | Equation | Reference and scope |
 |---|---|---|
 | equalA–C | $a(x^3+y^3)-2bz^3=b$ | [Lyczak, Mitankin and Uppal, §6, (6.1)](https://arxiv.org/pdf/2311.10008#page=22) with $(a,b)=(17,11),(17,29),(53,11)$. Each pair is coprime, congruent to $(17,11)$ modulo 18 and has all prime factors congruent to 5 modulo 6. |
-| primeA–C | $125x^3+5qy^3+4qz^3=2$ | [Proposition 8.11 of the same paper](https://arxiv.org/pdf/2311.10008#page=34) with the primes $q=17,53,71$, each congruent to 8 modulo 9. |
+| primeA–C | $125x^3+5qy^3+4qz^3=2$ | [Proposition 8.11](https://arxiv.org/pdf/2311.10008v4#page=34) claims impossibility for $q=17,53,71$. The projective obstruction it invokes fails as stated at 71. |
 | casselsGuy | $5x^3+9y^3+10z^3=12$ | An integer triple would give the rational projective point $[x:y:z:-1]$ on the [Cassels–Guy surface](https://arxiv.org/pdf/1409.8423#page=1). |
 
 The first two groups have rational points. In the last group the projective surface has no rational point. Projective local solubility by itself would not certify local **integral** solubility on that chart.
@@ -51,6 +61,9 @@ lake env python3 -BS recheck.py "$out/deeper"
 lake build Mathlib.Combinatorics.Additive.CauchyDavenport
 lake env python3 -BS research/known_cubics/validate.py --out "$out/validation"
 lake env python3 -BS recheck.py "$out/validation"
+python3 -BS research/known_cubics/characters.py
+lake env python3 -BS research/known_cubics/paired.py --out "$out/paired"
+lake env python3 -BS recheck.py "$out/paired"
 ~~~
 
-The search audit records the route and proof root for each success. The validation audit has seven congruence statements and seven negated claims. None of the validation roots counts toward the search score.
+The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared and one projective check at 71. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. Neither audit contributes to the search score.
