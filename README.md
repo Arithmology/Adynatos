@@ -99,7 +99,7 @@ lake env python3 -BS recheck.py "$run/batch"
 - `--depth` sets the maximum number of rounds. The default is three. Each round can use facts derived in earlier rounds.
 - `--out` needs a new or empty directory. If every result is `UNKNOWN`, there is no proof to replay.
 
-The [cooperative search examples](benchmarks/README.md) include [integer descent beyond quadratics](benchmarks/README.md#integral-descent-by-substitution), case splits and the reuse of verified arithmetic proofs. Search runs locally with Lean’s `grind` tactic. The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open.
+The [cooperative search examples](benchmarks/README.md) include [integer descent beyond quadratics](benchmarks/README.md#integral-descent-by-substitution), case splits and the reuse of verified arithmetic proofs. Search runs locally with Lean’s `grind` tactic. The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open. A [separate benchmark](research/known_cubics/README.md) tests the same engine on cubic equations with known outcomes.
 
 ## Help
 
