@@ -1,6 +1,6 @@
 # From prime pairs to all primes
 
-**Scope.** This is a proposed mathematical proof for the targets with $q=17,53$. It is independent of the disputed projective corollary. The implication from an integer solution to an exceptional prime, the character rules and the finite prime check are separate Lean statements. The [general ideal-class argument](../../lean/ClassCoverage.lean) and [conditional numerical bounds](coverage.py) are formalized. The field-specific hypotheses below still require proofs in Lean.
+**Scope.** This is a proposed mathematical proof for the targets with $q=17,53$. It is independent of the disputed projective corollary. The implication from an integer solution to an exceptional prime, the character rules and the finite prime check are separate Lean statements. The [general ideal-class argument](../../lean/ClassCoverage.lean) and [conditional numerical bounds](coverage.py) are formalized. [The principal-ideal step](IdealProjection.lean) is checked for integral ideals with specified projected generators, conditional on the displayed bases. The construction of the tower, its size bound, the bounded ideal witnesses and the simultaneous lift remain open in Lean.
 
 ## Statement
 
@@ -47,6 +47,8 @@ $$H(I)=f(N_{F/K}I)+g(N_{F/L}I).$$
 Here we use [multiplicativity of ideal norms, agreement on principal ideals and the residue-degree formula](https://math.mit.edu/classes/18.785/2021fa/LectureNotes6.pdf#page=4).
 
 ## Principal ideals give zero
+
+[The formal proof](Principal.lean) uses denominator cancellation in the cubic norm formula in place of a local integral basis theorem. [The digit checks](Digits.lean) cover zero residues too. [The unit argument](Units.lean) needs only squares of units in the smaller order. The following is the original local argument.
 
 The polynomial for $c$ is Eisenstein at both primes of $K$ over 5, so $[F:K]=3$, and both primes are totally ramified. In particular the norm of any local unit reduces to a cube at the quadratic prime. This kills the first character.
 
