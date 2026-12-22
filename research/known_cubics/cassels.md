@@ -43,4 +43,12 @@ The values of $G$ on the norms to $L$ are their negatives. The script computes t
 
 Finally the script checks all 72 required first roots, 42 second roots and 48 pairs through 388. At 2 both projections are totally ramified, so the two characters on projected prime ideals vanish in sum by the linear pair at 2. At every other prime away from 3 the [same residue-degree argument](compatibility.md#from-the-finite-check-to-all-root-pairs) applies. Thus the sum vanishes on the class generators, hence on every ideal prime to 3. Passing to each pair of linear primes proves compatibility for all primes dividing the common norm. Transfer gives $G(B)+F(A)=0$, contradicting the value 2 above.
 
+## A prime where equal norms are insufficient
+
+The repeated primes in range have $p^2\le388$ and $p\ne3$. At 7, $X^3-6$ splits and $X^3-2$ has no root. The elements $(13,-3,-2)$ for 6 and $(7,0,0)$ for 2 both have norm 343. Their character values are 2 and 0, so equal prime-power norms alone cannot justify cancellation.
+
+[The residue-size rule](../../lean/FrobeniusClass.lean) uses the common field. If an element of norm $p^d$ lies in a given prime ideal, the norm of the ideal divides $p^d$. To rule out an exponent $i$ with $0<i<d$, exhibit a residue violating $y^{p^i}=y$. If all smaller exponents fail, the element generates the ideal.
+
+[The application at 7](CasselsSeven.lean) multiplies the three elements $-5+b+b^2$, $7-2b-b^2$ and $1+b$. Their product is $7(1-6b+3b^2)$, so every prime over 7 contains at least one of them. Each has absolute norm 343 in the extension. The relation $a^3=2$ excludes residue fields of sizes 7 and 49. Thus each prime over 7 has trivial class. This conditional step still needs the full tower and the principal-ideal character calculation for a formal exclusion of the original equation.
+
 To reproduce the finite computations for both field pairs, run `python3 -BS research/known_cubics/characters.py` from the repository root.

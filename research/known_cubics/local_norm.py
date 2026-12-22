@@ -43,7 +43,7 @@ def parameters(cases):
         element = f'⟨{a},{b},{c}⟩'
         if (1+(a+b+c)*(b-c))%3 == 0:
             silent = (tag+'Silent',('Check.'+tag+'Silent',
-                f'{PURE}N 10 {element} = {q} ∧ 1 + {PURE}right {element} = 0','decide'))
+                f'{PURE}N (10:ℤ) {element} = {q} ∧ 1 + {PURE}right {element} = 0','decide'))
             yield tag,statement,q,element,silent
             continue
         yield tag,statement,q,element,None

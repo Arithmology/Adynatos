@@ -14,6 +14,8 @@ For polynomial equations, Adynatos can [discover a reduction](research/reduction
 
 Adynatos can also [discover norm descents and transport power equations](research/known_cubics/arguments.md). The search supplies a candidate change of variables, finite tables and bounds. Lean checks the implication from the original equation and the coverage of the finite checks.
 
+A separate [assisted proof](research/known_cubics/README.md#assisted-results) excludes two weighted cubic equations over all signed integers. It uses reusable results on cubic extensions, projected ideal norms and representative classes. The benchmark reports automatic search and assisted proofs separately.
+
 ## Demonstration
 
 Can two even natural numbers have an odd sum? `Even.add` proves the sum is even. Given the assumption that the sum is odd, `Nat.not_even_iff_odd.mpr` proves it cannot be even. The [quickstart](#quickstart) produces this proof in `Claims.lean`.

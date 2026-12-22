@@ -26,17 +26,16 @@ def parameter(statement):
 
 
 def generator(q):
-    hits = ((max(map(abs,t)),t) for t in product(range(-10,11),repeat=3) if norm(10,*t)==q)
+    hits = ((max(map(abs,t)),t) for t in product(range(-20,21),repeat=3) if norm(10,*t)==q)
     return min(hits,default=(None,None))[1]
 
 
-def run(out):
-    cases = json.loads((HERE/'cases.json').read_text())
+def table_source():
     rows = paired_lifts(2,10,15,BOUND,limit=36)
     if rows is None:
         raise ValueError('Missing norm-prime lift')
     first,second = map(lean_rows,rows)
-    support = f"""import Projection
+    return f"""import Projection
 namespace Adynatos.Pure
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -46,6 +45,11 @@ theorem smallPrimes : pairedTable 2 10 left right 15 {BOUND} firstRows secondRow
   decide +kernel
 end Adynatos.Pure
 """
+
+
+def run(out):
+    cases = json.loads((HERE/'cases.json').read_text())
+    support = table_source()
     prop = (f'∀ p : ℕ, p.Prime → ¬p ∣ 15 → p ≤ {BOUND} → '
             f'{NS}Compatible 2 10 {NS}left {NS}right p')
     proof = f'intro p hp ex le\n  exact {NS}verifyPairs _ _ {NS}smallPrimes hp ex le'
@@ -58,7 +62,7 @@ end Adynatos.Pure
         a,b,c = u
         element = f'⟨{a},{b},{c}⟩'
         if (1+(a+b+c)*(b-c))%3 == 0:
-            prop = (f'{NS}N 10 {element} = {q} ∧ '
+            prop = (f'{NS}N (10:ℤ) {element} = {q} ∧ '
                     f'1 + {NS}right {element} = 0')
             tag = tag+'Cancellation'
             claims[tag] = ('Check.'+tag,prop,'decide')

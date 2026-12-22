@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 from research.known_cubics.coverage import FIELDS, ROOT, cutoff
+from research.known_cubics.characters import norm, six, two
 from class_coverage import IDEALS, NS, claim
 from leanpipe import certify, tool_env
 from recheck import recheck
@@ -25,6 +26,13 @@ class ClassCoverage(unittest.TestCase):
     def test_applications(self):
         self.assertEqual({tag:cutoff(*data) for tag,data in FIELDS.items()},
                          {'cube2':2,'cube10':4,'cube6':8,'pair2_10':599,'pair2_6':388})
+
+    def test_equal_prime_powers_are_insufficient(self):
+        # The cubic of 6 splits modulo 7 and the cubic of 2 has no root.
+        self.assertEqual([[i for i in range(7) if i**3%7==d] for d in (6,2)],[[3,5,6],[]])
+        x,y = (13,-3,-2),(7,0,0)
+        self.assertEqual((norm(6,*x),norm(2,*y)),(7**3,7**3))
+        self.assertNotEqual((six(*x)+two(*y))%3,0)
 
     @unittest.skipUnless(all(shutil.which(x,path=tool_env()['PATH']) for x in
                              ('lean','leanexport','nanoda_bin')), 'Lean and Nanoda required')

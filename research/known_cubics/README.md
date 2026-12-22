@@ -4,7 +4,7 @@ The [24 inputs](cases.json) were fixed before testing the engine at [e95620d](ht
 
 ## Results
 
-At depth three, Adynatos refuted **13 of 17 target claims**. All seven represented controls returned UNKNOWN. The [baseline](https://github.com/Arithmology/Adynatos/tree/a30b1a8/research/known_cubics) proved eight at depths three and six. Five of its nine misses now have certificates. See [the published proofs and what transfers](arguments.md).
+At depth three, automatic search refuted **13 of 17 target claims**. All seven represented controls returned UNKNOWN. The [baseline](https://github.com/Arithmology/Adynatos/tree/a30b1a8/research/known_cubics) proved eight at depths three and six. Automatic search closed five of its nine misses. The table below reports only automatic search. See [the published proofs and what transfers](arguments.md).
 
 | Group | Proved | Route used by the final proof |
 |---|---:|---|
@@ -15,15 +15,28 @@ At depth three, Adynatos refuted **13 of 17 target claims**. All seven represent
 | Mixed products | 2 / 2 | Growth reduction |
 | Represented controls | 0 / 7 | All returned UNKNOWN as expected |
 
-The three equal-coefficient equations and two mixed products pass every modulus. The first three now close by descent on a norm and the mixed products close by a growth inequality. The three prime-parameter equations and Cassels–Guy remain UNKNOWN. The [source audit](arguments.md#three-equations-with-a-prime-parameter) identifies a problem in the reference argument for the prime-parameter family. UNKNOWN is inconclusive.
+The three equal-coefficient equations and two mixed products pass every modulus. The first three now close by descent on a norm and the mixed products close by a growth inequality. The three prime-parameter equations and Cassels–Guy returned UNKNOWN in automatic search. The [source audit](arguments.md#three-equations-with-a-prime-parameter) identifies a problem in the reference argument for the prime-parameter family. UNKNOWN is inconclusive.
+
+## Assisted results
+
+The [tower proof](tower.py) closes two more **original integer claims**. Across both routes this gives **15 of 17 targets**, including **five of seven weighted cases** and both Selmer and Fermat. Seven of the baseline’s nine misses now have certificates. The two remaining cases are the weighted equation at 71 and Cassels–Guy. The seven unweighted sums of three cubes form a separate study.
+
+| Root | Unrestricted equation excluded |
+| --- | --- |
+| `Check.primeA` | $125x^3+85y^3+68z^3=2$ |
+| `Check.primeB` | $125x^3+265y^3+212z^3=2$ |
+
+Both proofs use a [parameter theorem](LinkedFields.lean). If $q$ is 8 modulo 9 and an integer triple $u$ has cubic norm $N_{10}(u)=q$ with $1+g(u)$ nonzero modulo 3, then $125x^3+5qy^3+4qz^3=2$ has no integer solution. The proof constructs the three number fields and four power bases needed for the argument below. Neither $q$ being prime nor a bound on $x,y,z$ is required. At 71 the character sum is zero for the supplied generator. Its exported statement only certifies this cancellation.
+
+The field diagram, four basis improvements and strategy for the exceptional primes were supplied during development. The generator searches for norm witnesses and emits Lean proofs. Only the exact statements that match the fixed inputs appear in `cubic_refutations`. The finite checks, field construction and proof assembly are independent of the disputed projective corollary.
 
 ## What the remaining cases taught us
 
-[The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. One adjugate must be primitive. Without this guard, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
+[The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. The general transfer assumes one primitive adjugate. Without this guard or a separate argument, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
 
-* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), the [size certificate](Grid.lean) gives a strict bound below 600. Two obligations remain. Construct the linked tower and supply representatives for the small prime ideal classes.
+* **17 and 53.** [The ideal-class proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), the [size certificate](Grid.lean) gives a strict bound below 600. The [prime-power transfer](Outside.lean) handles all small prime ideal classes away from 3 and 5. The [exceptional witnesses](Exceptional.lean) cover 3 and 5. The [field construction](LinkedFields.lean) discharges the last hypothesis.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
-* **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
+* **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite character checks for this specialization use exact Python arithmetic. [One class calculation](CasselsSeven.lean) for the primes over 7 is formalized.
 
 [ClassCoverage.lean](../../lean/ClassCoverage.lean) proves a general step for any number field. An additive character on a multiplicative domain of nonzero ideals vanishes throughout the domain if it vanishes on the principal ideals there and every prime ideal up to the Minkowski bound has a zero-valued representative of its class or inverse class. This includes primes outside the domain. The proof uses a small ideal in each class and factors it. Multiplying an arbitrary admissible ideal by a zero-valued representative of its inverse class then gives a principal ideal in the domain.
 
@@ -64,7 +77,38 @@ The evaluation at the requested root determines a prime ideal of norm $p$. Take 
 
 [The replacement theorem](../../lean/IntegralStep.lean) lets an integral vector replace one basis element if the coefficient in the replaced direction is $1/q$. This divides the absolute discriminant by $q^2$. The [application](Grid.lean) uses four specified vectors with $q=3$. Their integrality and their coordinates **in each successive basis** are checked separately. For the last vector it suffices to prove its cube integral. This reduces the discriminant bound to $243000^2$ and the cutoff to 599. The proof does not require the enlarged basis to generate the full ring of integers.
 
-The [latest replay](tower.py) has two outstanding requirements for 17 and 53. Construct the indicated tower with the specified embeddings. Then, for each prime ideal of absolute norm at most 599 in that same field, exhibit a zero-valued representative of its class or inverse class. A list of roots modulo rational primes alone does not provide these witnesses. The four replacement vectors are supplied in the application. Automatic discovery of those vectors is separate work.
+The four replacement vectors are supplied in the application. Automatic discovery of those vectors is separate work.
+
+## Passing from primes to prime powers
+
+[The transfer for prime powers](../../lean/PairedNorm.lean) gives a sufficient condition for dropping primitivity. At a fixed prime $p$, suppose that for each root we have a lift of norm $p$ with the same character value $u$. Every element of norm $p^r$ then has value $ru$. A linear factor contributes $u$, its complementary quadratic contributes $-u=2u$ in the character group, and a scalar contributes zero while taking out three powers. The final unit contributes zero. If neither polynomial has a root, only scalars and units can occur. For $r=1$ the norm alone implies primitivity.
+
+[The projection argument](../../lean/Projected.lean) applies this rule to two relative ideal norms. They have the same absolute norm. A generator can be moved into the required order when the adjustment preserves its norm. The proof checks equality of the resulting ideals.
+
+The [latest replay](tower.py) checks the finite root pairs up to 599. Higher powers require an extra check only at primes with $p^2$ in range. For 2, 11, 17 and 23 each polynomial has one root. For 7, 13 and 19 neither has a root. [The resulting proof](Outside.lean) gives zero for every required class away from 3 and 5 under the field hypotheses. The construction below supplies the required linked fields. The bound applies only to ideal norms.
+
+## Representing exceptional primes
+
+[The inverse-class rule](../../lean/InverseIdeal.lean) starts with a prime ideal $P$ above $p$ and an element $x$ of $P$. Suppose the absolute norm of $x$ is $p^f n$ with $p$ not dividing $n$. If $P$ has norm at least $p^f$, then $(x)/P$ has norm $n$ and represents the inverse class. For $f=1$ the lower bound is automatic. For $f=2$ we rule out maps to the field of $p$ elements that kill $x$.
+
+[The application](Exceptional.lean) uses $r=wt$ and $s=r^2/3$. The latter satisfies a monic cubic and is integral. [Two cubic norm forms](../../lean/CubicWitness.lean) check the witnesses below, including the denominator of $s$.
+
+| Residue condition | Element | Signed norm | Norm after division |
+| --- | --- | ---: | ---: |
+| 3, $w=0$ | $t-w$ | −768 | 256 |
+| 3, $w=1$ | $w-2r-1+s$ | 363 | 121 |
+| 5, $a+2=0$ | $c-2-a$ | −2285 | 457 |
+| 5, $a^2-2a-1=0$ | $a^2-2a-1+(a-a^2)c$ | −7775 | 311 |
+
+At 3, $w^2(w-1)=0$ and $r,s$ vanish. When $w=0$, the relation for $t$ forces $t=0$. At 5, $c=0$ and the two factors multiply to zero. The quadratic factor has no root in the prime field. Each cofactor has prime-power norm in the verified range and is prime to 15. The four witnesses were found in a separate arithmetic search and supplied to the formal proof. The proof checks their coverage for all prime ideals under the stated tower hypotheses.
+
+## Constructing the linked fields
+
+[The general construction](../../lean/CubicBuild.lean) proves a monic cubic irreducible over a fraction field if it has no root after a suitable reduction of its integrally closed base ring. A hypothetical root would be integral and hence belong to that ring. A separate theorem constructs a power basis from such a root in any extension of degree three.
+
+[The application](LinkedFields.lean) first constructs $K$ with $a^3=2$ and $L$ with $w^3=w^2+3w+3$. Neither polynomial has a root modulo 7. A residue map taking $a$ to 4 modulo 31 proves $X^3-5$ irreducible over $K$. Adjoin $c$ with $c^3=5$ to get $F$. Put $b=ac$. The embedding of $L$ sends $w$ to $(1+b+b^2)/3$, so $w^2-w-2$ maps to $b$. The tower law gives degree three over $L$.
+
+The candidate relative generator is $(1+a)^2/w$. At a residue map modulo 37 with $b=7$ and $w=19$, its cubic polynomial has no root. This certifies the last basis. These finite checks prove statements about fields. The contradiction for arbitrary integers uses the ideal classes of the constructed field.
 
 ## The seven closest comparisons
 
@@ -73,7 +117,7 @@ These weighted equations change the coefficients in the sum of three cubes. In e
 | Inputs | Equation | Reference and scope |
 |---|---|---|
 | equalA–C | $a(x^3+y^3)-2bz^3=b$ | [Lyczak, Mitankin and Uppal, §6, (6.1)](https://arxiv.org/pdf/2311.10008#page=22) with $(a,b)=(17,11),(17,29),(53,11)$. Each pair is coprime, congruent to $(17,11)$ modulo 18 and has all prime factors congruent to 5 modulo 6. |
-| primeA–C | $125x^3+5qy^3+4qz^3=2$ | [Proposition 8.11](https://arxiv.org/pdf/2311.10008v4#page=34) claims impossibility for $q=17,53,71$. A [fixedness assumption](arguments.md#where-the-invariant-calculation-breaks) fails for all three. [Restoring the term](arguments.md#restoring-the-term-at-3) recovers the obstruction for 17 and 53 under the other local formulas. It cancels at 71. |
+| primeA–C | $125x^3+5qy^3+4qz^3=2$ | [Proposition 8.11](https://arxiv.org/pdf/2311.10008v4#page=34) claims impossibility for $q=17,53,71$. A [fixedness assumption](arguments.md#where-the-invariant-calculation-breaks) fails for all three. [Restoring the term](arguments.md#restoring-the-term-at-3) recovers the obstruction for 17 and 53 under the other local formulas. It cancels at 71. The independent [formal proof](LinkedFields.lean) excludes 17 and 53. |
 | casselsGuy | $5x^3+9y^3+10z^3=12$ | An integer triple would give the rational projective point $[x:y:z:-1]$ on the [Cassels–Guy surface](https://arxiv.org/pdf/1409.8423#page=1). |
 
 The first two groups have rational points. In the last group the projective surface has no rational point. Projective local solubility by itself would not certify local **integral** solubility on that chart.
@@ -104,9 +148,9 @@ python3 -BS research/known_cubics/characters.py
 lake env python3 -BS research/known_cubics/paired.py --out "$out/paired"
 lake env python3 -BS recheck.py "$out/paired"
 lake build Mathlib.NumberTheory.NumberField.ClassNumber Mathlib.Analysis.Real.Pi.Bounds
+lake build Mathlib.NumberTheory.NumberField.Norm Mathlib.RingTheory.Ideal.Norm.RelNorm
 lake env python3 -BS research/known_cubics/coverage.py --out "$out/coverage"
 lake env python3 -BS recheck.py "$out/coverage"
-lake build Mathlib.NumberTheory.NumberField.Norm Mathlib.RingTheory.Ideal.Norm.RelNorm
 lake env python3 -BS research/known_cubics/local_norm.py --out "$out/local-norm"
 lake env python3 -BS recheck.py "$out/local-norm"
 lake build Mathlib.RingTheory.IsAdjoinRoot
@@ -114,9 +158,9 @@ lake env python3 -BS research/known_cubics/prime_lifts.py --out "$out/prime-lift
 lake env python3 -BS recheck.py "$out/prime-lifts"
 lake env python3 -BS research/known_cubics/generators.py --out "$out/generators"
 lake env python3 -BS recheck.py "$out/generators"
-lake build Mathlib.LinearAlgebra.Matrix.Kronecker
+lake build Mathlib.LinearAlgebra.Matrix.Kronecker Mathlib.Algebra.Polynomial.SpecificDegree
 lake env python3 -BS research/known_cubics/tower.py --out "$out/tower"
 lake env python3 -BS recheck.py "$out/tower"
 ~~~
 
-The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five conditional theorems. Only the original search contributes to the score.
+The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five bounds and a conditional theorem on primes over 7 for Cassels–Guy. The final tower audit has ten roots, including the two original integer exclusions. The automated score and the assisted score are separate.
