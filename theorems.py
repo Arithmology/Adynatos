@@ -26,6 +26,8 @@ import quotient
 import square_tail
 import power_gap
 import product_rules
+import reductions
+import eliminate
 import power_cover
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
@@ -65,6 +67,7 @@ def propose(cases, src, compile_one, imports):
     definitions = {}
     attempts = {}
     partitions = {}
+    reductions_found = {}
     for rec in records:
         method = jump
         seed = jump.discover(rec['polynomials'])
@@ -123,12 +126,23 @@ def propose(cases, src, compile_one, imports):
             method = conic
             seed = conic.discover(rec['polynomials'])
         if seed is None:
+            method = reductions
+            trace = []
+            seed = reductions.discover(rec['polynomials'],trace)
+            if trace:
+                reductions_found[rec['id']] = trace
+        if seed is None:
+            method = eliminate
+            seed = eliminate.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
             definitions[prop] = (f'AdynatosStep{len(definitions)}', proof)
         seed['name'] = definitions[prop][0]
         seeds[rec['id']] = seed
+    if reductions_found:
+        write_json(src/'reductions.json',reductions_found)
     if attempts:
         write_json(src/'dilation.json',attempts)
     if partitions:
@@ -136,6 +150,7 @@ def propose(cases, src, compile_one, imports):
     if seeds:
         modules = ['Jump']
         methods = {s.get('method') for s in seeds.values()}
+        methods.update(s['plan']['rule']['kind'] for s in seeds.values() if s.get('method')=='eliminate')
         if 'exhaustive' in methods:
             methods.add('quotient')
         modules.extend(m for m in ['Dilation','Quotient','Exhaustive'] if m.lower() in methods)
@@ -168,7 +183,9 @@ def propose(cases, src, compile_one, imports):
             modules.append('RootObstruction')
         if 'norm_factor' in methods:
             modules.append('NormFactor')
-        if 'product_rules' in methods:
+        if 'reductions' in methods:
+            modules.extend(reductions.MODULES)
+        elif 'product_rules' in methods:
             modules.extend(['Refutation','FiniteRules','ProductRules'])
         if 'integrality' in methods:
             modules.append('Integrality')
