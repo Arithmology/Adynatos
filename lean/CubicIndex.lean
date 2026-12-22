@@ -31,10 +31,11 @@ def delta {R : Type*} [CommRing R] (s t u : R) :=
   s^2*t^2 - 4*t^3 - 4*s^3*u - 27*u^2 + 18*s*t*u
 
 section Trace
-variable {s t u : ℚ} (B : CubicBasis ℚ K s t u)
+variable {E F : Type*} [Field E] [Field F] [Algebra E F]
+variable {s t u : E} (B : CubicBasis E F s t u)
 
-theorem CubicBasis.trace_vec (a b c : ℚ) :
-    Algebra.trace ℚ K (B.vec a b c) = 3*a + s*b + (s^2-2*t)*c := by
+theorem CubicBasis.trace_vec (a b c : E) :
+    Algebra.trace E F (B.vec a b c) = 3*a + s*b + (s^2-2*t)*c := by
   have two : B.vec a b c * B.basis 2 =
       B.vec (u*(b+s*c)) (u*c-t*(b+s*c)) (a-t*c+s*(b+s*c)) := by
     rw [B.square, sq, ← mul_assoc, shift, shift]
@@ -45,9 +46,9 @@ theorem CubicBasis.trace_vec (a b c : ℚ) :
 
 set_option maxHeartbeats 1000000 in
 theorem CubicBasis.discriminant :
-    Algebra.discr ℚ B.basis = delta s t u := by
+    Algebra.discr E B.basis = delta s t u := by
   let g := B.basis 1
-  let tr := Algebra.trace ℚ K
+  let tr := Algebra.trace E F
   have v0 : B.vec 1 0 0 = 1 := by simp [vec, B.one]
   have v1 : B.vec 0 1 0 = g := by simp [vec, g]
   have v2 : B.vec 0 0 1 = g^2 := by simp [vec, g, B.square]
