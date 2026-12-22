@@ -1,5 +1,5 @@
 import Principal
-import Projection
+import NormValues
 import OrderProjection
 
 namespace Check.Principal

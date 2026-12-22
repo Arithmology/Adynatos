@@ -35,7 +35,7 @@ def table_source():
     if rows is None:
         raise ValueError('Missing norm-prime lift')
     first,second = map(lean_rows,rows)
-    return f"""import Projection
+    return f"""import NormValues
 namespace Adynatos.Pure
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
@@ -91,6 +91,7 @@ def run(out):
   omega""")
     claims['lostCoordinate'] = ('Check.lostCoordinate',prop,proof)
     libs = {m:ROOT/'lean'/(m+'.lean') for m in ['PureRing','PureLift','PureRule','PairedNorm']}
+    libs['NormValues'] = HERE/'NormValues.lean'
     libs['Projection'] = HERE/'Projection.lean'
     inputs = {name:claim[1] for name,claim in claims.items()}
     with TemporaryDirectory() as tmp:

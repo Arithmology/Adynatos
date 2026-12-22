@@ -46,6 +46,7 @@ def libraries(work):
     libs.update({m:local.ROOT/'lean'/(m+'.lean') for m in
                  ('ResidueMap','CubicRoot','PrimeTransfer')})
     libs['Joint'] = local.HERE/'Joint.lean'
+    libs['JointApplication'] = local.HERE/'JointApplication.lean'
     return libs
 
 

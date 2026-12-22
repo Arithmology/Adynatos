@@ -76,6 +76,15 @@ class Image:
                 return False
         return True
 
+    def preimage(self, point):
+        """One integral preimage, with free coordinates set to zero."""
+        point = tuple(point)
+        if not self.accepts(point):
+            return None
+        values = [(b+sum(a*x for a,x in zip(row,point,strict=True)))//d
+                  for d,row,b in self.pivots]
+        return tuple(sum(a*x for a,x in zip(row,values,strict=True)) for row in self.inverse)
+
     def guard(self, names):
         tests = []
         for d,row,b in self.conditions:

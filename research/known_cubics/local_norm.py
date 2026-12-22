@@ -89,11 +89,12 @@ def libraries(work):
     libs = {m:ROOT/'lean'/(m+'.lean') for m in (
         'PureRing','PureLift','PureRule','PairedNorm','ClassCoverage','OrderProjection',
         'LocalNorm','NormBasis','NormResidue','NormExclusion','CubicIndex')}
-    libs.update({m:HERE/(m+'.lean') for m in ('Projection','Principal','Digits','Units')})
+    libs.update({m:HERE/(m+'.lean') for m in ('NormValues','Projection','Principal','Digits','Units')})
     source = Path(work)/'IndexProofs.lean'
     source.write_text(index_source())
     libs['IndexProofs'] = source
     libs['IdealProjection'] = HERE/'IdealProjection.lean'
+    libs['IdealApplication'] = HERE/'IdealApplication.lean'
     return libs
 
 

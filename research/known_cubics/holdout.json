@@ -1,0 +1,19 @@
+{
+  "blind0": "∀ u v w : ℤ, 1795*w^3 + 1436*u^3 = 2 - 125*v^3 → False",
+  "blind1": "∀ u v w : ℤ, 2155*w^3 + 1724*u^3 = 2 - 125*v^3 → False",
+  "blind2": "∀ u v w : ℤ, 2245*w^3 + 1796*u^3 = 2 - 125*v^3 → False",
+  "blind3": "∀ u v w : ℤ, 2335*w^3 + 1868*u^3 = 2 - 125*v^3 → False",
+  "blind4": "∀ u v w : ℤ, 9*w^3 + 46*u^3 = 12 - 23*v^3 → False",
+  "blind5": "∀ u v w : ℤ, 9*w^3 + 82*u^3 = 12 - 41*v^3 → False",
+  "blind6": "∀ u v w : ℤ, 9*w^3 + 118*u^3 = 12 - 59*v^3 → False",
+  "blind7": "∀ u v w : ℤ, 9*w^3 + 154*u^3 = 12 - 77*v^3 → False",
+  "blind8": "∀ u v w : ℤ, 9*w^3 + 226*u^3 = 12 - 113*v^3 → False",
+  "blind9": "∀ u v w : ℤ, 9*w^3 + 262*u^3 = 12 - 131*v^3 → False",
+  "blind10": "∀ u v w : ℤ, 9*w^3 + 298*u^3 = 12 - 149*v^3 → False",
+  "blind11": "∀ u v w : ℤ, 9*w^3 + 334*u^3 = 12 - 167*v^3 → False",
+  "signs": "∀ j k i : ℤ, 36 = 15*k^3 + 27*i^3 - 30*j^3 → False",
+  "reordered": "∀ k i j : ℤ, 2 = 68*k^3 + 125*i^3 + 85*j^3 → False",
+  "multiple": "∀ k i j : ℤ, 1060*j^3 + 848*k^3 + 500*i^3 = 8 → False",
+  "known": "∀ m n l : ℤ, 5*m^3 + 9*n^3 + 10*l^3 = 4 → False",
+  "zero": "∀ m n l : ℤ, 5*m^3 + 9*n^3 + 10*l^3 = 0 → False"
+}

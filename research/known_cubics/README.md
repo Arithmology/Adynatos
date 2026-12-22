@@ -4,22 +4,24 @@ The [24 inputs](cases.json) were fixed before testing the engine at [e95620d](ht
 
 ## Results
 
-At depth three, automatic search refuted **13 of 17 target claims**. All seven represented controls returned UNKNOWN. The [baseline](https://github.com/Arithmology/Adynatos/tree/a30b1a8/research/known_cubics) proved eight at depths three and six. Automatic search closed five of its nine misses. The table below reports only automatic search. See [the published proofs and what transfers](arguments.md).
+At depth three, automatic search refuted **16 of 17 target claims**. All seven represented controls returned UNKNOWN. The [baseline](https://github.com/Arithmology/Adynatos/tree/a30b1a8/research/known_cubics) proved eight at depths three and six. Automatic search now closes eight of its nine misses. The table below reports only automatic search. See [the published proofs and what transfers](arguments.md).
 
 | Group | Proved | Route used by the final proof |
 |---|---:|---|
-| Weighted affine cubics passing every modulus | 3 / 7 | A prime divisor of a quadratic norm would have incompatible cubic residue properties |
+| Weighted affine cubics passing every modulus | 6 / 7 | Three quadratic norm descents and three contradictions from equal cubic norms |
 | Selmer and Fermat | 2 / 2 | Integral lift and descent for Selmer, transport to a checked power theorem for Fermat |
 | Prime and prime-square twists | 3 / 3 | Built-in cube descent |
 | Three modular comparisons | 3 / 3 | Direct exclusion modulo 9 |
 | Mixed products | 2 / 2 | Growth reduction |
 | Represented controls | 0 / 7 | All returned UNKNOWN as expected |
 
-The three equal-coefficient equations and two mixed products pass every modulus. The first three now close by descent on a norm and the mixed products close by a growth inequality. The three prime-parameter equations and Cassels–Guy returned UNKNOWN in automatic search. The [source audit](arguments.md#three-equations-with-a-prime-parameter) identifies a problem in the reference argument for the prime-parameter family. UNKNOWN is inconclusive.
+[Paired norm search](transfer.md) recovered three previously assisted proofs directly from the equations. The basis choices, field arithmetic and cancellation theorems are supplied. The engine discovers and certifies the reductions. It also refuted six of twelve changed coefficients, all three equivalent rewrites and neither of two represented controls. Two further coefficients selected after freezing the search returned UNKNOWN.
+
+**The remaining target is the equation at 71.** The [affine check](arguments.md#a-direct-test-of-the-affine-claim-at-71) identifies a conflict between two claims in the reference paper. Its integer status remains undecided here. The seven unweighted sums of three cubes form a separate study.
 
 ## Assisted results
 
-The [prime-parameter proof](tower.py) and [Cassels–Guy proof](surface_global.py) close three additional original integer claims. Across both routes this gives **16 of 17 targets**, including **six of seven weighted cases** and both Selmer and Fermat. Eight of the baseline’s nine misses now have certificates. The integer equation at 71 remains undecided. The seven unweighted sums of three cubes form a separate study.
+The earlier [prime-parameter proof](tower.py) and [Cassels–Guy proof](surface_global.py) remain independently reproducible. These three roots duplicate the mathematical conclusions now reached automatically. They add no further exclusions.
 
 | Root | Unrestricted equation excluded |
 | --- | --- |
@@ -27,7 +29,7 @@ The [prime-parameter proof](tower.py) and [Cassels–Guy proof](surface_global.p
 | `Check.primeB` | $125x^3+265y^3+212z^3=2$ |
 | `Check.casselsGuy` | $5x^3+9y^3+10z^3=12$ |
 
-The first two proofs use a [parameter theorem](LinkedFields.lean). If $q$ is 8 modulo 9 and an integer triple $u$ has cubic norm $N_{10}(u)=q$ with $1+g(u)$ nonzero modulo 3, then $125x^3+5qy^3+4qz^3=2$ has no integer solution. The proof constructs the three number fields and four power bases needed for the argument below. Neither $q$ being prime nor a bound on $x,y,z$ is required. At 71 the character sum is zero for the supplied generator. Its exported statement only certifies this cancellation.
+The first two proofs use a [parameter theorem](PrimeApplication.lean). If $q$ is 8 modulo 9 and an integer triple $u$ has cubic norm $N_{10}(u)=q$ with $1+g(u)$ nonzero modulo 3, then $125x^3+5qy^3+4qz^3=2$ has no integer solution. The proof constructs the three number fields and four power bases needed for the argument below. Neither $q$ being prime nor a bound on $x,y,z$ is required. At 71 the character sum is zero for the supplied generator. Its exported statement only certifies this cancellation.
 
 The field diagram, four basis improvements and strategy for the exceptional primes were supplied during development. The generator searches for norm witnesses and emits Lean proofs. Only the exact statements that match the fixed inputs appear in `cubic_refutations`. The finite checks, field construction and proof assembly are independent of the disputed projective corollary.
 
@@ -52,7 +54,7 @@ The field diagram, four basis improvements and strategy for the exceptional prim
 
 [The index search](../../engine/cubic_index.py) changes generators separately at primes whose squares divide the discriminant. [Lean](../../lean/CubicIndex.lean) checks that the prime list is complete, the new generators meet the Eisenstein conditions and the coordinate changes are invertible at those primes. Failure to find a certificate gives no conclusion.
 
-For 17 and 53, [the application](IdealProjection.lean) combines the two residue calculations with a [relation on ideals](../../lean/OrderProjection.lean). A witness consists of two generators for the relative norms of **the same ideal**. On a principal ideal each generator differs from an element norm by a unit. Squaring brings those units into the orders used by the characters. Doubling a character value in $\mathbb Z/3$ is injective, so each value is zero. No choice of generators for all ideals is assumed.
+For 17 and 53, [the application](IdealApplication.lean) combines the two residue calculations with a [relation on ideals](../../lean/OrderProjection.lean). A witness consists of two generators for the relative norms of **the same ideal**. On a principal ideal each generator differs from an element norm by a unit. Squaring brings those units into the orders used by the characters. Doubling a character value in $\mathbb Z/3$ is injective, so each value is zero. No choice of generators for all ideals is assumed.
 
 The two original equations each imply a precise disjunction given the tower and size bound. Either the required simultaneous lift fails or some small prime ideal lacks a zero-valued representative of its class or inverse class. The next reduction bypasses the need to lift the whole candidate. For 71 the character sum is already zero. The [replay](local_norm.py) reports all three separately from the benchmark.
 
@@ -118,7 +120,7 @@ These weighted equations change the coefficients in the sum of three cubes. In e
 | Inputs | Equation | Reference and scope |
 |---|---|---|
 | equalA–C | $a(x^3+y^3)-2bz^3=b$ | [Lyczak, Mitankin and Uppal, §6, (6.1)](https://arxiv.org/pdf/2311.10008#page=22) with $(a,b)=(17,11),(17,29),(53,11)$. Each pair is coprime, congruent to $(17,11)$ modulo 18 and has all prime factors congruent to 5 modulo 6. |
-| primeA–C | $125x^3+5qy^3+4qz^3=2$ | [Proposition 8.11](https://arxiv.org/pdf/2311.10008v4#page=34) claims impossibility for $q=17,53,71$. A [fixedness assumption](arguments.md#where-the-invariant-calculation-breaks) fails for all three. [Restoring the term](arguments.md#restoring-the-term-at-3) recovers the obstruction for 17 and 53 under the other local formulas. It cancels at 71. The independent [formal proof](LinkedFields.lean) excludes 17 and 53. |
+| primeA–C | $125x^3+5qy^3+4qz^3=2$ | [Proposition 8.11](https://arxiv.org/pdf/2311.10008v4#page=34) claims impossibility for $q=17,53,71$. A [fixedness assumption](arguments.md#where-the-invariant-calculation-breaks) fails for all three. [Restoring the term](arguments.md#restoring-the-term-at-3) recovers the obstruction for 17 and 53 under the other local formulas. It cancels at 71. The independent [formal proof](PrimeApplication.lean) excludes 17 and 53. See the [direct check at 71](arguments.md#a-direct-test-of-the-affine-claim-at-71). |
 | casselsGuy | $5x^3+9y^3+10z^3=12$ | An integer triple would give the rational projective point $[x:y:z:-1]$ on the [Cassels–Guy surface](https://arxiv.org/pdf/1409.8423#page=1). |
 
 The first two groups have rational points. In the last group the projective surface has no rational point. Projective local solubility by itself would not certify local **integral** solubility on that chart.
@@ -138,28 +140,36 @@ From the repository root after [installation](../../README.md#install), use a fr
 
 ~~~sh
 out=$(mktemp -d)
+lake build Mathlib.Combinatorics.Additive.CauchyDavenport Mathlib.NumberTheory.Padics.PadicVal.Basic
+lake build Mathlib.NumberTheory.NumberField.ClassNumber Mathlib.Analysis.Real.Pi.Bounds
+lake build Mathlib.NumberTheory.NumberField.Norm Mathlib.RingTheory.Ideal.Norm.RelNorm
+lake build Mathlib.RingTheory.IsAdjoinRoot
+lake build Mathlib.LinearAlgebra.Matrix.Kronecker Mathlib.Algebra.Polynomial.SpecificDegree
+lake build Mathlib.NumberTheory.Padics.Hensel
 lake env python3 -BS theorems.py --depth 3 --cases research/known_cubics/cases.json --out "$out/benchmark"
 lake env python3 -BS recheck.py "$out/benchmark"
+lake env python3 -BS theorems.py --depth 3 --cases research/known_cubics/holdout.json --out "$out/transfer"
+lake env python3 -BS recheck.py "$out/transfer"
+lake env python3 -BS research/known_cubics/validate.py --holdout --out "$out/local"
+lake env python3 -BS recheck.py "$out/local"
+lake env python3 -BS theorems.py --depth 3 --cases research/known_cubics/frozen.json --out "$out/frozen"
+lake env python3 -BS research/known_cubics/patch.py --out "$out/patch"
+lake env python3 -BS recheck.py "$out/patch"
 lake env python3 -BS theorems.py --depth 6 --cases research/known_cubics/cases.json --out "$out/deeper"
 lake env python3 -BS recheck.py "$out/deeper"
-lake build Mathlib.Combinatorics.Additive.CauchyDavenport Mathlib.NumberTheory.Padics.PadicVal.Basic
 lake env python3 -BS research/known_cubics/validate.py --out "$out/validation"
 lake env python3 -BS recheck.py "$out/validation"
 python3 -BS research/known_cubics/characters.py
 lake env python3 -BS research/known_cubics/paired.py --out "$out/paired"
 lake env python3 -BS recheck.py "$out/paired"
-lake build Mathlib.NumberTheory.NumberField.ClassNumber Mathlib.Analysis.Real.Pi.Bounds
-lake build Mathlib.NumberTheory.NumberField.Norm Mathlib.RingTheory.Ideal.Norm.RelNorm
 lake env python3 -BS research/known_cubics/coverage.py --out "$out/coverage"
 lake env python3 -BS recheck.py "$out/coverage"
 lake env python3 -BS research/known_cubics/local_norm.py --out "$out/local-norm"
 lake env python3 -BS recheck.py "$out/local-norm"
-lake build Mathlib.RingTheory.IsAdjoinRoot
 lake env python3 -BS research/known_cubics/prime_lifts.py --out "$out/prime-lifts"
 lake env python3 -BS recheck.py "$out/prime-lifts"
 lake env python3 -BS research/known_cubics/generators.py --out "$out/generators"
 lake env python3 -BS recheck.py "$out/generators"
-lake build Mathlib.LinearAlgebra.Matrix.Kronecker Mathlib.Algebra.Polynomial.SpecificDegree
 lake env python3 -BS research/known_cubics/tower.py --out "$out/tower"
 lake env python3 -BS recheck.py "$out/tower"
 lake env python3 -BS research/known_cubics/surface_global.py --out "$out/surface"
@@ -172,4 +182,4 @@ lake env python3 -BS research/known_cubics/periodic.py --out "$out/periods"
 lake env python3 -BS recheck.py "$out/periods"
 ~~~
 
-The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five bounds and a conditional theorem on primes over 7 for Cassels–Guy. The tower audit has ten roots, including the two original integer exclusions. The surface audit has seven roots, including the original Cassels–Guy exclusion and checks that two weaker methods fail. The [local-only replay](filtration.py) exports three of those roots. Only the full replay certifies the original exclusion. The final three exports check five precision results, nine image results and four periodicity results. None adds an exclusion. The automated score and the assisted score are separate.
+The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five bounds and a conditional theorem on primes over 7 for Cassels–Guy. The tower audit has ten roots, including the two original integer exclusions. The surface audit has seven roots, including the original Cassels–Guy exclusion and checks that two weaker methods fail. The [local-only replay](filtration.py) exports three of those roots. Only the full replay certifies the original exclusion. The final three exports check five precision results, nine image results and four periodicity results. None adds an exclusion. The assisted proofs are counted only once in the automatic score.
