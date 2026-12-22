@@ -12,6 +12,8 @@ Adynatos can also [build an exhaustive refutation](research/refutation/README.md
 
 For polynomial equations, Adynatos can [discover a reduction](research/reductions/README.md) directly from coefficients. It checks which cases remain and can pass those cases back to theorem search. It can also [combine exact division and a square test](research/coupled/README.md) using the same unknown divisor.
 
+Adynatos can also [discover norm descents and transport power equations](research/known_cubics/arguments.md). The search supplies a candidate change of variables, finite tables and bounds. Lean checks the implication from the original equation and the coverage of the finite checks.
+
 ## Demonstration
 
 Can two even natural numbers have an odd sum? `Even.add` proves the sum is even. Given the assumption that the sum is odd, `Nat.not_even_iff_odd.mpr` proves it cannot be even. The [quickstart](#quickstart) produces this proof in `Claims.lean`.
@@ -26,8 +28,6 @@ theorem AdynatosClaim_even_odd : ∀ a b : ℕ, Even a → Even b → Odd (a+b) 
 Adynatos is experimental research software maintained by [Mikko Kotila](https://github.com/mikkokotila). The [package version](lakefile.toml) is 0.1.0. There are no tagged releases. See the [changelog](REFERENCE.md#changelog).
 
 The commands below were tested on macOS (Apple silicon) with Python 3.15.2, Lean 4.37.0, leanexport 3.1.0 and nanoda_bin 0.4.31. Other platforms are unverified.
-
-Adynatos can also [discover norm descents and transport power equations](research/known_cubics/arguments.md). The search supplies a candidate change of variables, finite tables and bounds. Lean checks the implication from the original equation and the coverage of the finite checks.
 
 ## Install
 
@@ -104,7 +104,7 @@ lake env python3 -BS recheck.py "$run/batch"
 - `--depth` sets the maximum number of rounds. The default is three. Each round can use facts derived in earlier rounds.
 - `--out` needs a new or empty directory. If every result is `UNKNOWN`, there is no proof to replay.
 
-The [cooperative search examples](benchmarks/README.md) include [integer descent beyond quadratics](benchmarks/README.md#integral-descent-by-substitution), case splits and the reuse of verified arithmetic proofs. Search runs locally with Lean’s `grind` tactic. The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open. A [separate benchmark](research/known_cubics/README.md) tests the same engine on cubic equations with known outcomes.
+The [cooperative search examples](benchmarks/README.md) include [integer descent beyond quadratics](benchmarks/README.md#integral-descent-by-substitution), case splits and the reuse of verified arithmetic proofs. Search runs locally with Lean’s `grind` tactic. The [reference](REFERENCE.md) covers the Lean tactic, search limits, certificate checks and catalogue. The [sum of three cubes pilot](pilots/three_cubes/README.md) is one application. It rules out a class of modular arguments and leaves all seven unrestricted cases open. A [separate benchmark](research/known_cubics/README.md) tests the same engine on weighted cubics, classical impossibility theorems and represented controls. Its [source audit](research/known_cubics/arguments.md#three-equations-with-a-prime-parameter) explains why one published family needs further scrutiny.
 
 ## Help
 

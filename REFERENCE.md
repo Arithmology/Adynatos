@@ -399,6 +399,8 @@ The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seve
 
 ### 2026-12-22
 
+- [Norm descent and power substitutions](research/known_cubics/arguments.md) give five additional certified exclusions on the frozen cubic benchmark. [Paired characters](research/known_cubics/README.md#what-the-remaining-cases-taught-us) also produce necessary prime conditions. A conditional result cannot close the parent claim.
+
 - [Polynomial reductions](research/reductions/README.md) add automatic discovery, checked open cases and recomposition. A separate theorem covers both signs of all seven modular relaxations.
 
 - [Exhaustive refutation](research/refutation/README.md) adds a common proof tree, a finite constraint interface and signed sum-product search. The [limit theorem](research/refutation/Limit.lean) checks why finite parameter windows and fixed residue projections together leave all seven cube targets open.
