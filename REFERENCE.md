@@ -98,6 +98,8 @@ The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) f
 
 If the descent attempts fail, the batch driver looks for [exhaustive alternatives](benchmarks/README.md#exhaustive-arithmetic-cases). It can derive a finite set of signed divisors, bound a coordinate by completing squares, find a bounded integer root by Vieta's formulas, or split a zero product. The search saves partial trees in `exhaustive.json` when it finds a partition. Only a complete tree can supply a lemma to Lean. The final verdict comes from `audit.json`.
 
+A final fallback recognizes an integer sum and product on the same three variables. It proves a bound on the smallest absolute factor, then excludes each admissible signed divisor by a square gap. It tries nonzero products with absolute value below $1025^3$. See [exhaustive refutation](research/refutation/README.md) for proof replay and the separate finite constraint interface.
+
 For equal odd powers $x^n+y^n=N$ with nonzero constant $N$, the [next search](engine/forced.py) finds primes dividing $N$ for which raising to the $n$th power permutes the residues. Their product $r$ must divide $x+y$. Lean verifies $|x+y|^n\le 2^{n-1}|N|$ and checks every possible multiple of $r$ against consecutive values of the right parity for $|x-y|$. The batch driver recognizes degrees 3, 5 and 7. It tries primes up to 1,024 and at most 128 multiples. If those limits prevent complete coverage, the method provides no proof. See the [examples and replay commands](pilots/three_cubes/README.md#which-factorizations-can-be-eliminated).
 
 The [square search](engine/square_tail.py) recognizes $a y^2=(b x^2+r)^3+c$ after expanding either equation orientation. When $a=A m^2$ and $b=A n^2$ with $A,m,n>0$, it sets $t=n|x|$. For $c\ne0$, the [gap lemma](lean/NearSquare.lean) excludes every $t\ge4$ with $4|c|<At^2$ and $4r^2<At$. Lean checks the finite interval left over, including zero and both signs. The driver declines intervals requiring more than 128 nonnegative inputs or containing a solution.
@@ -382,6 +384,10 @@ The first check constructs and certifies a contradiction for each rule given its
 The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seven targets. For each target and every finite list of positive moduli, a single triple satisfies all the congruences simultaneously. That triple may depend on the list. The pilot leaves all seven unrestricted equations unresolved. See also the [earlier additive constraints](Additive.md) and [their derivation](Method.md).
 
 ## Changelog
+
+### 2026-12-22
+
+- [Exhaustive refutation](research/refutation/README.md) adds a common proof tree, a finite constraint interface and signed sum-product search. The [limit theorem](research/refutation/Limit.lean) checks why finite parameter windows and fixed residue projections together leave all seven cube targets open.
 
 ### 2026-12-20
 
