@@ -1,6 +1,6 @@
 # From prime pairs to all primes
 
-**Scope.** This is a proposed mathematical proof for the targets with $q=17,53$. It is independent of the disputed projective corollary. The implication from an integer solution to an exceptional prime, the character rules and the finite prime check are separate Lean statements. The [general ideal-class argument](../../lean/ClassCoverage.lean) and [conditional numerical bounds](coverage.py) are formalized. [The principal-ideal step](IdealProjection.lean) is checked for integral ideals with specified projected generators, conditional on the displayed bases. The [common-prime step](Joint.lean) bypasses a simultaneous lift of the initial candidate by pairing generators one prime at a time. The [independent generator claims](SingleFields.lean) are proved from the displayed bases. The linked tower, its size bound and the bounded ideal witnesses remain open in Lean.
+**Scope.** This is a proposed mathematical proof for the targets with $q=17,53$. It is independent of the disputed projective corollary. The implication from an integer solution to an exceptional prime, the character rules and the finite prime check are separate Lean statements. The [general ideal-class argument](../../lean/ClassCoverage.lean) and [conditional numerical bounds](coverage.py) are formalized. [The principal-ideal step](IdealProjection.lean) is checked for integral ideals with specified projected generators, conditional on the displayed bases. The [common-prime step](Joint.lean) bypasses a simultaneous lift of the initial candidate by pairing generators one prime at a time. The [independent generator claims](SingleFields.lean) are proved from the displayed bases. The [bound below 600](Grid.lean) is checked for any such linked tower. Constructing the tower and providing the bounded ideal witnesses remain open in Lean.
 
 ## Statement
 
@@ -65,6 +65,8 @@ $$A^3+A^2B e_1+B^3 e_3.$$
 To see this, the omitted terms have factors $e_1^2-2e_2$, $e_2$, $e_1e_2-3e_3$, $e_2^2-2e_1e_3$, $e_1e_3$, $e_2e_3$ or $e_3^2$, all divisible by $w^2$. Now $e_1=vw$ and $e_3=v^2w$, with $v\equiv-1\bmod w$. Since $B^3\equiv B$ and $A^2\equiv1\bmod w$, the last two terms cancel modulo $w^2$. The cube $A^3$ has zero $\epsilon$ coefficient. This kills the second character. Thus $H$ vanishes on all principal fractional ideals prime to 15.
 
 ## Why checking primes through 599 suffices
+
+The formal bound uses four successive column replacements. With the notation below the new columns are $w$, $2aw-c^2$, $2a^2w-ac^2$ and $-t$. They replace $a^2c^2$, $c^2$, $ac^2$ and $1$, in that order. Each has coefficient $1/3$ in the direction it replaces. The following lattice argument gives the same bound.
 
 The order $\mathbb Z[a,c]$ has the nine product basis elements $a^i c^j$ for $0\le i,j\le2$. The trace matrix is a tensor product, so the square root of the absolute discriminant of this basis is $(108\cdot675)^{3/2}=19,683,000$.
 
