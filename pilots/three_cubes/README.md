@@ -4,6 +4,8 @@
 
 **One verified result rules out fixed modular tests.** For each target and every finite list of positive moduli, a single integer triple passes all those congruences simultaneously. Its three absolute values can exceed any prescribed bound. The triple can depend on the list. There is no claim of an exact integer solution.
 
+The [exhaustive refutation experiment](../../research/refutation/README.md#three-cubes) covers every triple with $|x+y+z|\le 48$ and excludes additional residue classes at all sizes. For each of the seven, a checked limit theorem proves that any finite enlargement of these two kinds of tests leaves arbitrarily large totals.
+
 The [Gödel experiment](../../research/godel/README.md) extends this result to a single compatible family across all moduli. It also checks what adaptive residue queries can establish about an integer lift.
 
 The [integer obstruction experiment](../../research/offsets/README.md) excludes arbitrarily large fixed coordinates on which the remaining two cubes have compatible solutions at every modulus. It also certifies candidates that survive every power of every prime dividing the residual. Each of those candidates fails at a prime outside the residual.
