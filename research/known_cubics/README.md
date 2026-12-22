@@ -21,7 +21,7 @@ The three equal-coefficient equations and two mixed products pass every modulus.
 
 [The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. One adjugate must be primitive. Without this guard, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
 
-* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. It still needs the field construction and size bound, the small ideal representatives and a simultaneous lift.
+* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. The [common-prime reduction](Joint.lean) leaves the linked field construction, its size bound, small ideal representatives and two single-field generator claims.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
 * **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
 
@@ -40,7 +40,15 @@ The three equal-coefficient equations and two mixed products pass every modulus.
 
 For 17 and 53, [the application](IdealProjection.lean) combines the two residue calculations with a [relation on ideals](../../lean/OrderProjection.lean). A witness consists of two generators for the relative norms of **the same ideal**. On a principal ideal each generator differs from an element norm by a unit. Squaring brings those units into the orders used by the characters. Doubling a character value in $\mathbb Z/3$ is injective, so each value is zero. No choice of generators for all ideals is assumed.
 
-The two original equations each imply a precise disjunction given the tower and size bound. Either the required simultaneous lift fails or some small prime ideal lacks a zero-valued representative of its class or inverse class. Neither alternative has yet been excluded. For 71 the character sum is already zero. The [replay](local_norm.py) reports all three separately from the benchmark.
+The two original equations each imply a precise disjunction given the tower and size bound. Either the required simultaneous lift fails or some small prime ideal lacks a zero-valued representative of its class or inverse class. The next reduction bypasses the need to lift the whole candidate. For 71 the character sum is already zero. The [replay](local_norm.py) reports all three separately from the benchmark.
+
+## From separate roots to a common prime
+
+Suppose $a^3=d$, $c^3=m$, $b=ac$, with the two successive cubic bases specified in [CubicRoot.lean](../../lean/CubicRoot.lean). If $p$ does not divide $3dm$, any roots $t^3=d$ and $s^3=dm$ modulo $p$ give a single degree-one prime in the common field. First evaluate $a$ at $t$, then $c$ at $s/t$. [The extension theorem](../../lean/ResidueMap.lean) checks that the chosen root satisfies the actual relative minimal polynomial and that the relative discriminant stays nonzero. The discriminant clears denominators of every integral element, so the evaluation extends to the full ring of integers.
+
+[The transfer](../../lean/PrimeTransfer.lean) uses two elements of norm $p$ that vanish at the respective roots. Their ideals are exactly the relative norms of this common prime. The class argument now forces cancellation. The [generator](../../engine/prime_transfer.py) handles integral ratios and declines dependent radicands. Its certificates assume the linked field data. They do not prove existence of those data.
+
+For 17 and 53, the [new implication](Joint.lean) checks the finite branch through 5, including 2 where dividing by $t$ is invalid. For every larger prime it suffices to prove two **independent** statements. Each root of $T^3-2$ must have a norm-$p$ generator vanishing at that root in the first order, and likewise for $T^3-10$ in the second order. The latter is a proper suborder. Both statements, the linked tower, its size bound and the small class representatives remain explicit hypotheses. The [audit](prime_lifts.py) also checks the common-prime implication for the pairs $(2,6)$ and $(-2,-14)$.
 
 ## The seven closest comparisons
 
@@ -85,6 +93,9 @@ lake env python3 -BS recheck.py "$out/coverage"
 lake build Mathlib.NumberTheory.NumberField.Norm Mathlib.RingTheory.Ideal.Norm.RelNorm
 lake env python3 -BS research/known_cubics/local_norm.py --out "$out/local-norm"
 lake env python3 -BS recheck.py "$out/local-norm"
+lake build Mathlib.RingTheory.IsAdjoinRoot
+lake env python3 -BS research/known_cubics/prime_lifts.py --out "$out/prime-lifts"
+lake env python3 -BS recheck.py "$out/prime-lifts"
 ~~~
 
 The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five conditional theorems. Only the original search contributes to the score.

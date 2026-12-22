@@ -34,6 +34,21 @@ def index_source():
     return '\n'.join(lines)+'\n'
 
 
+def parameters(cases):
+    for tag,statement in cases.items():
+        q = parameter(statement)
+        if q is None or (u := generator(q)) is None:
+            continue
+        a,b,c = u
+        element = f'⟨{a},{b},{c}⟩'
+        if (1+(a+b+c)*(b-c))%3 == 0:
+            silent = (tag+'Silent',('Check.'+tag+'Silent',
+                f'{PURE}N 10 {element} = {q} ∧ 1 + {PURE}right {element} = 0','decide'))
+            yield tag,statement,q,element,silent
+            continue
+        yield tag,statement,q,element,None
+
+
 def claims(cases):
     result = {tag:exclude(poly,n) for tag,(poly,n) in EXAMPLES.items()}
     for poly in BASES:
@@ -55,15 +70,9 @@ def claims(cases):
         f' ∀ (x y : {PURE}T ℤ) (m : ℕ), NumberField.minkowskiNormBound F < (m:ℝ)+1 → '
         f'{P}covered E m → {P}lifts E x y → {PURE}left x + {PURE}right y = 0',
         f'intro K L F _ _ _ _ _ _ _ _ E x y m\n  exact {P}cancellation E')
-    for tag,statement in cases.items():
-        q = parameter(statement)
-        if q is None or (u := generator(q)) is None:
-            continue
-        a,b,c = u
-        element = f'⟨{a},{b},{c}⟩'
-        if (1+(a+b+c)*(b-c))%3 == 0:
-            result[tag+'Silent'] = ('Check.'+tag+'Silent',
-                f'{PURE}N 10 {element} = {q} ∧ 1 + {PURE}right {element} = 0','decide')
+    for tag,statement,q,element,silent in parameters(cases):
+        if silent:
+            result[silent[0]] = silent[1]
             continue
         prop = TOWER+f' {SIZE} → '+statement.removesuffix('False')+(
             f'¬{P}lifts E ⟨5*x,-1,0⟩ ({PURE}mul 10 ({PURE}sc (-1) {element}) ({PURE}proj y z)) '
@@ -76,17 +85,22 @@ def claims(cases):
     return result
 
 
-def run(out):
-    cases = json.loads((HERE/'cases.json').read_text())
+def libraries(work):
     libs = {m:ROOT/'lean'/(m+'.lean') for m in (
         'PureRing','PureLift','PureRule','PairedNorm','ClassCoverage','OrderProjection',
         'LocalNorm','NormBasis','NormResidue','NormExclusion','CubicIndex')}
     libs.update({m:HERE/(m+'.lean') for m in ('Projection','Principal','Digits','Units')})
+    source = Path(work)/'IndexProofs.lean'
+    source.write_text(index_source())
+    libs['IndexProofs'] = source
+    libs['IdealProjection'] = HERE/'IdealProjection.lean'
+    return libs
+
+
+def run(out):
+    cases = json.loads((HERE/'cases.json').read_text())
     with TemporaryDirectory() as work:
-        source = Path(work)/'IndexProofs.lean'
-        source.write_text(index_source())
-        libs['IndexProofs'] = source
-        libs['IdealProjection'] = HERE/'IdealProjection.lean'
+        libs = libraries(work)
         return certify(dict(cases=cases,examples=EXAMPLES,bases=BASES),out,libs,claims(cases),
                        dict(cubic_refutations=[],remaining=['tower','size','covered','lifts']))
 
