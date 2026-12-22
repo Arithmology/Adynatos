@@ -92,9 +92,9 @@ theorem rejectSum {d e x y s t w : ℤ} (eq : d*e = x^2+y^2)
 /-- A discriminant can vary with the parameter. If it agrees with a
     constant times a square modulo d, apply the constant norm obstruction.
     The extra factor r in the combination accounts for the changed root. -/
-theorem variableNorm {a d e u v D l r h s t k g : ℤ} {n : ℕ}
+theorem variableNormPow {m : ℕ} {a d e u v D l r h s t k g : ℤ} {n : ℕ}
     (fac : d*e = u^2-D*v^2) (change : l^2*D-a*r^2 = d*h)
-    (comb : s*d+t*(r*l^2*e) = k) (strip : d=n*g) (small : g ∣ 2)
+    (comb : s*d+t*(r*l^2*e) = k) (strip : d=n*g) (small : g ∣ 2^m)
     (odd : n%2=1) (bad : jacobiSym a (n % (4*a.natAbs)) = -1)
     (exclude : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ k.natAbs →
       (p:ℤ) ∣ d → (p:ℤ) ∣ r*l^2*e → jacobiSym a p ≠ -1) : False := by
@@ -106,7 +106,7 @@ theorem variableNorm {a d e u v D l r h s t k g : ℤ} {n : ℕ}
   have two : p ≠ 2 := by rintro rfl; omega
   have pg : ¬ (p:ℤ) ∣ g := by
     intro hit
-    have le : p ∣ 2 := by exact_mod_cast dvd_trans hit small
+    have le : p ∣ 2 := hp.dvd_of_dvd_pow (n:=m) (by exact_mod_cast dvd_trans hit small)
     exact two (Nat.le_antisymm (Nat.le_of_dvd (by decide) le) hp.two_le)
   have pd : (p:ℤ) ∣ (n:ℤ) := Int.natCast_dvd_natCast.mpr pn
   let _ : Fact p.Prime := ⟨hp⟩
@@ -121,6 +121,41 @@ theorem variableNorm {a d e u v D l r h s t k g : ℤ} {n : ℕ}
   apply Int.natCast_dvd.mp
   rw [← comb]
   exact dvd_add (dvd_mul_of_dvd_right left _) (dvd_mul_of_dvd_right right _)
+
+theorem variableNorm {a d e u v D l r h s t k g : ℤ} {n : ℕ}
+    (fac : d*e = u^2-D*v^2) (change : l^2*D-a*r^2 = d*h)
+    (comb : s*d+t*(r*l^2*e) = k) (strip : d=n*g) (small : g ∣ 2)
+    (odd : n%2=1) (bad : jacobiSym a (n % (4*a.natAbs)) = -1)
+    (exclude : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ k.natAbs →
+      (p:ℤ) ∣ d → (p:ℤ) ∣ r*l^2*e → jacobiSym a p ≠ -1) : False :=
+  variableNormPow (m:=1) fac change comb strip (by simpa using small) odd bad exclude
+
+/-- If d divides u² − a(lr)², we may remove l² from d and l from u.
+    Every negative character on an odd divisor of the quotient must
+    come from a prime shared with the remaining scale r. -/
+theorem squareDivisor {d u a l r g : ℤ} {n : ℕ}
+    (div : d ∣ u^2-a*(l*r)^2) (strip : d=n*g*l^2) (hl : l ≠ 0)
+    (odd : n%2=1) (bad : jacobiSym a (n % (4*a.natAbs)) = -1)
+    (exclude : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ r.natAbs → jacobiSym a p ≠ -1) :
+    False := by
+  obtain ⟨z,hz⟩ := div
+  rw [strip] at hz
+  have lu : l^2 ∣ u^2 := by
+    refine ⟨a*r^2+n*g*z, ?_⟩
+    linear_combination hz
+  obtain ⟨v,hv⟩ := (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd (by decide : 2 ≠ 0)).mp lu
+  have h : v^2-a*r^2 = (n:ℤ)*(g*z) := by
+    rw [hv] at hz
+    apply mul_left_cancel₀ (pow_ne_zero 2 hl)
+    linear_combination hz
+  rw [← jacobiSym.mod_right a (Nat.odd_iff.mpr odd)] at bad
+  obtain ⟨p,hp,pn,jp⟩ := jacobiSym.eq_neg_one_at_prime_divisor_of_eq_neg_one bad
+  have two : p ≠ 2 := by rintro rfl; omega
+  let _ : Fact p.Prime := ⟨hp⟩
+  have pd : (p:ℤ) ∣ v^2-a*r^2 := by
+    rw [h]
+    exact dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.mpr pn) _
+  exact exclude p hp two (Int.natCast_dvd.mp (jacobiSym.prime_dvd_of_eq_neg_one jp pd).2) jp
 
 def column (m : ℕ) (f : Form ℤ) (r : ℤ) :=
   (residues m).flatMap fun s => values m f [r,s]

@@ -27,11 +27,11 @@ def integral(f):
     return {t:int(c) for t,c in f.items() if c}
 
 
-def factors(f, x):
+def factors(f, x, bound=8):
     """Propose primitive linear and quadratic factors, including nonmonic ones."""
     lead = f[max(f,key=len)]
     tail = f[min(f,key=len)]
-    for a,c in product(range(1,9),range(-8,9)):
+    for a,c in product(range(1,bound+1),range(-8,9)):
         if lead%a or (c and tail%c) or (not c and '' in f):
             continue
         for b in [None,*range(-8,9)]:
@@ -61,7 +61,7 @@ def combine(d, e):
         return integral(scale(s,k)),integral(scale(t,k)),k
 
 
-def characters(delta, d, x):
+def characters(delta, d, x, bound=8):
     """Reduce the discriminant to a small constant times a square modulo d."""
     _,r = divide(delta,d)
     if not r:
@@ -78,7 +78,7 @@ def characters(delta, d, x):
             continue
         # ratio = a*(b/l)^2
         n = ratio.numerator*ratio.denominator
-        for m in range(1,9):
+        for m in range(1,bound+1):
             b = isqrt(abs(n)//m)
             if m*b*b!=abs(n):
                 continue
@@ -93,15 +93,22 @@ def characters(delta, d, x):
             break
 
 
-def norm(poly, x, y, z):
-    """Complete both squares in A*y²+B*y*z+C*z²+D*y+E*z+F."""
+def coefficients(poly, x, y, z):
     parts = {t:{} for t in (y+y,''.join(sorted(y+z)),z+z,y,z,'')}
     for t,c in poly.items():
         key = t.replace(x,'')
         if key not in parts:
             return
         parts[key][x*t.count(x)] = c
-    A,B,C,D,E,F = parts.values()
+    return tuple(parts.values())
+
+
+def norm(poly, x, y, z):
+    """Complete both squares in A*y²+B*y*z+C*z²+D*y+E*z+F."""
+    parts = coefficients(poly,x,y,z)
+    if not parts:
+        return
+    A,B,C,D,E,F = parts
     delta = add(mul(B,B),mul(A,C),-4)
     if not A or not delta:
         return
@@ -129,10 +136,10 @@ def positive(d, x, delta, f):
         return dict(step=step,end=end,D=D,F=F)
 
 
-def obstruction(poly, vs, x, form, cache):
+def reductions(x, form, bound=8):
     delta,u,v,f,coeff = form
-    for factor,other in factors(f,x):
-        for a,l,r,h in characters(delta,factor,x):
+    for factor,other in factors(f,x,bound):
+        for a,l,r,h in characters(delta,factor,x,bound):
             w = scale(mul(r,other),l*l)
             comb = combine(factor,w)
             if not comb:
@@ -141,17 +148,24 @@ def obstruction(poly, vs, x, form, cache):
             test = norm_factor.exceptions(a,1,n,factor,w,x)
             if not test:
                 continue
-            for sign in ([1,-1] if a<0 else [1]):
-                d = scale(factor,sign)
-                pos = positive(d,x,delta,f) if a<0 else None
-                if a<0 and not pos:
-                    continue
-                hit = norm_factor.refinement(poly,vs,x,d,a,cache,limit=4096)
-                if hit and all(i in (1,2) for i,_ in hit[1]):
-                    return dict(x=x,a=a,g=1,k=n,d=d,e=scale(w,sign),pos=pos,
-                        delta=delta,u=u,v=v,coeff=coeff,other=scale(other,sign),
-                        l=l,r=r,h=scale(h,sign),s=scale(s,sign),t=scale(t,sign),
-                        primes=test[0],miss=test[1],tables=hit[0],cases=hit[1])
+            yield dict(x=x,a=a,g=1,k=n,d=factor,e=w,delta=delta,u=u,v=v,
+                       coeff=coeff,other=other,l=l,r=r,h=h,s=s,t=t,primes=test[0],miss=test[1])
+
+
+def obstruction(poly, vs, x, form, cache):
+    delta,_,_,f,_ = form
+    for p in reductions(x,form):
+        a = p['a']
+        for sign in ([1,-1] if a<0 else [1]):
+            d = scale(p['d'],sign)
+            pos = positive(d,x,delta,f) if a<0 else None
+            if a<0 and not pos:
+                continue
+            hit = norm_factor.refinement(poly,vs,x,d,a,cache,limit=4096)
+            if hit and all(i in (1,2) for i,_ in hit[1]):
+                for key in ('d','e','other','h','s','t'):
+                    p[key] = scale(p[key],sign)
+                return dict(p,pos=pos,tables=hit[0],cases=hit[1])
 
 
 def search(poly, vs):
@@ -164,15 +178,15 @@ def search(poly, vs):
                 return plan
 
 
-def discover(trees):
+def discover(trees, find=search, method='conic'):
     for tree in trees:
         binders = {}
         try:
             poly = jump.read_tree(tree,binders)
             if len(binders)!=3 or len(poly)>24 or '' not in poly or max(map(len,poly))>4:
                 continue
-            if plan:=search(poly,'abc'):
-                return dict(method='conic',poly=poly,variables='abc',args=list(binders),plan=plan)
+            if plan:=find(poly,'abc'):
+                return dict(method=method,poly=poly,variables='abc',args=list(binders),plan=plan)
         except ValueError:
             continue
 
@@ -197,17 +211,23 @@ def sign_proof(p):
             f'  nlinarith only [fac,pos,le,sq_nonneg ({u} : ℤ)]']
 
 
-def emit(poly, variables, p):
-    prop = f'∀ {" ".join(variables)} : ℤ, {exhaustive.equation(poly)} → False'
+def identities(p):
     a,l,k = p['a'],p['l'],p['k']
     d,e,u,v,D,c,r,h,s,t = (jump.expr(p[key]) for key in
                             ('d','other','u','v','delta','coeff','r','h','s','t'))
-    lines = [f'intro {" ".join(variables)} eq',f'let d : ℤ := {d}',
+    return [f'let d : ℤ := {d}',
              f'let e : ℤ := ({r})*{l}^2*({e})',
              f'have fac : d*({e})=({u})^2-({D})*({v})^2 := by',
              f'  dsimp [d]; linear_combination ({c})*eq',
              f'have red : {l}^2*({D})-({a})*({r})^2=d*({h}) := by dsimp [d]; ring',
              f'have comb : ({s})*d+({t})*e={k} := by dsimp [d,e]; ring']
+
+
+def emit(poly, variables, p):
+    prop = f'∀ {" ".join(variables)} : ℤ, {exhaustive.equation(poly)} → False'
+    a,l,r = p['a'],p['l'],jump.expr(p['r'])
+    d = jump.expr(p['d'])
+    lines = [f'intro {" ".join(variables)} eq',*identities(p)]
     lines += sign_proof(p)
     lines += norm_factor.exclusion(p)
     lines += norm_factor.table_proof(poly,variables,p,'d')

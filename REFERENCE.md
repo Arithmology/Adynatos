@@ -156,6 +156,14 @@ Discovery tries three variables, nonzero constant term, degree at most four and 
 
 The batch search can infer a common parameter and three affine factors from a ternary cubic, or eliminate variables from a small system and reapply existing proof rules. For checked partial reductions, use [reduce_claims.py](reduce_claims.py) with a JSON map of coefficient systems. Pass `--follow` with a fresh directory to search the remaining branches and recheck any resulting source theorem. See [the replay and limits](research/reductions/README.md).
 
+## Combining divisor obstructions
+
+The [last fallback](engine/divisor_cover.py) lets different divisors exclude different signs and residue classes. Alongside the norm identity above, a factor $d$ of $\Delta$ can give a square congruence $d\mid u^2-a(\ell r)^2$. If $\ell^2\mid d$, then $\ell\mid u$. An odd divisor of $|d|/\ell^2$ with Jacobi symbol $-1$ for $a$ would force an odd prime with that symbol to divide $r$. [Lean](lean/NormFactor.lean) checks the identity, the cancellation and the primes of $r$.
+
+For $6+x^2+x^3-y^2+xyz-z^2=0$, substituting $x=-2$ and $x=2$ gives $x+2\mid(y+z)^2-2$ and $x-2\mid(y-z)^2-18$. The equation forces $x\equiv2\pmod9$, so the second congruence reduces to $(x-2)/9\mid((y-z)/3)^2-2$. Modulo 16 the possible values of $x$ are $4,5,9,12,13$. The first divisor rules out $4,9$ and the reduced second divisor rules out $5,12,13$. In each case the odd part of the absolute divisor is $3$ or $5$ modulo eight.
+
+The search keeps the conic input limits and tries up to three linear divisors or one positive quadratic. It tests residues modulo eight or 16, optionally together with nine. It allows norm factors with leading coefficient through 16, $|a|\le16$ and square congruences with $\ell r\le32$. When the signs needed by two divisors differ between their roots, the search must exclude each remaining integer there by a sum of squares. An uncovered case leaves the claim open. [Tests](test_divisor_cover.py) include a solvable equation that preserves both congruences.
+
 ## A square and a cube
 
 The [cubic search](engine/cubic.py) tries both variable orders and scales the equation to $aw^2+b=4u^3$ with positive integers $a,b$, $u=x+r$ and $w=ky+mx+n$. The scale must be integral and $k$ is one or two.
