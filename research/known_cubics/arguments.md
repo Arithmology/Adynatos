@@ -36,6 +36,34 @@ The final coordinate is 1, so this gives an integral projective point at every f
 
 Recovering the affine chart with second coordinate $-1$ requires division by 3. This gives $(1/3,-1/3,1/3)$ and leaves the integer question undecided. The example challenges the uniform justification for Proposition 8.11. It supplies neither an integer solution for 71 nor a counterexample to the individual conclusions for 17 or 53. Keep those claims separate pending independent proofs. A new argument must preserve the information that the second coordinate can be normalized over the integers at every prime.
 
+### Where the invariant calculation breaks
+
+The problem occurs before the choice of affine chart. In [§4.3, p. 18](https://arxiv.org/pdf/2311.10008v4#page=18), the automorphism $r$ fixes $\omega$ and sends $\beta$ to $\omega^2\beta$, where $\omega$ is a primitive cube root of unity. [Table 2, p. 19](https://arxiv.org/pdf/2311.10008v4#page=19) includes the factor $r(\varepsilon)/\varepsilon$ in the calculation at 3. [Lemma 8.7](https://arxiv.org/pdf/2311.10008v4#page=32) selects $\varepsilon\in\mathbb Q(\beta)$ of norm $-5q$. The proof of [Proposition 8.8, p. 33](https://arxiv.org/pdf/2311.10008v4#page=33) treats this $\varepsilon$ as fixed by $r$.
+
+This is impossible for every prime $q$ in the family. Here $\beta^3=4/5$, so the three images of $\beta$ under $1,r,r^2$ are the roots of its irreducible cubic. Write $\varepsilon=x+y\beta+z\beta^2$ with rational coefficients. The three images of $\varepsilon$ then have sum $3x$ and product $-5q$. If $r$ fixed $\varepsilon$, the sum would give $\varepsilon=x$ and the product would give $x^3=-5q$. But the exponent of 5 in a rational cube is divisible by 3, while $5\nmid q$ gives exponent 1.
+
+[OrbitNorm.lean](OrbitNorm.lean) checks this implication for any prime with exponent one in the orbit product. [The validation export](validate.py) specializes it to 5. This identifies an invalid reason for dropping the factor. A nonidentity factor can still give a zero Hilbert symbol. Determining that symbol requires a separate calculation. Only the projective example above directly contradicts the stated total at 71.
+
+### Restoring the term at 3
+
+Use the paper's [equations (4.5) and (4.6)](https://arxiv.org/pdf/2311.10008v4#page=17) with $\lambda=1-\omega$. We report symbol values in **thirds**, modulo 3. Since $-1$ is a cube and $-2\equiv1+\lambda^2\bmod\lambda^3$, the symbol $(1+c\lambda+O(\lambda^2),2)$ has value $-c$.
+
+Choose the embedding with $\beta\in\mathbb Q_3$ as in Proposition 8.8. Put $b=2/\beta$, so $b^3=10$, $r(b)=\omega b$ and $b\equiv1\bmod3$. Take $\varepsilon=P(b)$ with $P(T)=-(5+2T+T^2)u(T)$ using the table below. The first factor has norm $-5$ and $u(b)$ has norm $q$. Thus each choice is integral of norm $-5q$ as required.
+
+Because $3$ is a unit times $\lambda^2$ and $P(1)$ is a unit at 3, the missing factor is
+
+$$\frac{P(\omega b)}{P(b)}\equiv 1-\lambda\,\frac{P'(1)}{P(1)}\pmod{\lambda^2}.$$
+
+Its symbol contributes $D=P'(1)/P(1)\bmod3$. At the point used in the paper, $h=(1-\omega\beta)/(1-\beta)\equiv1+\lambda\bmod\lambda^2$ since $\beta\equiv2\bmod3$. Hence $(h,2)=2$ in thirds. Retaining the other terms in [Propositions 8.8–8.9](https://arxiv.org/pdf/2311.10008v4#page=33) gives $D-2$ at 3, $1$ at 5 and zero elsewhere.
+
+| $q$ | $u(T)$ | $D$ in thirds | Total modulo one |
+|---:|---|---:|---:|
+| 17 | $3-T$ | 0 | $2/3$ |
+| 53 | $-3+2T$ | 0 | $2/3$ |
+| 71 | $-9+2T^2$ | 1 | $0$ |
+
+This recovers the obstruction at 17 and 53 under the paper's other formulas. At 71 the corrected total agrees with the rational projective point. This class therefore gives no contradiction there. The [validation](validate.py) checks the finite norm, derivative and total arithmetic. The local-field formula, the other places and the passage to the integral obstruction remain mathematical arguments outside Lean.
+
 ### Independent checks of the domain
 
 The following integer numerators and positive common denominators give rational solutions of all six affine equations. They can be checked by multiplying the equation through by the denominator cubed. In particular these cases cannot be excluded over the rationals. The row for $q=17$ also avoids reliance on the example in Remark 8.4, whose displayed projective tuple gives 4 on substitution into the homogeneous polynomial.

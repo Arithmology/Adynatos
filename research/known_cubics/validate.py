@@ -104,9 +104,26 @@ def run(out):
              '5,-3,-1,1,by decide⟩')
     cases['projective71'] = prop
     claims['projective71'] = ('Check.projective71',prop,proof)
+    # Algebraic premise used at 3 in Proposition 8.8. No local symbol is evaluated.
+    prop = ('∀ (K : Type) [Field K] [CharZero K] (q : ℕ), ¬ 5 ∣ q → '
+            '∀ (r : K →+* K) (ω b ε : K), ω^2 + ω + 1 = 0 → r ω = ω → '
+            'r b = ω^2 * b → ∀ x y z : ℚ, ε = OrbitNorm.eval x y z b → '
+            'ε * r ε * r (r ε) = -(5 * (q : K)) → r ε ≠ ε')
+    proof = ('intro K _ _ q hq r ω b ε hw fix move x y z repr prod\n  '
+             'exact OrbitNorm.moved 5 q (by decide) hq r ω b ε hw fix move x y z repr '
+             '(by simpa using prod)')
+    cases['orbit'] = prop
+    claims['orbit'] = ('Check.orbit',prop,proof)
+    # Finite input to the local-symbol formula and totals in thirds.
+    prop = ('OrbitNorm.row 17 3 (-1) 0 0 2 = true ∧ '
+            'OrbitNorm.row 53 (-3) 2 0 0 2 = true ∧ '
+            'OrbitNorm.row 71 (-9) 0 2 1 0 = true')
+    cases['digits'] = prop
+    claims['digits'] = ('Check.digits',prop,'decide +kernel')
     libs = {m:ROOT/'lean'/(m+'.lean') for m in ['CubicImage','LiftDigits','CubicLift']}
     libs.update({m:ROOT/'pilots/three_cubes/verified'/(m+'.lean') for m in ['Links','LocalForms']})
     libs['LocalCubes'] = HERE/'LocalCubes.lean'
+    libs['OrbitNorm'] = HERE/'OrbitNorm.lean'
     return certify({name:cases[name] for name in claims},out,libs,claims,{})
 
 

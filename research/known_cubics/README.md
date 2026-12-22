@@ -36,7 +36,7 @@ These weighted equations change the coefficients in the sum of three cubes. In e
 | Inputs | Equation | Reference and scope |
 |---|---|---|
 | equalA–C | $a(x^3+y^3)-2bz^3=b$ | [Lyczak, Mitankin and Uppal, §6, (6.1)](https://arxiv.org/pdf/2311.10008#page=22) with $(a,b)=(17,11),(17,29),(53,11)$. Each pair is coprime, congruent to $(17,11)$ modulo 18 and has all prime factors congruent to 5 modulo 6. |
-| primeA–C | $125x^3+5qy^3+4qz^3=2$ | [Proposition 8.11](https://arxiv.org/pdf/2311.10008v4#page=34) claims impossibility for $q=17,53,71$. The projective obstruction it invokes fails as stated at 71. |
+| primeA–C | $125x^3+5qy^3+4qz^3=2$ | [Proposition 8.11](https://arxiv.org/pdf/2311.10008v4#page=34) claims impossibility for $q=17,53,71$. A [fixedness assumption](arguments.md#where-the-invariant-calculation-breaks) fails for all three. [Restoring the term](arguments.md#restoring-the-term-at-3) recovers the obstruction for 17 and 53 under the other local formulas. It cancels at 71. |
 | casselsGuy | $5x^3+9y^3+10z^3=12$ | An integer triple would give the rational projective point $[x:y:z:-1]$ on the [Cassels–Guy surface](https://arxiv.org/pdf/1409.8423#page=1). |
 
 The first two groups have rational points. In the last group the projective surface has no rational point. Projective local solubility by itself would not certify local **integral** solubility on that chart.
@@ -60,7 +60,7 @@ lake env python3 -BS theorems.py --depth 3 --cases research/known_cubics/cases.j
 lake env python3 -BS recheck.py "$out/benchmark"
 lake env python3 -BS theorems.py --depth 6 --cases research/known_cubics/cases.json --out "$out/deeper"
 lake env python3 -BS recheck.py "$out/deeper"
-lake build Mathlib.Combinatorics.Additive.CauchyDavenport
+lake build Mathlib.Combinatorics.Additive.CauchyDavenport Mathlib.NumberTheory.Padics.PadicVal.Basic
 lake env python3 -BS research/known_cubics/validate.py --out "$out/validation"
 lake env python3 -BS recheck.py "$out/validation"
 python3 -BS research/known_cubics/characters.py
@@ -71,4 +71,4 @@ lake env python3 -BS research/known_cubics/coverage.py --out "$out/coverage"
 lake env python3 -BS recheck.py "$out/coverage"
 ~~~
 
-The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared and one projective check at 71. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five conditional theorems. Only the original search contributes to the score.
+The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five conditional theorems. Only the original search contributes to the score.
