@@ -49,6 +49,39 @@ theorem inverse {G : Type*} [Group G] [Finite G] (S : Submonoid G)
     rw [← pow_succ, Nat.sub_add_cancel nz, pow_orderOf_eq_one, mul_inv_cancel]
   exact he ▸ S.pow_mem hx _
 
+/-- The witness may encode auxiliary generators. Their existence and
+uniqueness need not be assumed for arbitrary ideals. -/
+def Represents (zero : I₀ → Prop) (B : ℕ) : Prop :=
+  ∀ P : I₀, (P : Ideal (𝓞 K)).IsPrime → absNorm (P : Ideal (𝓞 K)) ≤ B →
+    ∃ J, zero J ∧ (ClassGroup.mk0 J = ClassGroup.mk0 P ∨
+      ClassGroup.mk0 J = (ClassGroup.mk0 P)⁻¹)
+
+/-- Multiply the given witness by a zero-valued witness of the inverse
+class. The product is principal, so no nonzero value is possible. -/
+theorem vanishRelation {A : Type*} [AddMonoid A] (R : I₀ → A → Prop)
+    (one : R 1 0) (mul : ∀ {I J a b}, R I a → R J b → R (I*J) (a+b))
+    (principal : ∀ {I a}, R I a → ClassGroup.mk0 I = 1 → a = 0)
+    {B : ℕ} (bound : minkowskiNormBound K < (B : ℝ) + 1)
+    (small : Represents (fun J => R J 0) B)
+    {I : I₀} {a : A} (h : R I a) : a = 0 := by
+  let Z : Submonoid I₀ :=
+    { carrier := {J | R J 0}
+      one_mem' := one
+      mul_mem' := fun hx hy => by
+        have h := mul (a := 0) (b := 0) hx hy
+        rw [add_zero] at h
+        exact h }
+  let S := Z.map ClassGroup.mk0
+  have ok : (ClassGroup.mk0 I)⁻¹ ∈ S := by
+    apply generate S bound
+    intro P hp hP
+    obtain ⟨J, zero, eq|eq⟩ := small P hp hP
+    · exact Submonoid.mem_map.mpr ⟨J, zero, eq⟩
+    · exact inverse S (Submonoid.mem_map.mpr ⟨J, zero, eq⟩)
+  obtain ⟨J, hJ, eq⟩ := Submonoid.mem_map.mp ok
+  have hz : R J 0 := hJ
+  simpa only [add_zero] using principal (mul h hz) (by rw [map_mul, eq, mul_inv_cancel])
+
 /-- Even a prime outside the domain needs a witness for its class or inverse class. -/
 def Covers {A : Type*} [Zero A] (D : Submonoid I₀) (χ : I₀ → A) (B : ℕ) : Prop :=
   ∀ P : I₀, (P : Ideal (𝓞 K)).IsPrime → absNorm (P : Ideal (𝓞 K)) ≤ B →
@@ -63,24 +96,16 @@ theorem vanish {A : Type*} [AddMonoid A] (D : Submonoid I₀) (χ : I₀ → A)
     {B : ℕ} (bound : minkowskiNormBound K < (B : ℝ) + 1)
     (small : Covers D χ B)
     (I : I₀) (good : I ∈ D) : χ I = 0 := by
-  let Z : Submonoid I₀ :=
-    { carrier := {J | J ∈ D ∧ χ J = 0}
-      one_mem' := ⟨D.one_mem, principal _ D.one_mem (map_one _)⟩
-      mul_mem' := by
-        intro a b ha hb
-        exact ⟨D.mul_mem ha.1 hb.1, by rw [add a ha.1 b hb.1, ha.2, hb.2, zero_add]⟩ }
-  let S := Z.map ClassGroup.mk0
-  have ok : (ClassGroup.mk0 I)⁻¹ ∈ S := by
-    apply generate S bound
-    intro P hp hP
-    obtain ⟨J, dom, zero, eq|eq⟩ := small P hp hP
-    · exact Submonoid.mem_map.mpr ⟨J, ⟨dom, zero⟩, eq⟩
-    · exact inverse S (Submonoid.mem_map.mpr ⟨J, ⟨dom, zero⟩, eq⟩)
-  obtain ⟨J, hJ, eq⟩ := Submonoid.mem_map.mp ok
-  have dom : J ∈ D := hJ.1
-  have zero : χ J = 0 := hJ.2
-  have z := principal (I*J) (D.mul_mem good dom) (by rw [map_mul, eq, mul_inv_cancel])
-  rwa [add I good J dom, zero, add_zero] at z
+  let R (J : I₀) (a : A) := J ∈ D ∧ χ J = a
+  refine vanishRelation R ⟨D.one_mem, principal _ D.one_mem (map_one _)⟩ ?_ ?_ bound ?_
+    (I := I) ⟨good,rfl⟩
+  · intro J L a b hj hl
+    exact ⟨D.mul_mem hj.1 hl.1, by rw [add J hj.1 L hl.1, hj.2, hl.2]⟩
+  · intro J a h hc
+    exact h.2.symm.trans (principal _ h.1 hc)
+  · intro P hp hP
+    obtain ⟨J,dom,zero,eq⟩ := small P hp hP
+    exact ⟨J,⟨dom,zero⟩,eq⟩
 
 open scoped Real
 open Module NumberField.InfinitePlace

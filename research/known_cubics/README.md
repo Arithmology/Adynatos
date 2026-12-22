@@ -21,13 +21,26 @@ The three equal-coefficient equations and two mixed products pass every modulus.
 
 [The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. One adjugate must be primitive. Without this guard, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
 
-* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. The field-specific steps remain a written argument.
+* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. It still needs the field construction and size bound, the small ideal representatives and a simultaneous lift.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
 * **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
 
 [ClassCoverage.lean](../../lean/ClassCoverage.lean) proves a general step for any number field. An additive character on a multiplicative domain of nonzero ideals vanishes throughout the domain if it vanishes on the principal ideals there and every prime ideal up to the Minkowski bound has a zero-valued representative of its class or inverse class. This includes primes outside the domain. The proof uses a small ideal in each class and factors it. Multiplying an arbitrary admissible ideal by a zero-valued representative of its inverse class then gives a principal ideal in the domain.
 
 [The generator](../../engine/class_coverage.py) takes the degree, number of complex pairs and an upper bound on the absolute discriminant. It uses integer arithmetic to choose a cutoff. Lean verifies a strict upper bound one greater than this cutoff. The five [applications](coverage.py) give 2, 4 and 8 for the cubic fields and 599 and 388 for the degree-nine fields, **conditional on the supplied field data**. The prime-ideal witnesses, character laws and vanishing on principal ideals remain explicit hypotheses. A table of roots modulo rational primes alone does not establish these hypotheses. These auxiliary statements do not change the search score.
+
+## Local norm certificates
+
+[The search](../../engine/norm_exclusion.py) takes $T^3-sT^2+tT-u$ and a target $n$. It looks for a prime at which the norm of $a+bT+cT^2$ cannot equal $d^3 n$ for any integers $a,b,c$ and **any nonzero** $d$. [Lean](../../lean/LocalNorm.lean) cancels common factors of the prime before reducing the norm. This matters when $d$ is divisible by the test prime.
+
+* For $T^3-7$ and $n=2$, the norm would force $2^2=1$ modulo 7.
+* For $T^3+3T^2-3$ and $n=2$, the first digit permits 2. A second digit would force $2^2=1$ modulo 9. This fails as a general rule without the coefficient conditions. For $T^3-3$, the norm of $1+T$ is 4 and its square is 7 modulo 9.
+
+[The index search](../../engine/cubic_index.py) changes generators separately at primes whose squares divide the discriminant. [Lean](../../lean/CubicIndex.lean) checks that the prime list is complete, the new generators meet the Eisenstein conditions and the coordinate changes are invertible at those primes. Failure to find a certificate gives no conclusion.
+
+For 17 and 53, [the application](IdealProjection.lean) combines the two residue calculations with a [relation on ideals](../../lean/OrderProjection.lean). A witness consists of two generators for the relative norms of **the same ideal**. On a principal ideal each generator differs from an element norm by a unit. Squaring brings those units into the orders used by the characters. Doubling a character value in $\mathbb Z/3$ is injective, so each value is zero. No choice of generators for all ideals is assumed.
+
+The two original equations each imply a precise disjunction given the tower and size bound. Either the required simultaneous lift fails or some small prime ideal lacks a zero-valued representative of its class or inverse class. Neither alternative has yet been excluded. For 71 the character sum is already zero. The [replay](local_norm.py) reports all three separately from the benchmark.
 
 ## The seven closest comparisons
 
@@ -69,6 +82,9 @@ lake env python3 -BS recheck.py "$out/paired"
 lake build Mathlib.NumberTheory.NumberField.ClassNumber Mathlib.Analysis.Real.Pi.Bounds
 lake env python3 -BS research/known_cubics/coverage.py --out "$out/coverage"
 lake env python3 -BS recheck.py "$out/coverage"
+lake build Mathlib.NumberTheory.NumberField.Norm Mathlib.RingTheory.Ideal.Norm.RelNorm
+lake env python3 -BS research/known_cubics/local_norm.py --out "$out/local-norm"
+lake env python3 -BS recheck.py "$out/local-norm"
 ~~~
 
 The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five conditional theorems. Only the original search contributes to the score.
