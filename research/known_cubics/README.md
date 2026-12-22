@@ -19,9 +19,9 @@ The three equal-coefficient equations and two mixed products pass every modulus.
 
 ## What the remaining cases taught us
 
-[The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. One adjugate must be primitive. Without this guard, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
+[The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. The general transfer assumes one primitive adjugate. Without this guard or a separate argument, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
 
-* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), the [size certificate](Grid.lean) gives a strict bound below 600. Two obligations remain. Construct the linked tower and supply representatives for the small prime ideal classes.
+* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), the [size certificate](Grid.lean) gives a strict bound below 600. The [prime-power transfer](Outside.lean) handles all small prime ideal classes away from 3 and 5. Constructing the linked tower and handling the classes above 3 and 5 remain open in Lean.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
 * **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
 
@@ -64,7 +64,15 @@ The evaluation at the requested root determines a prime ideal of norm $p$. Take 
 
 [The replacement theorem](../../lean/IntegralStep.lean) lets an integral vector replace one basis element if the coefficient in the replaced direction is $1/q$. This divides the absolute discriminant by $q^2$. The [application](Grid.lean) uses four specified vectors with $q=3$. Their integrality and their coordinates **in each successive basis** are checked separately. For the last vector it suffices to prove its cube integral. This reduces the discriminant bound to $243000^2$ and the cutoff to 599. The proof does not require the enlarged basis to generate the full ring of integers.
 
-The [latest replay](tower.py) has two outstanding requirements for 17 and 53. Construct the indicated tower with the specified embeddings. Then, for each prime ideal of absolute norm at most 599 in that same field, exhibit a zero-valued representative of its class or inverse class. A list of roots modulo rational primes alone does not provide these witnesses. The four replacement vectors are supplied in the application. Automatic discovery of those vectors is separate work.
+The four replacement vectors are supplied in the application. Automatic discovery of those vectors is separate work.
+
+## Passing from primes to prime powers
+
+[The transfer for prime powers](../../lean/PairedNorm.lean) gives a sufficient condition for dropping primitivity. At a fixed prime $p$, suppose that for each root we have a lift of norm $p$ with the same character value $u$. Every element of norm $p^r$ then has value $ru$. A linear factor contributes $u$, its complementary quadratic contributes $-u=2u$ in the character group, and a scalar contributes zero while taking out three powers. The final unit contributes zero. If neither polynomial has a root, only scalars and units can occur. For $r=1$ the norm alone implies primitivity.
+
+[The projection argument](../../lean/Projected.lean) applies this rule to two relative ideal norms. They have the same absolute norm. A generator can be moved into the required order when the adjustment preserves its norm. The proof checks equality of the resulting ideals.
+
+The [latest replay](tower.py) checks the finite root pairs up to 599. Higher powers require an extra check only at primes with $p^2$ in range. For 2, 11, 17 and 23 each polynomial has one root. For 7, 13 and 19 neither has a root. [The resulting proof](Outside.lean) gives zero for every required class away from 3 and 5 under the field hypotheses. The two remaining obligations for 17 and 53 are the linked field construction and zero-valued representatives of the classes above 3 and 5 or their inverse classes. The bound applies only to ideal norms.
 
 ## The seven closest comparisons
 

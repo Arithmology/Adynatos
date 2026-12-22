@@ -1,6 +1,6 @@
 # From prime pairs to all primes
 
-**Scope.** This is a proposed mathematical proof for the targets with $q=17,53$. It is independent of the disputed projective corollary. The implication from an integer solution to an exceptional prime, the character rules and the finite prime check are separate Lean statements. The [general ideal-class argument](../../lean/ClassCoverage.lean) and [conditional numerical bounds](coverage.py) are formalized. [The principal-ideal step](IdealProjection.lean) is checked for integral ideals with specified projected generators, conditional on the displayed bases. The [common-prime step](Joint.lean) bypasses a simultaneous lift of the initial candidate by pairing generators one prime at a time. The [independent generator claims](SingleFields.lean) are proved from the displayed bases. The [bound below 600](Grid.lean) is checked for any such linked tower. Constructing the tower and providing the bounded ideal witnesses remain open in Lean.
+**Scope.** This is a proposed mathematical proof for the targets with $q=17,53$. It is independent of the disputed projective corollary. The implication from an integer solution to an exceptional prime, the character rules and the finite prime check are separate Lean statements. The [general ideal-class argument](../../lean/ClassCoverage.lean) and [conditional numerical bounds](coverage.py) are formalized. [The principal-ideal step](IdealProjection.lean) is checked for integral ideals with specified projected generators, conditional on the displayed bases. The [common-prime step](Joint.lean) bypasses a simultaneous lift of the initial candidate by pairing generators one prime at a time. The [independent generator claims](SingleFields.lean) are proved from the displayed bases. The [bound below 600](Grid.lean) is checked for any such linked tower. The [prime-power argument](Outside.lean) supplies the bounded ideal witnesses outside 3 and 5. Constructing the tower and providing the remaining witnesses above 3 and 5 remain open in Lean.
 
 ## Statement
 
@@ -87,6 +87,8 @@ It suffices, then, to kill $H$ on prime ideals away from 15 of norm at most 599.
 
 ## From the finite check to all root pairs
 
+The formal proof avoids a classification of residue degrees. The [prime-power theorem](../../lean/PairedNorm.lean) uses primitivity at norm $p$ and a common character value for chosen lifts at higher powers. [Outside.lean](Outside.lean) checks that the paired table suffices at every prime whose square lies in range. The following is the original residue-degree argument.
+
 The [finite certificate](paired.py) checks 102 first roots, 63 second roots where a first root exists, and all 75 required pairings for $p\le599$, $p\nmid15$. Each lift has norm $p$ and evaluates to zero at its root, hence generates the corresponding degree-one prime ideal. For an ideal above $p$ in $F$ write $r$ for its absolute residue degree. If the projected prime has residue degree $f$, the relative ideal norm is that prime raised to $r/f$.
 
 * At 2 the unique primes in the two subfields have degree one. Both projected characters are multiplied by $r$ and the table gives cancellation.
@@ -98,4 +100,4 @@ This proves vanishing on a set of ideal classes generating the whole class group
 
 Finally take any $p\nmid15$. For $p>599$, any pair of roots gives a degree-one prime in $F$ by the same tensor description. Its norms to the two subfields are exactly the specified linear primes. Choose generators of norm $p$, adjusting the $L$ generator by $\eta$ to lie in $R$ if necessary and the signs by $-1$. Their characters cancel. For each fixed first root the generator can be chosen once because units have zero character. If no second root exists, the first generator still exists by class number one of $K$. The finite check covers all smaller primes. This is the required compatibility.
 
-**Remaining verification work.** The common prime and its two ideal projections are checked for all primes above 5 under the stated hypotheses. The bounded class representatives still require ideal witnesses, including the classes above 3 and 5. The benchmark requires a closed proof of the original integer statement.
+**Remaining verification work.** The common prime and its two ideal projections are checked for all primes above 5 under the stated hypotheses. The outstanding bounded class witnesses are precisely those above 3 and 5. The linked tower itself still needs to be constructed. The benchmark requires a closed proof of the original integer statement.

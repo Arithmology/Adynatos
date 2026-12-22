@@ -1,6 +1,7 @@
 import PureRing
 
-/-! Equal norms in two cubic orders. The first adjugate must be primitive.
+/-! Equal norms in two cubic orders. The general transfer requires a primitive
+first adjugate. For prime powers, aligned characters can replace primitivity.
 The second element can contain scalar factors and quadratic factors.
 The only requirement on local lifts is at primes dividing the shared norm. -/
 namespace Adynatos.Pure
@@ -138,6 +139,93 @@ termination_by (N d x).natAbs
 decreasing_by
   rw [ne,Int.natAbs_mul,Int.natAbs_pow,Int.natAbs_natCast]
   exact lt_mul_of_one_lt_left (Int.natAbs_pos.mpr na) (one_lt_pow₀ hp.one_lt pos.ne')
+
+variable {r : ℕ}
+
+lemma simpleOfPrime (hp : p.Prime) (nx : N d x = p) : Simple d x := by
+  intro q hq z
+  obtain ⟨b,hb⟩ := extract z
+  have dv : (q:ℤ)^3 ∣ (p:ℤ)^2 := by
+    rw [← nx,← normAdj,hb,normSc]
+    exact dvd_mul_right _ _
+  have div : q^3 ∣ p^2 := by exact_mod_cast dv
+  have eq := (Nat.prime_dvd_prime_iff_eq hq hp).mp
+    (hq.dvd_of_dvd_pow (dvd_trans (dvd_pow_self _ (by decide : 3 ≠ 0)) div))
+  subst q
+  exact (by decide : ¬3 ≤ 2) ((Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp div)
+
+/-- The character of a norm-p lift can determine the character at all powers,
+even when the adjugate is imprimitive. -/
+def Slope (d : ℤ) (f : T ℤ → ZMod 3) (p : ℕ) (u : ZMod 3) : Prop :=
+  ∀ s : ZMod p, s^3 = d → ∃ v, N d v = p ∧ ev (red p v) s = 0 ∧ f v = u
+
+theorem onPowers {r : ℕ} {x : T ℤ} (hp : p.Prime) (F : Rules d h f) {u : ZMod 3}
+    (lift : Slope d f p u) (cop : IsCoprime (N d x) h)
+    (nx : N d x = (p:ℤ)^r) : f x = (r:ZMod 3)*u := by
+  by_cases z : r = 0
+  · subst r
+    rw [F.unit _ (by simp [nx])]
+    simp
+  have dv : (p:ℤ) ∣ N d x := by rw [nx];exact dvd_pow_self _ z
+  obtain ⟨k,v,b,pos,eq,nv,hv⟩ := rightPower (f:=fun _ => -u) (w:=emb 0) hp F cop dv
+    (fun s hs => by
+      obtain ⟨t,nt,ht,ft⟩ := lift s hs
+      exact ⟨t,nt,ht,by rw [ft,neg_add_cancel]⟩)
+  have he : (p:ℤ)^k * N d b = (p:ℤ)^r := by rw [← nx,eq,mulNorm,nv]
+  have div : (p:ℤ)^k ∣ (p:ℤ)^r := ⟨_,he.symm⟩
+  have le : k ≤ r := (Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp (by exact_mod_cast div)
+  have nb : N d b = (p:ℤ)^(r-k) := by
+    apply mul_left_cancel₀ (pow_ne_zero k (Int.natCast_ne_zero.mpr hp.ne_zero))
+    rw [he,← pow_add,Nat.add_sub_of_le le]
+  have cb := cop.of_isCoprime_of_dvd_left
+    (show N d b ∣ N d x by rw [eq,mulNorm];exact dvd_mul_left _ _)
+  have ih := onPowers hp F lift cb nb
+  rw [eq,F.product _ _ (by rw [← eq];exact cop),ih,Nat.cast_sub le]
+  linear_combination hv
+termination_by r
+decreasing_by omega
+
+def Aligned (d e : ℤ) (f g : T ℤ → ZMod 3) (p : ℕ) : Prop :=
+  ∃ u, Slope d f p u ∧ Slope e g p (-u)
+
+theorem powerTransfer (hp : p.Prime) (pos : 0 < r)
+    (F : Rules d h f) (G : Rules e h g)
+    (cop : IsCoprime (N d x) h) (nx : N d x = (p:ℤ)^r) (eq : N d x = N e y)
+    (pair : Compatible d e f g p) (higher : 2 ≤ r → Aligned d e f g p) :
+    f x + g y = 0 := by
+  by_cases small : r = 1
+  · rw [small,pow_one] at nx
+    apply transfer F G (by rw [nx];exact Int.natCast_ne_zero.mpr hp.ne_zero)
+      cop (simpleOfPrime hp nx) eq
+    intro q hq div
+    rw [nx] at div
+    have := (Nat.prime_dvd_prime_iff_eq hq hp).mp (by exact_mod_cast div)
+    rwa [this]
+  obtain ⟨u,l,r'⟩ := higher (by omega)
+  rw [onPowers hp F l cop nx,onPowers hp G r' (eq ▸ cop) (eq.symm.trans nx)]
+  ring
+
+/-- A sufficient test at primes whose squares are still in range.
+The test allows two empty lists because scalar factors and units have value zero. -/
+abbrev RootShape (d e : ℤ) (p : ℕ) : Prop :=
+  ((∀ s : ZMod p, s^3 ≠ d) ∧ (∀ t : ZMod p, t^3 ≠ e)) ∨
+      ((∃ s : ZMod p, ∀ t : ZMod p, t^3 = d ↔ t = s) ∧
+       (∃ s : ZMod p, ∀ t : ZMod p, t^3 = e ↔ t = s))
+
+theorem alignedOfRoots {p : ℕ} {d e : ℤ} {f g : T ℤ → ZMod 3}
+    (pair : Compatible d e f g p)
+    (test : RootShape d e p) : Aligned d e f g p := by
+  rcases test with ⟨le,ri⟩|⟨⟨s,hs⟩,⟨t,ht⟩⟩
+  · exact ⟨0,fun u hu => (le u hu).elim,fun u hu => (ri u hu).elim⟩
+  obtain ⟨x,nx,ex,rest⟩ := pair s ((hs s).mpr rfl)
+  obtain ⟨y,ny,ey,z⟩ := rest t ((ht t).mpr rfl)
+  refine ⟨f x,?_,?_⟩
+  · intro u hu
+    rw [(hs u).mp hu]
+    exact ⟨x,nx,ex,rfl⟩
+  · intro u hu
+    rw [(ht u).mp hu]
+    exact ⟨y,ny,ey,by linear_combination z⟩
 
 end Adynatos.Pure
 

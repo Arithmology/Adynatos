@@ -1,4 +1,4 @@
-"""Numerical boundaries and theorem scopes for product and enlarged lattices."""
+"""Numerical boundaries and prime-power coverage in linked towers."""
 import json
 from math import factorial
 from pathlib import Path
@@ -9,6 +9,7 @@ import unittest
 from research.known_cubics import tower
 from class_coverage import cutoff
 from leanpipe import tool_env
+from pure_order import primes
 from tower_bounds import bound, claim
 from recheck import recheck
 
@@ -43,13 +44,29 @@ class TowerBounds(unittest.TestCase):
         for tag in ('primeA','primeB'):
             prop = roots[tag+'TowerReduction'][1]
             self.assertTrue(prop.endswith(cases[tag]))
-            for condition in ['Linked E','covered E 599']:
+            for condition in ['Linked E','exceptionalClasses E']:
                 self.assertIn(condition,prop)
+            self.assertNotIn('covered E 599',prop)
             self.assertNotIn('minkowskiNormBound',prop)
             self.assertNotIn('Single',prop)
         self.assertIn('minkowskiNormBound',roots['size'][1])
         self.assertNotIn('primeCTowerReduction',roots)
         self.assertIn('primeCSilent',roots)
+
+        self.assertIn('exceptionalClasses E → Check.Principal.covered E 599',roots['coverage'][1])
+        ordinary = roots['ordinary'][1]
+        self.assertIn('p^r ≤ 599 → ¬p ∣ 15 → Check.Principal.marked E I 0',ordinary)
+        self.assertNotIn('exceptionalClasses',ordinary)
+
+    def test_repeated_primes(self):
+        def counts(p,d=2,e=10):
+            return tuple(sum((t**3-a)%p==0 for t in range(p)) for a in (d,e))
+        repeated = {p:counts(p) for p in primes(599) if p*p<=599 and 15%p}
+        self.assertEqual(repeated,{2:(1,1),7:(0,0),11:(1,1),13:(0,0),
+                                   17:(1,1),19:(0,0),23:(1,1)})
+        # A check for all primes would fail, even though first powers are covered.
+        self.assertNotIn(counts(31),[(1,1),(0,0)])
+        self.assertEqual(counts(7,2,7),(0,1))
 
     @unittest.skipUnless(all(shutil.which(x,path=tool_env()['PATH']) for x in
                              ('lean','leanexport','nanoda_bin')), 'Lean and Nanoda required')
@@ -58,5 +75,5 @@ class TowerBounds(unittest.TestCase):
             out = Path(tmp)/'proofs'
             audit = tower.run(out)
             self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
-            self.assertEqual(len(audit['results']),7)
+            self.assertEqual(len(audit['results']),9)
             recheck(out,quiet=True)

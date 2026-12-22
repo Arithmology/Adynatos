@@ -44,31 +44,18 @@ private theorem guards {p : ℕ} [Fact p.Prime] (lt : 5 < p) :
   rw [show (10:ℤ) = 2*5 by decide,Int.cast_mul,Int.cast_ofNat,Int.cast_ofNat]
   exact mul_ne_zero two five
 
-theorem singleLeft (B : CubicBasis ℚ K 0 0 2) (a : 𝓞 K) (ha : (a:K) = B.basis 1) :
-    Single 2 := by
-  intro p hp lt
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨g,nz,_⟩ := guards lt
+theorem adjustLeft (B : CubicBasis ℚ K 0 0 2) (a : 𝓞 K) (ha : (a:K) = B.basis 1)
+    (n : ℕ) : Adjusts a 2 n := by
   let D : CubicBasis ℚ K ((0:ℤ):ℚ) ((0:ℤ):ℚ) ((2:ℤ):ℚ) :=
     ⟨B.basis,B.one,B.square,by simpa using B.rel⟩
-  refine generatorsOfPrincipal ⟨B.basis,B.one,B.square,by simpa using B.rel⟩ a ha
-    (principalLeft B a ha) ?_ g nz
   intro x _
   obtain ⟨z,hz⟩ := fromBasis D a ha cubicIndex_0_0_2 x
   exact ⟨z,by rw [hz],by rw [← normLeft B a ha,hz]⟩
 
-theorem singleRight (B : CubicBasis ℚ K 1 (-3) 3) (w : 𝓞 K) (hw : (w:K) = B.basis 1) :
-    Single 10 := by
-  intro p hp lt
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨g,_,nz⟩ := guards lt
-  obtain ⟨C,hb⟩ := rightBasis B w hw
-  refine generatorsOfPrincipal C _ hb (principalRight B w hw) ?_ g nz
+theorem adjustRight (B : CubicBasis ℚ K 1 (-3) 3) (w : 𝓞 K) (hw : (w:K) = B.basis 1)
+    (p : ℕ) (cop : ¬3 ∣ p) : Adjusts (w^2-w-2) 10 p := by
   let D : CubicBasis ℚ K ((1:ℤ):ℚ) (((-3):ℤ):ℚ) ((3:ℤ):ℚ) :=
     ⟨B.basis,B.one,B.square,by simpa using B.rel⟩
-  have cop : ¬3 ∣ p := by
-    intro h
-    rcases (Nat.dvd_prime hp).mp h with h|h <;> omega
   have eq : evaluate w ⟨-2,-1,1⟩ = w^2-w-2 := by simp [evaluate];ring
   rw [← eq]
   refine adjustOrder_1_m3_3_m2_m1_1 K w ?_ (fromBasis D w hw cubicIndex_1_m3_3)
@@ -81,5 +68,27 @@ theorem singleRight (B : CubicBasis ℚ K 1 (-3) 3) (w : 𝓞 K) (hw : (w:K) = B
     unfold form
     push_cast
     norm_num
+
+theorem singleLeft (B : CubicBasis ℚ K 0 0 2) (a : 𝓞 K) (ha : (a:K) = B.basis 1) :
+    Single 2 := by
+  intro p hp lt
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨g,nz,_⟩ := guards lt
+  let D : CubicBasis ℚ K ((0:ℤ):ℚ) ((0:ℤ):ℚ) ((2:ℤ):ℚ) :=
+    ⟨B.basis,B.one,B.square,by simpa using B.rel⟩
+  refine generatorsOfPrincipal D a ha
+    (principalLeft B a ha) ?_ g nz
+  exact adjustLeft B a ha p
+
+theorem singleRight (B : CubicBasis ℚ K 1 (-3) 3) (w : 𝓞 K) (hw : (w:K) = B.basis 1) :
+    Single 10 := by
+  intro p hp lt
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨g,_,nz⟩ := guards lt
+  obtain ⟨C,hb⟩ := rightBasis B w hw
+  refine generatorsOfPrincipal C _ hb (principalRight B w hw) ?_ g nz
+  apply adjustRight B w hw p
+  intro h
+  rcases (Nat.dvd_prime hp).mp h with h|h <;> omega
 
 end Check.Principal
