@@ -36,7 +36,7 @@ The field diagram, four basis improvements and strategy for the exceptional prim
 
 * **17 and 53.** [The ideal-class proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), the [size certificate](Grid.lean) gives a strict bound below 600. The [prime-power transfer](Outside.lean) handles all small prime ideal classes away from 3 and 5. The [exceptional witnesses](Exceptional.lean) cover 3 and 5. The [field construction](LinkedFields.lean) discharges the last hypothesis.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
-* **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
+* **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite character checks for this specialization use exact Python arithmetic. [One class calculation](CasselsSeven.lean) for the primes over 7 is formalized.
 
 [ClassCoverage.lean](../../lean/ClassCoverage.lean) proves a general step for any number field. An additive character on a multiplicative domain of nonzero ideals vanishes throughout the domain if it vanishes on the principal ideals there and every prime ideal up to the Minkowski bound has a zero-valued representative of its class or inverse class. This includes primes outside the domain. The proof uses a small ideal in each class and factors it. Multiplying an arbitrary admissible ideal by a zero-valued representative of its inverse class then gives a principal ideal in the domain.
 
@@ -148,9 +148,9 @@ python3 -BS research/known_cubics/characters.py
 lake env python3 -BS research/known_cubics/paired.py --out "$out/paired"
 lake env python3 -BS recheck.py "$out/paired"
 lake build Mathlib.NumberTheory.NumberField.ClassNumber Mathlib.Analysis.Real.Pi.Bounds
+lake build Mathlib.NumberTheory.NumberField.Norm Mathlib.RingTheory.Ideal.Norm.RelNorm
 lake env python3 -BS research/known_cubics/coverage.py --out "$out/coverage"
 lake env python3 -BS recheck.py "$out/coverage"
-lake build Mathlib.NumberTheory.NumberField.Norm Mathlib.RingTheory.Ideal.Norm.RelNorm
 lake env python3 -BS research/known_cubics/local_norm.py --out "$out/local-norm"
 lake env python3 -BS recheck.py "$out/local-norm"
 lake build Mathlib.RingTheory.IsAdjoinRoot
@@ -163,4 +163,4 @@ lake env python3 -BS research/known_cubics/tower.py --out "$out/tower"
 lake env python3 -BS recheck.py "$out/tower"
 ~~~
 
-The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The earlier coverage audit checks five conditional theorems. The final tower audit has ten roots, including the two original integer exclusions. The automated score and the assisted score are separate.
+The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five bounds and a conditional theorem on primes over 7 for Cassels–Guy. The final tower audit has ten roots, including the two original integer exclusions. The automated score and the assisted score are separate.
