@@ -271,6 +271,10 @@ The [cube descent](#descent-on-sums-of-cubes) retained all 23 proof plans from `
 
 The [quadratic search with a parameter](../REFERENCE.md#quadratic-forms-with-a-parameter) retained all 33 plans from `b065d94` and added 19 proofs across 13 sets of monomials. The second batch reached **52 proved and 48 unknown**. Eighteen gains are catalogue additions. The other, `t711_r10c1`, also raised the first batch from 80 to 81. Of the 57 additions with new sets of monomials, coverage rose from 13 to 30 examples and from 3 to 13 of the 28 distinct sets. These cases guided development. Both batches passed Lean, Nanoda and replay. Neither set of 100 matched controls received a proof.
 
+The [divisor cover](../REFERENCE.md#combining-divisor-obstructions) retained all 52 plans from `4f28770` and proved seven more catalogue problems, bringing the second batch to **59 proved and 41 unknown**. Coverage of the 57 additions with new sets of monomials rose from 30 to 37 examples and from 13 to 19 of the 28 distinct sets. The first batch stayed at 81. Both batches passed Lean, Nanoda and replay. Neither set of 100 matched controls received a proof.
+
+These seven problems guided development. On a separate set of 30 targeted variants, `917616b` proved zero and the divisor cover proved 13. The variants changed a multiple of the selected divisors, a quadratic coefficient with its constant term, or the constant alone. All 30 matched controls with a solution at $(1,1,1)$ remained open.
+
 ### Selection of the 80 additions
 
 Every addition has a solution to the polynomial congruence for every modulus from 2 through 64. For homogeneous equations the residue vector can be chosen primitive modulo each prime. An integer required to be nonzero may reduce to zero. No addition repeats an original or another addition up to overall scaling, permutations and sign changes of variables.
