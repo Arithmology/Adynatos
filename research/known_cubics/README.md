@@ -4,7 +4,7 @@ The [24 inputs](cases.json) were fixed before testing the engine at [e95620d](ht
 
 ## Results
 
-At depth three, Adynatos refuted **8 of 17 known impossibilities**. It made no false closure on seven represented controls.
+At depth three, Adynatos refuted **8 of 17 known impossibilities**. It made no false closure on seven represented controls. Repeating all 24 inputs at depth six produced the same eight proofs by the same methods.
 
 | Group | Proved | Route used by the final proof |
 |---|---:|---|
