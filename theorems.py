@@ -14,6 +14,7 @@ import conic
 import cube_descent
 import cubic
 import dilation
+import divisor_cover
 import exhaustive
 import forced
 import integrality
@@ -123,6 +124,9 @@ def propose(cases, src, compile_one, imports):
             method = conic
             seed = conic.discover(rec['polynomials'])
         if seed is None:
+            method = divisor_cover
+            seed = divisor_cover.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -155,7 +159,7 @@ def propose(cases, src, compile_one, imports):
             modules.append('PowerGap')
         if 'power_cover' in methods:
             modules.extend(['FamilyCover','PowerCover'])
-        if 'conic' in methods:
+        if methods & {'conic','divisor_cover'}:
             methods.update(['norm_factor','quadratic_divisor'])
         if any(s.get('method')=='norm_factor' and ('shifts' in s['plan'] or 'tables' in s['plan'])
                for s in seeds.values()):

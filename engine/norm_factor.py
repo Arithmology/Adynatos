@@ -90,14 +90,18 @@ def parameters(poly, vs, x, m):
             yield r
 
 
-def exceptions(a,g,k,d,e,x):
-    """Every odd prime in the combination must split or miss a factor."""
-    n = abs(g*k)
-    primes,miss = [],[]
+def prime_factors(n):
+    primes = []
     for p in range(2,n+1):
         while n%p==0:
             primes.append(p)
             n //= p
+    return primes
+
+
+def exceptions(a,g,k,d,e,x):
+    """Every odd prime in the combination must split or miss a factor."""
+    primes,miss = prime_factors(abs(g*k)),[]
     for p in sorted(set(primes)-{2}):
         if not negative_symbol(a,p):
             miss.append((p,None))
@@ -201,6 +205,14 @@ def shifted(poly, vs):
                 alternatives.append(step)
 
 
+def parameters_at(poly, vs, x, n):
+    y,z = vs.replace(x,'')
+    if not any(y in t and z in t for t in poly):
+        return list(parameters(poly,vs,x,n))
+    rows = (dict(zip(vs,row)) for row in product(range(n),repeat=3))
+    return sorted({row[x] for row in rows if value(poly,row)%n==0})
+
+
 def refinement(poly, vs, x, d, b, cache, limit=1024):
     """Cover every possible divisor by an odd quotient with negative symbol."""
     y,z = vs.replace(x,'')
@@ -217,11 +229,7 @@ def refinement(poly, vs, x, d, b, cache, limit=1024):
             continue
         for n in mods:
             if n not in cache:
-                if separate:
-                    cache[n] = list(parameters(poly,vs,x,n))
-                else:
-                    rows = (dict(zip(vs,row)) for row in product(range(n),repeat=3))
-                    cache[n] = sorted({row[x] for row in rows if value(poly,row)%n==0})
+                cache[n] = parameters_at(poly,vs,x,n)
         tables = [(n,sorted({value(d,{x:i})%n for i in cache[n]})) for n in mods]
         cases = set()
         for i in range(m):

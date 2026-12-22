@@ -152,6 +152,14 @@ In general the search seeks $\ell^2\Delta-ar^2=dh$. Then $d(\ell^2 e+hv^2)=(\ell
 
 Discovery tries three variables, nonzero constant term, degree at most four and up to 24 terms. It tests primitive linear and quadratic factors with coefficients bounded by eight, constant or linear square roots with primitive coefficients bounded by four, $0<|a|\le8$ and $0<k\le65536$. It uses the same split moduli through 64, with at most 4,096 assignments per mixed table. The odd quotient may remove a single factor of two. [Tests](test_conic.py) exercise both signs, shared primes, scaling and solvable controls.
 
+## Combining divisor obstructions
+
+The [last fallback](engine/divisor_cover.py) lets different divisors exclude different signs and residue classes. Alongside the norm identity above, a factor $d$ of $\Delta$ can give a square congruence $d\mid u^2-a(\ell r)^2$. If $\ell^2\mid d$, then $\ell\mid u$. An odd divisor of $|d|/\ell^2$ with Jacobi symbol $-1$ for $a$ would force an odd prime with that symbol to divide $r$. [Lean](lean/NormFactor.lean) checks the identity, the cancellation and the primes of $r$.
+
+For $6+x^2+x^3-y^2+xyz-z^2=0$, substituting $x=-2$ and $x=2$ gives $x+2\mid(y+z)^2-2$ and $x-2\mid(y-z)^2-18$. The equation forces $x\equiv2\pmod9$, so the second congruence reduces to $(x-2)/9\mid((y-z)/3)^2-2$. Modulo 16 the possible values of $x$ are $4,5,9,12,13$. The first divisor rules out $4,9$ and the reduced second divisor rules out $5,12,13$. In each case the odd part of the absolute divisor is $3$ or $5$ modulo eight.
+
+The search keeps the conic input limits and tries up to three linear divisors or one positive quadratic. It tests residues modulo eight or 16, optionally together with nine. It allows norm factors with leading coefficient through 16, $|a|\le16$ and square congruences with $\ell r\le32$. When the signs needed by two divisors differ between their roots, the search must exclude each remaining integer there by a sum of squares. An uncovered case leaves the claim open. [Tests](test_divisor_cover.py) include a solvable equation that preserves both congruences.
+
 ## A square and a cube
 
 The [cubic search](engine/cubic.py) tries both variable orders and scales the equation to $aw^2+b=4u^3$ with positive integers $a,b$, $u=x+r$ and $w=ky+mx+n$. The scale must be integral and $k$ is one or two.
