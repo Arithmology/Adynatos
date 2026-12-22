@@ -36,6 +36,14 @@ The final coordinate is 1, so this gives an integral projective point at every f
 
 Recovering the affine chart with second coordinate $-1$ requires division by 3. This gives $(1/3,-1/3,1/3)$ and leaves the integer question undecided. The example challenges the uniform justification for Proposition 8.11. It supplies neither an integer solution for 71 nor a counterexample to the individual conclusions for 17 or 53. Keep those claims separate pending independent proofs. A new argument must preserve the information that the second coordinate can be normalized over the integers at every prime.
 
+### Where the invariant calculation breaks
+
+The problem occurs before the choice of affine chart. In [§4.3, p. 18](https://arxiv.org/pdf/2311.10008v4#page=18), the automorphism $r$ fixes $\omega$ and sends $\beta$ to $\omega^2\beta$, where $\omega$ is a primitive cube root of unity. [Table 2, p. 19](https://arxiv.org/pdf/2311.10008v4#page=19) includes the factor $r(\varepsilon)/\varepsilon$ in the calculation at 3. [Lemma 8.7](https://arxiv.org/pdf/2311.10008v4#page=32) selects $\varepsilon\in\mathbb Q(\beta)$ of norm $-5q$. The proof of [Proposition 8.8, p. 33](https://arxiv.org/pdf/2311.10008v4#page=33) treats this $\varepsilon$ as fixed by $r$.
+
+This is impossible for every prime $q$ in the family. Here $\beta^3=4/5$, so the three images of $\beta$ under $1,r,r^2$ are the roots of its irreducible cubic. Write $\varepsilon=x+y\beta+z\beta^2$ with rational coefficients. The three images of $\varepsilon$ then have sum $3x$ and product $-5q$. If $r$ fixed $\varepsilon$, the sum would give $\varepsilon=x$ and the product would give $x^3=-5q$. But the exponent of 5 in a rational cube is divisible by 3, while $5\nmid q$ gives exponent 1.
+
+[OrbitNorm.lean](OrbitNorm.lean) checks this implication for any prime with exponent one in the orbit product. [The validation export](validate.py) specializes it to 5. This identifies an invalid reason for dropping the factor. A nonidentity factor can still give a zero Hilbert symbol. Determining that symbol requires a separate calculation. Only the projective example above directly contradicts the stated total at 71.
+
 ### Independent checks of the domain
 
 The following integer numerators and positive common denominators give rational solutions of all six affine equations. They can be checked by multiplying the equation through by the denominator cubed. In particular these cases cannot be excluded over the rationals. The row for $q=17$ also avoids reliance on the example in Remark 8.4, whose displayed projective tuple gives 4 on substitution into the homogeneous polynomial.
