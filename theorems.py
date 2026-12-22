@@ -11,6 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'engine'))
 import conic
+import coupled
 import cube_descent
 import cubic
 import dilation
@@ -139,6 +140,9 @@ def propose(cases, src, compile_one, imports):
             method = divisor_cover
             seed = divisor_cover.discover(rec['polynomials'])
         if seed is None:
+            method = coupled
+            seed = coupled.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -191,8 +195,10 @@ def propose(cases, src, compile_one, imports):
             modules.extend(reductions.MODULES)
         elif 'product_rules' in methods:
             modules.extend(['Refutation','FiniteRules','ProductRules'])
-        if 'integrality' in methods:
+        if methods & {'integrality','coupled'}:
             modules.append('Integrality')
+        if 'coupled' in methods:
+            modules.append('Coupled')
         for mod in modules:
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
