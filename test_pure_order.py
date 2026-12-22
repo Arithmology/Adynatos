@@ -9,6 +9,19 @@ from theorems import pure_order as pure, search, tool_env
 
 
 class PureOrder(unittest.TestCase):
+    def test_paired_lifts(self):
+        for d,e,h,n in ((2,10,15,97),(3,6,3,31),(6,2,3,47)):
+            primes = {p for p in pure.primes(n) if h%p}
+            for order,rows in zip((d,e),pure.paired_lifts(d,e,h,n)):
+                expected = {(p,t) for p in primes for t in range(p) if (t**3-order)%p==0}
+                self.assertEqual({(p,t) for p,t,_,_,_ in rows},expected)
+                for p,t,a,b,c in rows:
+                    self.assertEqual(pure.norm(order,a,b,c),p)
+                    self.assertEqual((a+t*b+t*t*c)%p,0)
+                primes = {p for p,t in expected}
+        self.assertIsNone(pure.paired_lifts(2,10,15,97,limit=1))
+        self.assertEqual(pure.paired_lifts(2,10,30,5),([],[]))
+
     def test_tables(self):
         for d in (3,6):
             order = pure.order(d)

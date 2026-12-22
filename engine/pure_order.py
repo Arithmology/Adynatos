@@ -32,13 +32,16 @@ def split(n):
     return k, n
 
 
-def table(d):
-    """Certify every root at every prime in the pigeonhole bound."""
-    pending = {(p,t) for p in primes(6*d) for t in range(p) if (t**3-d)%p==0}
+def lifts(d, support, limit):
+    """Propose norm-p lifts for every root on the specified prime support."""
+    support = set(support)
+    pending = {(p,t) for p in support for t in range(p) if (t**3-d)%p==0}
     rows = []
-    for a,b,c in product(range(-10,11),repeat=3):
+    if not pending:
+        return rows
+    for a,b,c in product(range(-limit,limit+1),repeat=3):
         p = norm(d,a,b,c)
-        if not 2 <= p <= 6*d:
+        if p not in support:
             continue
         for t in range(p):
             if (p,t) in pending and (a+b*t+c*t*t)%p==0:
@@ -46,6 +49,23 @@ def table(d):
                 pending.remove((p,t))
         if not pending:
             return sorted(rows)
+
+
+def table(d):
+    return lifts(d,primes(6*d),10)
+
+
+def paired_lifts(d,e,h,bound,limit=20):
+    """The second root is required only when the first root exists."""
+    a = lifts(d,(p for p in primes(bound) if h%p),limit)
+    if a is not None:
+        b = lifts(e,(row[0] for row in a),limit)
+        if b is not None:
+            return a,b
+
+
+def lean_rows(rows):
+    return '['+','.join(f'({q},{t},⟨{i},{j},{h}⟩)' for q,t,i,j,h in rows)+']'
 
 
 @lru_cache(maxsize=32)
@@ -126,7 +146,7 @@ def emit(poly, variables, plan):
     a,b,c = plan['box']
     u,v,w = plan['unit']
     bases = ' '.join(f'({jump.expr({t:n})})' for n,t in plan['bases'])
-    rows = ','.join(f'({q},{t},⟨{i},{j},{h}⟩)' for q,t,i,j,h in plan['rows'])
+    rows = lean_rows(plan['rows'])
     zero = ' ∨ '.join(f'{v} = 0' for v in sorted(set(plan['bases'][2][1]))) or 'False'
     prop = f'∀ {vs} : ℤ, {exhaustive.equation(poly)} → {zero}'
     ns = 'Adynatos.Pure'
@@ -136,7 +156,7 @@ def emit(poly, variables, plan):
              '  '+' '.join(['(by decide)']*13)+' (by decide +kernel)\n'
              f'have h := {ns}.diagonal (d:={d}) (p:={p}) (m:={m})\n'
              '  (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)\n'
-             f'  ({ns}.table [{rows}] (by decide +kernel)) reject {bases} (by\n'
+             f'  ({ns}.table {rows} (by decide +kernel)) reject {bases} (by\n'
              f'    apply Int.eq_of_mul_eq_mul_left (show ({plan["content"]}:ℤ) ≠ 0 by decide)\n'
              f'    linear_combination {plan["scale"]}*eq)\n'
              'norm_num [mul_eq_zero] at h')

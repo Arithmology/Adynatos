@@ -157,14 +157,14 @@ def Covers (d : ℤ) (bound : ℕ) : Prop :=
   ∀ p : ℕ, p.Prime → p ≤ bound → ∀ t : ZMod p, t^3 = d →
     ∃ w : T ℤ, N d w = p ∧ ev (red p w) t = 0
 
-private lemma vanishAdj {F : Type} [Field F] {t d : F} {x w : T F}
+lemma vanishAdj {F : Type} [Field F] {t d : F} {x w : T F}
     (ht : t^3 = d) (hw : ev w t = 0) (hx : ev x t = 0) :
     mul d (adj d w) x = emb 0 := by
   have a : w.a = -t*w.b-t^2*w.c := by unfold ev at hw; linear_combination hw
   have b : x.a = -t*x.b-t^2*x.c := by unfold ev at hx; linear_combination hx
   ext <;> simp only [mul,adj,emb,a,b,← ht] <;> ring
 
-private lemma remove {p : ℕ} (hp : p.Prime) {d : ℤ} {x w v : T ℤ}
+lemma remove {p : ℕ} (hp : p.Prime) {d : ℤ} {x w v : T ℤ}
     (e : mul d w v = emb (p:ℤ))
     (h : mul (d:ZMod p) (red p v) (red p x) = emb 0) : ∃ a, x = mul d w a := by
   rw [← redMul] at h

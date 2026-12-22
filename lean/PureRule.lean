@@ -15,34 +15,35 @@ lemma valMul (ht : t^3 = d) (x y : T ℤ) :
   push_cast
   rw [← ht]; ring
 
-private lemma unitStep {u : T ℤ} (un : N d u = 1) (b : 3 ∣ u.b) (c : 3 ∣ u.c)
-    (ht : t^3 = d) (x : T ℤ) (hx : N d x = m) (hc : 3 ∣ x.c) (n : ℕ) :
-    ∃ y, N d y = m ∧ 3 ∣ y.c ∧ val y t = val x t * val u t ^ n := by
+def Stable (d : ℤ) (u : T ℤ) (P : T ℤ → Prop) : Prop :=
+  ∀ y, P y → P (mul d y u)
+
+variable {P : T ℤ → Prop}
+
+private lemma unitStep {u : T ℤ} (un : N d u = 1) (b : Stable d u P)
+    (ht : t^3 = d) (x : T ℤ) (hx : N d x = m) (hc : P x) (n : ℕ) :
+    ∃ y, N d y = m ∧ P y ∧ val y t = val x t * val u t ^ n := by
   induction n with
   | zero => exact ⟨x,hx,hc,by simp⟩
   | succ n ih =>
     obtain ⟨y,hy,cy,v⟩ := ih
     refine ⟨mul d y u,by rw [mulNorm,hy,un,mul_one],?_,?_⟩
-    · exact dvd_add (dvd_add (dvd_mul_of_dvd_right c y.a) (dvd_mul_of_dvd_right b y.b))
-        (dvd_mul_of_dvd_left cy u.a)
+    · exact b y cy
     · rw [valMul ht,v,pow_succ,mul_assoc]
 
-private lemma unitOrbit {u : T ℤ} (un : N d u = 1) (b : 3 ∣ u.b) (c : 3 ∣ u.c)
-    (ht : t^3 = d) (x : T ℤ) (hx : N d x = m) (hc : 3 ∣ x.c) (n : ℤ) :
-    ∃ y, N d y = m ∧ 3 ∣ y.c ∧ val y t = val x t * val u t ^ n := by
+private lemma unitOrbit {u : T ℤ} (un : N d u = 1) (b : Stable d u P) (c : Stable d (adj d u) P)
+    (ht : t^3 = d) (x : T ℤ) (hx : N d x = m) (hc : P x) (n : ℤ) :
+    ∃ y, N d y = m ∧ P y ∧ val y t = val x t * val u t ^ n := by
   cases n with
-  | ofNat n => simpa using unitStep un b c ht x hx hc n
+  | ofNat n => simpa using unitStep un b ht x hx hc n
   | negSucc n =>
     have inv : val (adj d u) t = (val u t)⁻¹ := by
       apply eq_inv_of_mul_eq_one_right
       rw [← valMul ht,mulAdj,un]
       simp [val,emb]
-    have nb : 3 ∣ (adj d u).b :=
-      dvd_sub (dvd_mul_of_dvd_right (dvd_pow c (by decide : 2 ≠ 0)) d) (dvd_mul_of_dvd_right b u.a)
-    have nc : 3 ∣ (adj d u).c := dvd_sub (dvd_pow b (by decide : 2 ≠ 0)) (dvd_mul_of_dvd_right c u.a)
     have hn : N d (adj d u) = 1 := by rw [normAdj,un,one_pow]
     rw [Int.negSucc_eq,← Nat.cast_succ,zpow_neg,zpow_natCast,← inv_pow,← inv]
-    exact unitStep hn nb nc ht x hx hc (n+1)
+    exact unitStep hn c ht x hx hc (n+1)
 
 private noncomputable def Q (x : T ℤ) (t : ℝ) : ℝ :=
   ((x.a-t*x.b)^2+(t*x.b-t^2*x.c)^2+(t^2*x.c-x.a)^2)/2
@@ -56,11 +57,11 @@ private lemma normReal (ht : t^3 = d) (x : T ℤ) :
   ring
 
 /-- Take one representative of an unbounded unit orbit. -/
-theorem balanced {u : T ℤ} (un : N d u = 1) (b : 3 ∣ u.b) (c : 3 ∣ u.c)
+theorem balanced {u : T ℤ} (un : N d u = 1) (b : Stable d u P) (c : Stable d (adj d u) P)
     (ht : t^3 = d) (gt : 1 < val u t) {k l : ℕ} (hk : 0 < k)
     (hu : val u t ≤ (k:ℝ)*l) (hm : 0 < m)
-    (x : T ℤ) (hx : N d x = m) (hc : 3 ∣ x.c) :
-    ∃ y, N d y = m ∧ 3 ∣ y.c ∧
+    (x : T ℤ) (hx : N d x = m) (hc : P x) :
+    ∃ y, N d y = m ∧ P y ∧
         3*((y.a:ℝ)^2 + (t*y.b)^2 + (t^2*y.c)^2) < (l:ℝ)^2+2*k*m := by
   have pos : 0 < val x t := pos_of_mul_pos_left
     (by rw [normReal ht,hx]; exact_mod_cast hm : 0 < val x t * Q x t) (qnonneg _ _)
@@ -112,17 +113,18 @@ private lemma within {x : ℤ} {n : ℕ} {t H r s : ℝ} (pos : 0 ≤ r) (ps : 0
   exact ⟨⟨(x+n).toNat,by omega⟩,by simp;omega⟩
 
 /-- Exclude a complete norm residue class using a checked unit and a finite box. -/
-theorem exclude {d m : ℤ} {u : T ℤ} {r s k l a b c : ℕ}
-    (hd : 0 < d) (hm : 0 < m) (un : N d u = 1) (ub : 3 ∣ u.b) (uc : 3 ∣ u.c)
+theorem excludeOrbit {P : T ℤ → Prop} {step : ℕ} {d m : ℤ} {u : T ℤ} {r s k l a b c : ℕ}
+    (hd : 0 < d) (hm : 0 < m) (un : N d u = 1) (ub : Stable d u P) (uc : Stable d (adj d u) P)
+    (align : ∀ y, P y → (step:ℤ) ∣ y.c) (sp : 0 < step)
     (pos : 1 < u.a ∧ 0 ≤ u.b ∧ 0 ≤ u.c)
     (lo : (r:ℤ)^3 ≤ 1000*d) (hi : d ≤ (s:ℤ)^3) (hk : 0 < k)
     (hu : u.a+s*u.b+(s:ℤ)^2*u.c ≤ (k:ℤ)*l)
     (ha : (l:ℤ)^2+2*k*m ≤ 3*((a:ℤ)+1)^2)
     (hb : ((l:ℤ)^2+2*k*m)*10^2 ≤ 3*((r:ℤ)*(b+1))^2)
-    (hc : ((l:ℤ)^2+2*k*m)*100^2 ≤ 3*(3*(r:ℤ)^2*(c+1))^2)
+    (hc : ((l:ℤ)^2+2*k*m)*100^2 ≤ 3*((step:ℤ)*(r:ℤ)^2*(c+1))^2)
     (box : ∀ i : Fin (2*a+1), ∀ j : Fin (2*b+1), ∀ h : Fin (2*c+1),
-      N d ⟨(i.val:ℤ)-a,(j.val:ℤ)-b,3*((h.val:ℤ)-c)⟩ ≠ m)
-    (x : T ℤ) (hx : N d x = m) (cx : 3 ∣ x.c) : False := by
+      N d ⟨(i.val:ℤ)-a,(j.val:ℤ)-b,step*((h.val:ℤ)-c)⟩ = m → ¬P ⟨(i.val:ℤ)-a,(j.val:ℤ)-b,step*((h.val:ℤ)-c)⟩)
+    (x : T ℤ) (hx : N d x = m) (cx : P x) : False := by
   let t := (d:ℝ) ^ ((↑(3:ℕ) : ℝ)⁻¹)
   have ht : t^3 = d := Real.rpow_inv_natCast_pow (by positivity) (by decide)
   have pt : 0 ≤ t := Real.rpow_nonneg (by positivity) _
@@ -147,23 +149,46 @@ theorem exclude {d m : ℤ} {u : T ℤ} {r s k l a b c : ℕ}
     exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_right st (by positivity)))
       (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ pt st 2) (by positivity))
   obtain ⟨y,hy,cy,bnd⟩ := balanced un ub uc ht gt hk top hm x hx cx
-  obtain ⟨z,hz⟩ := cy
-  rw [hz,Int.cast_mul,Int.cast_ofNat] at bnd
+  obtain ⟨z,hz⟩ := align y cy
+  rw [hz,Int.cast_mul,Int.cast_natCast] at bnd
   let H := (l:ℝ)^2+2*k*m
   obtain ⟨i,ei⟩ := within (x:=y.a) (n:=a) (H:=H) (s:=1) (t:=1) (r:=1)
     (by norm_num) (by norm_num) (by norm_num)
     (by simp [H];exact_mod_cast ha)
-    (by unfold H; nlinarith only [bnd,sq_nonneg (t*y.b),sq_nonneg (t^2*(3*z))])
+    (by unfold H; nlinarith only [bnd,sq_nonneg (t*y.b),sq_nonneg (t^2*(step*z))])
   obtain ⟨j,ej⟩ := within (x:=y.b) (n:=b) (H:=H) (by positivity : 0 ≤ (r:ℝ))
     (by norm_num) lt (by unfold H;exact_mod_cast hb)
-    (by unfold H; nlinarith only [bnd,sq_nonneg (y.a:ℝ),sq_nonneg (t^2*(3*z))])
-  obtain ⟨h,eh⟩ := within (x:=z) (n:=c) (H:=H) (s:=100) (t:=3*t^2)
-    (by positivity : 0 ≤ 3*(r:ℝ)^2) (by norm_num)
-    (by nlinarith only [pow_le_pow_left₀ (by positivity) lt 2]) (by unfold H;exact_mod_cast hc)
+    (by unfold H; nlinarith only [bnd,sq_nonneg (y.a:ℝ),sq_nonneg (t^2*(step*z))])
+  obtain ⟨h,eh⟩ := within (x:=z) (n:=c) (H:=H) (s:=100) (t:=step*t^2)
+    (by positivity : 0 ≤ step*(r:ℝ)^2) (by norm_num)
+    (by nlinarith only [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) lt 2) (Nat.cast_nonneg (α:=ℝ) step)]) (by unfold H;exact_mod_cast hc)
     (by unfold H;nlinarith only [bnd,sq_nonneg (y.a:ℝ),sq_nonneg (t*y.b)])
-  apply box i j h
-  rw [ei,ej,eh,← hz]
-  exact hy
+  have bad := box i j h
+  rw [ei,ej,eh,← hz] at bad
+  exact bad hy cy
+private lemma stableThird {u : T ℤ} {d : ℤ} (b : 3 ∣ u.b) (c : 3 ∣ u.c) :
+    Stable d u (fun x => 3 ∣ x.c) := by
+  intro y cy
+  exact dvd_add (dvd_add (dvd_mul_of_dvd_right c y.a) (dvd_mul_of_dvd_right b y.b))
+        (dvd_mul_of_dvd_left cy u.a)
+
+theorem exclude {d m : ℤ} {u : T ℤ} {r s k l a b c : ℕ}
+    (hd : 0 < d) (hm : 0 < m) (un : N d u = 1) (ub : 3 ∣ u.b) (uc : 3 ∣ u.c)
+    (pos : 1 < u.a ∧ 0 ≤ u.b ∧ 0 ≤ u.c)
+    (lo : (r:ℤ)^3 ≤ 1000*d) (hi : d ≤ (s:ℤ)^3) (hk : 0 < k)
+    (hu : u.a+s*u.b+(s:ℤ)^2*u.c ≤ (k:ℤ)*l)
+    (ha : (l:ℤ)^2+2*k*m ≤ 3*((a:ℤ)+1)^2)
+    (hb : ((l:ℤ)^2+2*k*m)*10^2 ≤ 3*((r:ℤ)*(b+1))^2)
+    (hc : ((l:ℤ)^2+2*k*m)*100^2 ≤ 3*(3*(r:ℤ)^2*(c+1))^2)
+    (box : ∀ i : Fin (2*a+1), ∀ j : Fin (2*b+1), ∀ h : Fin (2*c+1),
+      N d ⟨(i.val:ℤ)-a,(j.val:ℤ)-b,3*((h.val:ℤ)-c)⟩ ≠ m)
+    (x : T ℤ) (hx : N d x = m) (cx : 3 ∣ x.c) : False := by
+  have nb : 3 ∣ (adj d u).b :=
+    dvd_sub (dvd_mul_of_dvd_right (dvd_pow uc (by decide : 2 ≠ 0)) d) (dvd_mul_of_dvd_right ub u.a)
+  have nc : 3 ∣ (adj d u).c := dvd_sub (dvd_pow ub (by decide : 2 ≠ 0)) (dvd_mul_of_dvd_right uc u.a)
+  exact excludeOrbit (step:=3) (a:=a) (b:=b) (c:=c) hd hm un (stableThird ub uc)
+    (stableThird nb nc) (fun _ q => q) (by decide) pos lo hi hk hu ha hb hc
+    (fun i j h e _ => box i j h e) x hx cx
 end Adynatos.Pure
 
 namespace Adynatos.Pure
