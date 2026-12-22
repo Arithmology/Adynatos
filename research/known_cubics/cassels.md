@@ -1,6 +1,6 @@
 # A second use of the prime-pair argument
 
-Cassels and Guy already proved this surface has no rational point. Here we rederive the integer consequence for the benchmark by the [same transfer theorem](../../lean/PairedNorm.lean) used for the [prime-parameter equations](compatibility.md). This is a mathematical argument with reproducible finite computations. The specialization to this surface has not been formalized in Lean.
+Cassels and Guy already proved this surface has no rational point. Here we rederive the integer consequence for the benchmark by the [same transfer theorem](../../lean/PairedNorm.lean) used for the [prime-parameter equations](compatibility.md). This is a mathematical argument with reproducible finite computations. Lean checks the [general ideal-class argument](../../lean/ClassCoverage.lean) and the [cutoff given the field invariants](coverage.py). Its specialization to this surface remains a written proof.
 
 ## Projections
 

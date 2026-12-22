@@ -21,11 +21,13 @@ The three equal-coefficient equations and two mixed products pass every modulus.
 
 [The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. One adjugate must be primitive. Without this guard, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
 
-* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. The passage through ideal classes is a written argument.
+* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. The field-specific steps remain a written argument.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
 * **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
 
-None of these auxiliary results changes the search score. The engine still needs the global ideal argument as a checked theorem, including the class bound, local units and all exceptional primes.
+[ClassCoverage.lean](../../lean/ClassCoverage.lean) proves a general step for any number field. An additive character on a multiplicative domain of nonzero ideals vanishes throughout the domain if it vanishes on the principal ideals there and every prime ideal up to the Minkowski bound has a zero-valued representative of its class or inverse class. This includes primes outside the domain. The proof uses a small ideal in each class and factors it. Multiplying an arbitrary admissible ideal by a zero-valued representative of its inverse class then gives a principal ideal in the domain.
+
+[The generator](../../engine/class_coverage.py) takes the degree, number of complex pairs and an upper bound on the absolute discriminant. It uses integer arithmetic to choose a cutoff. Lean verifies a strict upper bound one greater than this cutoff. The five [applications](coverage.py) give 2, 4 and 8 for the cubic fields and 599 and 388 for the degree-nine fields, **conditional on the supplied field data**. The prime-ideal witnesses, character laws and vanishing on principal ideals remain explicit hypotheses. A table of roots modulo rational primes alone does not establish these hypotheses. These auxiliary statements do not change the search score.
 
 ## The seven closest comparisons
 
@@ -64,6 +66,9 @@ lake env python3 -BS recheck.py "$out/validation"
 python3 -BS research/known_cubics/characters.py
 lake env python3 -BS research/known_cubics/paired.py --out "$out/paired"
 lake env python3 -BS recheck.py "$out/paired"
+lake build Mathlib.NumberTheory.NumberField.ClassNumber Mathlib.Analysis.Real.Pi.Bounds
+lake env python3 -BS research/known_cubics/coverage.py --out "$out/coverage"
+lake env python3 -BS recheck.py "$out/coverage"
 ~~~
 
-The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared and one projective check at 71. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. Neither audit contributes to the search score.
+The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared and one projective check at 71. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five conditional theorems. Only the original search contributes to the score.
