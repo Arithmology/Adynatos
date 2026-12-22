@@ -40,16 +40,12 @@ class TowerBounds(unittest.TestCase):
     def test_scope(self):
         cases = json.loads((tower.local.HERE/'cases.json').read_text())
         roots = tower.claims(cases)
-        self.assertTrue(set(cases).isdisjoint(roots))
+        self.assertEqual(set(cases) & set(roots),{'primeA','primeB'})
         for tag in ('primeA','primeB'):
-            prop = roots[tag+'TowerReduction'][1]
-            self.assertTrue(prop.endswith(cases[tag]))
-            self.assertEqual(prop,tower.local.TOWER+' Check.Principal.Linked E → '+cases[tag])
-            self.assertNotIn('covered E 599',prop)
-            self.assertNotIn('minkowskiNormBound',prop)
-            self.assertNotIn('Single',prop)
+            self.assertEqual(roots[tag][1],cases[tag])
+        self.assertIn('1 + Adynatos.Pure.right u ≠ 0',roots['family'][1])
         self.assertIn('minkowskiNormBound',roots['size'][1])
-        self.assertNotIn('primeCTowerReduction',roots)
+        self.assertNotIn('primeC',roots)
         self.assertIn('primeCSilent',roots)
 
         self.assertEqual(roots['coverage'][1],tower.local.TOWER+
@@ -68,6 +64,15 @@ class TowerBounds(unittest.TestCase):
         self.assertNotIn(counts(31),[(1,1),(0,0)])
         self.assertEqual(counts(7,2,7),(0,1))
 
+    def test_additional_parameters(self):
+        cases = {f'q{q}':f'∀ x y z : ℤ, 125*x^3+{5*q}*y^3+{4*q}*z^3=2 → False'
+                 for q in primes(300) if q>71 and q%9==8}
+        roots = tower.claims(cases)
+        self.assertEqual(set(cases) & set(roots),{'q89','q107','q197','q233','q251','q269'})
+        self.assertIn('N (10:ℤ) ⟨9,3,2⟩',roots['q179Silent'][1])
+        for tag in set(cases) & set(roots):
+            self.assertEqual(roots[tag][1],cases[tag])
+
     def test_inverse_norms(self):
         # The four signed absolute norms give admissible cofactors.
         for value,p,f,q,n in [(-768,3,1,2,8),(363,3,1,11,2),
@@ -85,7 +90,11 @@ class TowerBounds(unittest.TestCase):
             out = Path(tmp)/'proofs'
             audit = tower.run(out)
             self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
-            self.assertEqual(len(audit['results']),9)
+            self.assertEqual(len(audit['results']),10)
+            inputs = json.loads((out/'inputs.json').read_text())['cases']
+            for tag in ('primeA','primeB'):
+                self.assertEqual(audit['results'][tag]['statement'],inputs[tag])
             status = json.loads((out/'obligations.json').read_text())
-            self.assertEqual(status,dict(cubic_refutations=[],remaining=['linked tower']))
+            self.assertEqual(status,dict(cubic_refutations=['primeA','primeB'],
+                                         route='assisted',silent=['primeC']))
             recheck(out,quiet=True)

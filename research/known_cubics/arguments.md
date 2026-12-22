@@ -34,7 +34,7 @@ $$125-54-355+284=0.$$
 
 The final coordinate is 1, so this gives an integral projective point at every finite place. As a rational point it has zero sum by reciprocity. [validate.py](validate.py) checks the arithmetic and congruences in Lean. The use of reciprocity here is a mathematical argument outside that check.
 
-Recovering the affine chart with second coordinate $-1$ requires division by 3. This gives $(1/3,-1/3,1/3)$ and leaves the integer question undecided. The example challenges the uniform justification for Proposition 8.11. It supplies neither an integer solution for 71 nor a counterexample to the individual conclusions for 17 or 53. Keep those claims separate pending independent proofs. A new argument must preserve the information that the second coordinate can be normalized over the integers at every prime.
+Recovering the affine chart with second coordinate $-1$ requires division by 3. This gives $(1/3,-1/3,1/3)$ and leaves the integer question undecided. The example challenges the uniform justification for Proposition 8.11. It supplies neither an integer solution for 71 nor a counterexample to the individual conclusions for 17 or 53. The [independent ideal-class argument](compatibility.md) proves the integer exclusions at 17 and 53 in Lean without invoking the disputed projective claim. At 71 an argument using this chart must preserve the constraint on the second coordinate.
 
 ### Where the invariant calculation breaks
 

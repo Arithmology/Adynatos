@@ -26,7 +26,7 @@ def parameter(statement):
 
 
 def generator(q):
-    hits = ((max(map(abs,t)),t) for t in product(range(-10,11),repeat=3) if norm(10,*t)==q)
+    hits = ((max(map(abs,t)),t) for t in product(range(-20,21),repeat=3) if norm(10,*t)==q)
     return min(hits,default=(None,None))[1]
 
 
@@ -62,7 +62,7 @@ def run(out):
         a,b,c = u
         element = f'⟨{a},{b},{c}⟩'
         if (1+(a+b+c)*(b-c))%3 == 0:
-            prop = (f'{NS}N 10 {element} = {q} ∧ '
+            prop = (f'{NS}N (10:ℤ) {element} = {q} ∧ '
                     f'1 + {NS}right {element} = 0')
             tag = tag+'Cancellation'
             claims[tag] = ('Check.'+tag,prop,'decide')

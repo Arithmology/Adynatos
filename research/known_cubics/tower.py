@@ -1,4 +1,4 @@
-"""Prove coverage for every linked tower and retain field existence as a condition."""
+"""Verify the assisted proof for a family of original integer equations."""
 import argparse
 import json
 from pathlib import Path
@@ -32,34 +32,41 @@ def claims(cases):
     results['coverage'] = ('Check.classCoverage',
         local.TOWER+f' {P}Linked E → {P}covered E {local.BOUND}',
         f'intro K L F _ _ _ _ _ _ _ _ E link\n  exact {P}coverExcept E ({P}exceptionalCoverage E link)')
+    results['family'] = ('Check.parameterFamily',f"""∀ (q : ℤ) (u : {local.PURE}T ℤ),
+    q%9 = 8 → {local.PURE}N 10 u = q → 1 + {local.PURE}right u ≠ 0 →
+    ∀ x y z : ℤ, 125*x^3 + 5*q*y^3 + 4*q*z^3 = 2 → False""",
+        f'intro q u hq norm conflict x y z\n  exact {P}obstruction hq norm conflict')
     for tag,statement,q,element,silent in local.parameters(cases):
         if silent:
             results[silent[0]] = silent[1]
             continue
-        prop = local.TOWER+f' {P}Linked E → '+statement
-        proof = f"""intro K L F _ _ _ _ _ _ _ _ E link x y z eq
-  exact {P}sufficient E link ({P}fieldSize E link)
-    ({P}coverExcept E ({P}exceptionalCoverage E link))
-    ({P}singleLeft E.baseA E.a E.rootA) ({P}singleRight E.baseW E.w E.rootW)
-    (q := {q}) (u := {element}) (by decide) (by decide)
-    (by decide) (by simpa only [show (5:ℤ)*{q} = {5*q} by decide,
+        proof = f"""intro x y z eq
+  exact {P}obstruction (x:=x) (y:=y) (z:=z)
+    (q:={q}) (u:={element}) (by decide) (by decide) (by decide)
+    (by simpa only [show (5:ℤ)*{q} = {5*q} by decide,
       show (4:ℤ)*{q} = {4*q} by decide] using eq)"""
-        results[tag+'TowerReduction'] = ('Check.'+tag+'TowerReduction',prop,proof)
+        results[tag] = ('Check.'+tag,statement,proof)
     return results
 
 
-def run(out):
-    cases = json.loads((local.HERE/'cases.json').read_text())
+def run(out, cases=None):
+    if cases is None:
+        cases = json.loads((local.HERE/'cases.json').read_text())
     with TemporaryDirectory() as work:
         libs = generators.libraries(work)
-        libs.update({m:local.ROOT/'lean'/(m+'.lean') for m in ('IntegralStep','TowerDiscr','Projected','InverseIdeal','CubicWitness')})
+        for m in ('IntegralStep','TowerDiscr','Projected','InverseIdeal','CubicWitness','CubicBuild'):
+            libs[m] = local.ROOT/'lean'/(m+'.lean')
         libs['Grid'] = local.HERE/'Grid.lean'
         libs['Small'] = Path(work)/'Small.lean'
         libs['Small'].write_text(paired.table_source())
         libs['Outside'] = local.HERE/'Outside.lean'
         libs['Exceptional'] = local.HERE/'Exceptional.lean'
-        return certify(dict(cases=cases,fields=FIELDS),out,libs,claims(cases),
-                       dict(cubic_refutations=[],remaining=['linked tower']))
+        libs['LinkedFields'] = local.HERE/'LinkedFields.lean'
+        roots = claims(cases)
+        closed = [tag for tag in cases if tag in roots and roots[tag][1]==cases[tag]]
+        return certify(dict(cases=cases,fields=FIELDS),out,libs,roots,
+                       dict(cubic_refutations=closed,route='assisted',silent=[
+                           tag for tag in cases if tag+'Silent' in roots]))
 
 
 if __name__ == '__main__':
