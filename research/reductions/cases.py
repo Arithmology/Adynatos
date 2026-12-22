@@ -1,4 +1,5 @@
 """Only expanded coefficients enter the reduction search."""
+import argparse
 import json
 from pathlib import Path
 
@@ -22,4 +23,17 @@ def cases():
 
 
 if __name__=='__main__':
-    print(json.dumps(cases(),indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--from-proof',type=Path,help='generate the native search batch from a checked reduction')
+    args = parser.parse_args()
+    batch = cases()
+    if args.from_proof:
+        goals = json.loads((args.from_proof/'obligations.json').read_text())
+        raw = {}
+        for key in batch:
+            if key.startswith('k'):
+                raw[key] = f'∀ x y z : ℤ, x^3+y^3+z^3={key[1:]} → False'
+                if key in goals:
+                    raw.update(goals[key]['branches'])
+        batch = raw
+    print(json.dumps(batch,indent=2))

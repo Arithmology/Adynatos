@@ -80,6 +80,13 @@ class Discovery(unittest.TestCase):
                 for p in rows:
                     self.assertIsNone(eliminate.plan([p]))
 
+    def test_sparse_names(self):
+        rows = [{'ad':1,'':1,'ee':-34},{'d':1,'a':-1}]
+        claim,_ = eliminate.emit(rows,'ade',eliminate.plan(rows))
+        self.assertTrue(claim.startswith('∀ a d e : ℤ,'))
+        with self.assertRaises(ValueError):
+            eliminate.emit(rows,'abc',eliminate.plan(rows))
+
     def test_mutations(self):
         cert = reductions.plan(BASE)
         for key in ('multiplier','scale'):
@@ -151,6 +158,19 @@ class Replay(unittest.TestCase):
             self.assertEqual(audit['results'][key]['seed']['method'],method)
         self.assertEqual(audit['results']['control']['status'],'UNKNOWN')
 
+    def test_follow(self):
+        cases = batch.read(ROOT/'research/reductions/composition.json')
+        _,claims,goals = batch.propose(cases)
+        self.assertEqual(list(claims),['reduce_chain'])
+        self.assertEqual(len(goals['chain']['branches']),2)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/'proof'
+            sides,joined = batch.follow(cases,out,goals,3)
+            self.assertEqual((sides['proved'],sides['unknown']),(2,0))
+            self.assertEqual(joined['roots'],['Checked.close_chain'])
+            self.assertTrue(joined['results']['chain']['statement'].endswith(' = 0 → False'))
+            recheck(out/'closed',quiet=True)
+
     def test_unrelated_branch(self):
         plan = reductions.plan(BASE)
         prop,pf = reductions.conditional(BASE,plan)
@@ -160,7 +180,7 @@ class Replay(unittest.TestCase):
         self.assertIn(neg,prop)
         bad = prop.replace(neg,pos)
         libs = {n:ROOT/'lean'/(n+'.lean') for n in [*reductions.MODULES,'FactorBand']}
-        claim = 'Checked.bad',bad,pf.replace('\\n','\\n  ')
+        claim = 'Checked.bad',bad,pf.replace('\n','\n  ')
         with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(RuntimeError,'type mismatch|Type mismatch'):
             certify({},Path(tmp)/'out',libs,{'bad':claim},{})
 

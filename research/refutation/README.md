@@ -26,7 +26,7 @@ lake env python3 -BS engine/finite_rules.py "$run/triangle.json" --out "$run/pro
 lake env python3 -BS recheck.py "$run/proof"
 ~~~
 
-The CLI returns `PROVED` after both checkers pass. With `--budget 1` the same input returns `UNKNOWN` without publishing a proof. Invalid input or a failed checker raises an error. For integer triples, the [batch search](../../theorems.py) recognizes fixed sums and products automatically. The general parameterized form requires an explicit Lean reduction.
+The CLI returns `PROVED` after both checkers pass. With `--budget 1` the same input returns `UNKNOWN` without publishing a proof. Invalid input or a failed checker raises an error. For integer triples, the [batch search](../../theorems.py) recognizes fixed sums and products automatically. For a class of ternary cubics, [automatic reductions](../reductions/README.md) now derive the parameterized form directly from coefficients.
 
 ## What the proof checks
 

@@ -92,7 +92,7 @@ def discover(trees):
 
 
 def emit(ps,vs,cert):
-    if not cert or cert!=plan(ps) or not vs or not 'abcde'.startswith(vs):
+    if not cert or cert!=plan(ps) or not vs or not set(variables(ps))<=set(vs)<=set('abcde'):
         raise ValueError('inconsistent polynomial elimination')
     tags = [f'h{i}' for i in range(len(ps))]
     prop = f'∀ {" ".join(vs)} : ℤ, '+''.join(f'{expr(p)} = 0 → ' for p in ps)+'False'

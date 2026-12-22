@@ -96,7 +96,7 @@ def follow(batch,out,goals,depth):
         return
     require(not out.exists() or (out.is_dir() and not any(out.iterdir())),'choose a fresh directory')
     folder = out/'branches'
-    audit = search(branches,depth,folder)
+    audit = search(branches,depth,folder,replay_tactic=True)
     claims = {}
     for key,names in completed(goals,audit['results']):
         p, = batch[key]
