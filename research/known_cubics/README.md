@@ -21,7 +21,7 @@ The three equal-coefficient equations and two mixed products pass every modulus.
 
 [The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. The general transfer assumes one primitive adjugate. Without this guard or a separate argument, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
 
-* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), the [size certificate](Grid.lean) gives a strict bound below 600. The [prime-power transfer](Outside.lean) handles all small prime ideal classes away from 3 and 5. Constructing the linked tower and handling the classes above 3 and 5 remain open in Lean.
+* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), the [size certificate](Grid.lean) gives a strict bound below 600. The [prime-power transfer](Outside.lean) handles all small prime ideal classes away from 3 and 5. The [exceptional witnesses](Exceptional.lean) cover 3 and 5. Constructing the linked tower remains open in Lean.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
 * **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
 
@@ -72,7 +72,22 @@ The four replacement vectors are supplied in the application. Automatic discover
 
 [The projection argument](../../lean/Projected.lean) applies this rule to two relative ideal norms. They have the same absolute norm. A generator can be moved into the required order when the adjustment preserves its norm. The proof checks equality of the resulting ideals.
 
-The [latest replay](tower.py) checks the finite root pairs up to 599. Higher powers require an extra check only at primes with $p^2$ in range. For 2, 11, 17 and 23 each polynomial has one root. For 7, 13 and 19 neither has a root. [The resulting proof](Outside.lean) gives zero for every required class away from 3 and 5 under the field hypotheses. The two remaining obligations for 17 and 53 are the linked field construction and zero-valued representatives of the classes above 3 and 5 or their inverse classes. The bound applies only to ideal norms.
+The [latest replay](tower.py) checks the finite root pairs up to 599. Higher powers require an extra check only at primes with $p^2$ in range. For 2, 11, 17 and 23 each polynomial has one root. For 7, 13 and 19 neither has a root. [The resulting proof](Outside.lean) gives zero for every required class away from 3 and 5 under the field hypotheses. Only the linked field construction remains after the exceptional cases below. The bound applies only to ideal norms.
+
+## Representing exceptional primes
+
+[The inverse-class rule](../../lean/InverseIdeal.lean) starts with a prime ideal $P$ above $p$ and an element $x$ of $P$. Suppose the absolute norm of $x$ is $p^f n$ with $p$ not dividing $n$. If $P$ has norm at least $p^f$, then $(x)/P$ has norm $n$ and represents the inverse class. For $f=1$ the lower bound is automatic. For $f=2$ we rule out maps to the field of $p$ elements that kill $x$.
+
+[The application](Exceptional.lean) uses $r=wt$ and $s=r^2/3$. The latter satisfies a monic cubic and is integral. [Two cubic norm forms](../../lean/CubicWitness.lean) check the witnesses below, including the denominator of $s$.
+
+| Residue condition | Element | Signed norm | Norm after division |
+| --- | --- | ---: | ---: |
+| 3, $w=0$ | $t-w$ | −768 | 256 |
+| 3, $w=1$ | $w-2r-1+s$ | 363 | 121 |
+| 5, $a+2=0$ | $c-2-a$ | −2285 | 457 |
+| 5, $a^2-2a-1=0$ | $a^2-2a-1+(a-a^2)c$ | −7775 | 311 |
+
+At 3, $w^2(w-1)=0$ and $r,s$ vanish. When $w=0$, the relation for $t$ forces $t=0$. At 5, $c=0$ and the two factors multiply to zero. The quadratic factor has no root in the prime field. Each cofactor has prime-power norm in the verified range and is prime to 15. The four witnesses were found in a separate arithmetic search and supplied to the formal proof. The proof checks their coverage for all prime ideals under the stated tower hypotheses.
 
 ## The seven closest comparisons
 

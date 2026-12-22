@@ -44,8 +44,7 @@ class TowerBounds(unittest.TestCase):
         for tag in ('primeA','primeB'):
             prop = roots[tag+'TowerReduction'][1]
             self.assertTrue(prop.endswith(cases[tag]))
-            for condition in ['Linked E','exceptionalClasses E']:
-                self.assertIn(condition,prop)
+            self.assertEqual(prop,tower.local.TOWER+' Check.Principal.Linked E → '+cases[tag])
             self.assertNotIn('covered E 599',prop)
             self.assertNotIn('minkowskiNormBound',prop)
             self.assertNotIn('Single',prop)
@@ -53,7 +52,8 @@ class TowerBounds(unittest.TestCase):
         self.assertNotIn('primeCTowerReduction',roots)
         self.assertIn('primeCSilent',roots)
 
-        self.assertIn('exceptionalClasses E → Check.Principal.covered E 599',roots['coverage'][1])
+        self.assertEqual(roots['coverage'][1],tower.local.TOWER+
+                         ' Check.Principal.Linked E → Check.Principal.covered E 599')
         ordinary = roots['ordinary'][1]
         self.assertIn('p^r ≤ 599 → ¬p ∣ 15 → Check.Principal.marked E I 0',ordinary)
         self.assertNotIn('exceptionalClasses',ordinary)
@@ -68,6 +68,16 @@ class TowerBounds(unittest.TestCase):
         self.assertNotIn(counts(31),[(1,1),(0,0)])
         self.assertEqual(counts(7,2,7),(0,1))
 
+    def test_inverse_norms(self):
+        # The four signed absolute norms give admissible cofactors.
+        for value,p,f,q,n in [(-768,3,1,2,8),(363,3,1,11,2),
+                              (-2285,5,1,457,1),(-7775,5,2,311,1)]:
+            self.assertEqual(abs(value),p**f*q**n)
+            self.assertIn(q,primes(599))
+            self.assertLessEqual(q**n,599)
+            self.assertNotEqual(15%q,0)
+        self.assertFalse(any((i*i-2*i-1)%5==0 for i in range(5)))
+
     @unittest.skipUnless(all(shutil.which(x,path=tool_env()['PATH']) for x in
                              ('lean','leanexport','nanoda_bin')), 'Lean and Nanoda required')
     def test_certificates(self):
@@ -76,4 +86,6 @@ class TowerBounds(unittest.TestCase):
             audit = tower.run(out)
             self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
             self.assertEqual(len(audit['results']),9)
+            status = json.loads((out/'obligations.json').read_text())
+            self.assertEqual(status,dict(cubic_refutations=[],remaining=['linked tower']))
             recheck(out,quiet=True)
