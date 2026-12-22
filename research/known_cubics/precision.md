@@ -23,3 +23,24 @@ To drop a digit, write $x=y+p^k v$ and choose $z=y+uv$ with $3u\equiv p^k\bmod p
 Consequently any relation on such a character at 5 on the first side and one at 3 on the second, valid on all admissible pairs, passes every projected input above. The theorem leaves room for methods using exact coordinate constraints, other primes, or other invariants. It says nothing about independence from an axiom system.
 
 The [replay](README.md) exports five roots. Check.projectedImage proves coverage. Check.projectedTests concerns arbitrary predicates at fixed precision. Check.tamePrecision and Check.wildPrecision prove the general digit bounds. Check.projectedCharacters combines both arguments.
+
+## Keeping each exact image separately
+
+For an affine map $u \mapsto Mu+c$ with integer data, [the engine](../../engine/affine_image.py) uses elementary integer row and column operations to find a diagonal matrix $LMR$. A nonzero diagonal entry must divide the corresponding coordinate of $L(v-c)$. Each remaining row must vanish. These conditions suffice. Divide the pivot coordinates, set free parameters to zero and multiply by $R$. For each map the generator emits both the conditions and explicit inverse witnesses. Lean checks the equivalence against the original matrix, without trusting the diagonalization.
+
+[The application](images.py) generates six image proofs from supplied maps, including both Cassels–Guy maps and the three prime multipliers. At 71 the exact conditions on the first triple are $5\mid A_0$, $A_1=-1$, $A_2=0$. The second triple is
+
+$$B=(5y-4z,-2y-2z,-y+z).$$
+
+Its exact image is the plane $4B_0+B_1+18B_2=0$. The inverse is $y=B_0+4B_2$, $z=B_0+5B_2$. With both images imposed on **the same pair**, equality of the two norms is equivalent to the original integer problem. Check.simultaneousImages proves this in both directions.
+
+### Why independent tests fail
+
+For each of the nine residue pairs there are two different admissible witnesses.
+
+* One has the exact first shape and lies off the second plane.
+* The other is on the second plane and fails the exact first shape.
+
+The supplied tables contain 18 witnesses from two searches on the relaxations. The first matched the signed norm of $(5x,-1,0)$ to that of $(9-2\beta^2)(a+b\beta+c\beta^2)$ with $b\ne2c$. The other matched the second image to triples in the first residue class outside its exact image. The size of either search plays no role in the proof. [Lean](OneSide.lean) checks every row, including its side, and the coverage of both tables. Replacing the first table with the second still covers every residue but fails verification.
+
+Check.separateTests proves that **any two necessary predicates of these residues**, one obtained under each separate shape restriction, hold together at every projected input. Independent witnesses need not share a norm across the two tests. The statement leaves open arguments using a shared norm, other projections or the full pair of equations.
