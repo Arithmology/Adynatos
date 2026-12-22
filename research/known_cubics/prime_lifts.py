@@ -41,13 +41,18 @@ def claims(cases):
     return results
 
 
+def libraries(work):
+    libs = local.libraries(work)
+    libs.update({m:local.ROOT/'lean'/(m+'.lean') for m in
+                 ('ResidueMap','CubicRoot','PrimeTransfer')})
+    libs['Joint'] = local.HERE/'Joint.lean'
+    return libs
+
+
 def run(out):
     cases = json.loads((local.HERE/'cases.json').read_text())
     with TemporaryDirectory() as work:
-        libs = local.libraries(work)
-        libs.update({m:local.ROOT/'lean'/(m+'.lean') for m in
-                     ('ResidueMap','CubicRoot','PrimeTransfer')})
-        libs['Joint'] = local.HERE/'Joint.lean'
+        libs = libraries(work)
         return certify(dict(cases=cases,pairs=PAIRS),out,libs,claims(cases),
                        dict(cubic_refutations=[],remaining=['linked tower','size','covered',
                                                              'Single 2','Single 10']))

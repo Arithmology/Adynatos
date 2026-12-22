@@ -7,7 +7,7 @@ open NumberField Adynatos.Pure Adynatos.LocalNorm
 variable {K : Type*} [Field K] [NumberField K]
 variable {s t u : ℤ}
 
-private theorem fromBasis (B : CubicBasis ℚ K s t u) (a : 𝓞 K) (ha : (a:K) = B.basis 1)
+theorem fromBasis (B : CubicBasis ℚ K s t u) (a : 𝓞 K) (ha : (a:K) = B.basis 1)
     (test : IndexTest s t u) (x : 𝓞 K) : ∃ z, evaluate a z = x := by
   have int : IsIntegral ℤ (B.basis 1) := by rw [← ha];exact a.property
   obtain ⟨i,j,k,h⟩ := integralCoordinates B int test x
@@ -15,7 +15,7 @@ private theorem fromBasis (B : CubicBasis ℚ K s t u) (a : 𝓞 K) (ha : (a:K) 
   rw [← h]
   simp [CubicBasis.vec,B.one,B.square,Algebra.smul_def,evaluate,ha]
 
-private theorem normValue {s t u : ℚ} (B : CubicBasis ℚ K s t u)
+theorem normValue {s t u : ℚ} (B : CubicBasis ℚ K s t u)
     (a : 𝓞 K) (ha : (a:K) = B.basis 1) (z : T ℤ) :
     ((Algebra.norm ℤ (evaluate a z)):ℚ) = form s t u z.a z.b z.c := by
   rw [Algebra.coe_norm_int,← B.norm_vec]

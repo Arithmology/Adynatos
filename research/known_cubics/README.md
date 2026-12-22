@@ -21,7 +21,7 @@ The three equal-coefficient equations and two mixed products pass every modulus.
 
 [The new search](../../engine/norm_characters.py) looks for pairs of additive characters in finite rings. It learns candidates from lifts of roots at small primes. [PairedNorm.lean](../../lean/PairedNorm.lean) proves when character cancellation at individual primes extends to equal norms of any size. One adjugate must be primitive. Without this guard, the triples $(25,-23,10)$ in the order for 2 and $(31,0,0)$ in the order for 10 both have norm $31^3$ but their characters fail to cancel.
 
-* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. The [common-prime reduction](Joint.lean) leaves the linked field construction, its size bound, small ideal representatives and two single-field generator claims.
+* **17 and 53.** [The proposed proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), three obligations remain in the common field. Construct the linked tower, establish the size bound and supply representatives for the small prime ideal classes.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
 * **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite checks for this specialization use exact Python arithmetic.
 
@@ -48,7 +48,15 @@ Suppose $a^3=d$, $c^3=m$, $b=ac$, with the two successive cubic bases specified 
 
 [The transfer](../../lean/PrimeTransfer.lean) uses two elements of norm $p$ that vanish at the respective roots. Their ideals are exactly the relative norms of this common prime. The class argument now forces cancellation. The [generator](../../engine/prime_transfer.py) handles integral ratios and declines dependent radicands. Its certificates assume the linked field data. They do not prove existence of those data.
 
-For 17 and 53, the [new implication](Joint.lean) checks the finite branch through 5, including 2 where dividing by $t$ is invalid. For every larger prime it suffices to prove two **independent** statements. Each root of $T^3-2$ must have a norm-$p$ generator vanishing at that root in the first order, and likewise for $T^3-10$ in the second order. The latter is a proper suborder. Both statements, the linked tower, its size bound and the small class representatives remain explicit hypotheses. The [audit](prime_lifts.py) also checks the common-prime implication for the pairs $(2,6)$ and $(-2,-14)$.
+For 17 and 53, the [new implication](Joint.lean) checks the finite branch through 5, including 2 where dividing by $t$ is invalid. For every larger prime it suffices to prove two **independent** statements. Each root of $T^3-2$ must have a norm-$p$ generator vanishing at that root in the first order, and likewise for $T^3-10$ in the second order. The latter is a proper suborder. Both statements are proved below. The [audit](prime_lifts.py) also checks the common-prime implication for the pairs $(2,6)$ and $(-2,-14)$.
+
+## Proving the individual generator claims
+
+[The discriminant bound](../../lean/DiscrBound.lean) works with any rational basis of integral elements. For the two cubic fields the bases give bounds 108 and 300 on the absolute discriminants. Checking both possible numbers of complex pairs gives cutoffs 2 and 4. [The class proof](../../lean/FactorCover.lean) covers every integer norm through the cutoff by products of elements of prime norm. Every small prime ideal consequently contains a factor generating a maximal ideal, so is itself principal. [Both applications](BaseFields.lean) check the products.
+
+The evaluation at the requested root determines a prime ideal of norm $p$. Take a generator and adjust its sign. For the second field we also need the generator in the smaller order. The [order search](../../engine/order_units.py) enumerates multipliers of norm one and builds integer matrices for changing coordinates after clearing the denominator. [Lean](../../lean/OrderAdjustment.lean) checks the matrix identities and that every eligible residue is covered. For the index-three order it finds $1$ and $-1+3w-w^2$. The identity misses the residue $(1,1,0)$ on its own. The same search also works for the index-two inclusion generated by the square of a cube root of 2.
+
+[The resulting proofs](SingleFields.lean) give the prescribed norm-$p$ generators for **all primes above 5**, conditional only on the indicated cubic bases. The [combined replay](generators.py) removes both generator hypotheses from the earlier reduction. It leaves the linked tower, the strict bound below 600 and the class witnesses through 599. Only a closed proof of the original integer statement counts.
 
 ## The seven closest comparisons
 
@@ -96,6 +104,8 @@ lake env python3 -BS recheck.py "$out/local-norm"
 lake build Mathlib.RingTheory.IsAdjoinRoot
 lake env python3 -BS research/known_cubics/prime_lifts.py --out "$out/prime-lifts"
 lake env python3 -BS recheck.py "$out/prime-lifts"
+lake env python3 -BS research/known_cubics/generators.py --out "$out/generators"
+lake env python3 -BS recheck.py "$out/generators"
 ~~~
 
 The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five conditional theorems. Only the original search contributes to the score.
