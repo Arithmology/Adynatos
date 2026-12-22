@@ -10,6 +10,8 @@ The [Gödel experiment](../../research/godel/README.md) extends this result to a
 
 The [integer obstruction experiment](../../research/offsets/README.md) excludes arbitrarily large fixed coordinates on which the remaining two cubes have compatible solutions at every modulus. It also certifies candidates that survive every power of every prime dividing the residual. Each of those candidates fails at a prime outside the residual.
 
+The [automatic reduction](../../research/reductions/README.md#three-cubes) derives the three pair sums from coefficients alone. It leaves two unbounded cases per target. Even with the new inequalities enforced exactly, both signs survive every finite collection of fixed congruences on the product and square identities.
+
 ## Integrality and coverage
 
 **All seven remain UNKNOWN.** The [projection trial](ProjectionTrial.lean) proves a condition for every signed solution and all three choices of pair. Put $s=x+y$. For every integer $m$, nonzero integer $n$ and common divisor $g$ of $s,n$, write $R=(nz-ms)^3-kn^3$. Then

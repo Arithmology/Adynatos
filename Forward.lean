@@ -194,6 +194,8 @@ def refute? (h : Expr) : MetaM (Option (Expr × String)) := do
   unless ty.isConstOf ``Int do return none
   let a ← reflectInt l 16
   let b ← reflectInt r 16
+  -- The reflected certificates are closed computations over finite lists.
+  -- Kernel reduction avoids expensive elaborator unfolding on large forms.
   for m in [2:17] do
     let xs := values m a
     let ys := values m b
@@ -201,7 +203,7 @@ def refute? (h : Expr) : MetaM (Option (Expr × String)) := do
       let pos := mkApp (mkConst ``Nat.succ_pos) (toExpr (m-1))
       let proof := mkApp6 (mkConst ``reject) (toExpr m) (formExpr a) (formExpr b)
         pos (← mkEqRefl (mkConst ``Bool.true)) h
-      check proof
+      checkWithKernel proof
       return some (proof, s!"Adynatos.Residues.reject mod {m} ({xs} vs {ys})")
   let (a, state) := (indexAtoms a).run (#[], false)
   let (b, (xs, repeated)) := (indexAtoms b).run state
@@ -212,7 +214,7 @@ def refute? (h : Expr) : MetaM (Option (Expr × String)) := do
       let pos := mkApp (mkConst ``Nat.succ_pos) (toExpr (m-1))
       let proof := mkApp7 (mkConst ``rejectShared) (toExpr m) (formExpr a) (formExpr b)
         (← mkListLit (mkConst ``Int) xs.toList) pos (← mkEqRefl (mkConst ``Bool.true)) h
-      check proof
+      checkWithKernel proof
       return some (proof, s!"Adynatos.Residues.rejectShared mod {m} ({m ^ xs.size} assignments)")
   return none
 

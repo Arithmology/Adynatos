@@ -10,6 +10,8 @@ Search runs locally without a language model or network access. It does not look
 
 Adynatos can also [build an exhaustive refutation](research/refutation/README.md). Lean checks that the cases cover every hypothetical witness and that each case ends in a contradiction. The same proof rule handles graph coloring, orthogonal frames and signed integer equations.
 
+For polynomial equations, Adynatos can [discover a reduction](research/reductions/README.md) directly from coefficients. It checks which cases remain and can pass those cases back to theorem search.
+
 ## Demonstration
 
 Can two even natural numbers have an odd sum? `Even.add` proves the sum is even. Given the assumption that the sum is odd, `Nat.not_even_iff_odd.mpr` proves it cannot be even. The [quickstart](#quickstart) produces this proof in `Claims.lean`.
