@@ -10,7 +10,7 @@ variable {K L F : Type} [Field K] [NumberField K] [Field L] [NumberField L]
 local notation "I₀" => (Ideal (𝓞 F))⁰
 variable {a : 𝓞 K} {b : 𝓞 L} {d e h : ℤ} {f g : T ℤ → ZMod 3}
 
-theorem projectedGenerator (I : I₀) (A : ProjectionRule F a d h f)
+theorem projectedGenerator (I : I₀) (A : OrderRule a d h f)
     (princ : ∀ J : Ideal (𝓞 K), J ≠ ⊥ → J.IsPrincipal)
     {n : ℕ} (size : absNorm (I:Ideal (𝓞 F)) = n)
     (adjust : Adjusts a d n) (cop : IsCoprime (n:ℤ) h) :
@@ -37,8 +37,8 @@ theorem projectedGenerator (I : I₀) (A : ProjectionRule F a d h f)
   rw [same,show evaluate a (sc (-1) z) = -evaluate a z by simp [evaluate,sc];ring,
     Ideal.span_singleton_neg]
 
-theorem projectedPower (I : I₀) (A : ProjectionRule F a d h f)
-    (B : ProjectionRule F b e h g)
+theorem projectedPower (I : I₀) (A : OrderRule a d h f)
+    (B : OrderRule b e h g)
     (pa : ∀ J : Ideal (𝓞 K), J ≠ ⊥ → J.IsPrincipal)
     (pb : ∀ J : Ideal (𝓞 L), J ≠ ⊥ → J.IsPrincipal)
     {p r : ℕ} (hp : p.Prime) (pos : 0 < r)

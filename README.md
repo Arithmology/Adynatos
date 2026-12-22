@@ -14,7 +14,7 @@ For polynomial equations, Adynatos can [discover a reduction](research/reduction
 
 Adynatos can also [discover norm descents and transport power equations](research/known_cubics/arguments.md). The search supplies a candidate change of variables, finite tables and bounds. Lean checks the implication from the original equation and the coverage of the finite checks.
 
-A separate [assisted proof](research/known_cubics/README.md#assisted-results) excludes two weighted cubic equations over all signed integers. It uses reusable results on cubic extensions, projected ideal norms and representative classes. The benchmark reports automatic search and assisted proofs separately.
+The [assisted proofs](research/known_cubics/README.md#assisted-results) exclude three further weighted cubic equations over all signed integers. They combine cubic extensions, projected ideal norms, local unit calculations and ideal class representatives. The benchmark reports automatic search and assisted proofs separately.
 
 ## Demonstration
 

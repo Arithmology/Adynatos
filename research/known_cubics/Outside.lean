@@ -31,8 +31,8 @@ theorem outside (E : Tower K L F) (I : I₀) {p r : ℕ} (hp : p.Prime) (pos : 0
     omega
   have pair := verifyPairs _ _ smallPrimes hp ex
     ((Nat.le_self_pow pos.ne' _).trans le)
-  apply projectedPower I (leftRule E.baseA E.a E.rootA E.overA)
-    (rightRule E.baseW E.w E.rootW E.overW)
+  apply projectedPower I (leftRule E.baseA E.a E.rootA E.overA).toOrderRule
+    (rightRule E.baseW E.w E.rootW E.overW).toOrderRule
     (principalLeft E.baseA E.a E.rootA) (principalRight E.baseW E.w E.rootW)
     hp pos size (adjustLeft E.baseA E.a E.rootA _)
     (adjustRight E.baseW E.w E.rootW _ cop3) _ pair

@@ -50,7 +50,7 @@ def kernel(rows,n):
         yield x
 
 
-def discover(d,e,m,n,lifts):
+def discover(d,e,m,n,lifts,*,local_pairs=()):
     """Propose every nonzero character pair in the sampled kernel up to sign."""
     a,b = lifts
     first,second = coordinates(d,m),coordinates(e,n)
@@ -65,6 +65,11 @@ def discover(d,e,m,n,lifts):
         for q,_,*y in b:
             if p==q:
                 rows.append(first[tuple(t%m for t in x)]+second[tuple(t%n for t in y)])
+    for x,y in local_pairs:
+        u,v = tuple(t%m for t in x),tuple(t%n for t in y)
+        if u not in first or v not in second:
+            return
+        rows.append(first[u]+second[v])
     basis = list(kernel(rows,i+j))
     if len(basis)>6:
         return

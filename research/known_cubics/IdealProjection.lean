@@ -12,13 +12,13 @@ variable {K L F : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 
 theorem leftRule (B : CubicBasis ℚ K 0 0 2) (a : 𝓞 K) (ha : (a:K) = B.basis 1)
     (C : CubicBasis K F 0 0 5) : ProjectionRule F a 2 15 left := by
-  refine ⟨?_,leftRules,normLeft B a ha,unitsLeft cubicIndex_0_0_2 B a ha,leftZero B a ha C⟩
+  refine ⟨⟨?_,leftRules,normLeft B a ha,unitsLeft cubicIndex_0_0_2 B a ha⟩,leftZero B a ha C⟩
   simpa using aRel B a ha
 
 theorem rightRule (B : CubicBasis ℚ L 1 (-3) 3) (w : 𝓞 L) (hw : (w:L) = B.basis 1)
     (C : CubicBasis L F (↑(w*V w)) (↑(w*(-(w*V w^2)))) (↑(w*V w^2))) :
     ProjectionRule F (w^2-w-2) 10 15 right := by
-  refine ⟨?_,rightRules,normRight B w hw,unitsRight cubicIndex_1_m3_3 B w hw,rightZero B w hw C⟩
+  refine ⟨⟨?_,rightRules,normRight B w hw,unitsRight cubicIndex_1_m3_3 B w hw⟩,rightZero B w hw C⟩
   norm_num
   linear_combination (w^3-2*w^2-2*w+6)*(wRel B w hw)
 

@@ -76,26 +76,6 @@ namespace Adynatos.Pure
 set_option maxHeartbeats 2600000
 set_option maxRecDepth 10000
 
-variable {d : ℤ} {f : T ℤ → ZMod 3}
-private theorem stableCharacter (prod : ∀ a b, IsCoprime (N d (mul d a b)) 15 →
-    f (mul d a b) = f a + f b) {u : T ℤ} (un : N d u = 1) (zero : f u = 0) :
-    Stable d u (fun x => N d x = 1 ∧ f x ≠ 0) := by
-  rintro x ⟨hx,nz⟩
-  have n : N d (mul d x u) = 1 := by rw [mulNorm,hx,un,one_mul]
-  refine ⟨n,?_⟩
-  rw [prod x u (by rw [n]; exact isCoprime_one_left),zero,add_zero]
-  exact nz
-
-private theorem unitFromPositive (prod : ∀ a b, IsCoprime (N d (mul d a b)) 15 →
-    f (mul d a b) = f a + f b) (test : ∀ a, N d a = 1 → f a = 0)
-    (x : T ℤ) (hx : (N d x).natAbs = 1) : f x = 0 := by
-  have sq : N d (mul d x x) = 1 := by
-    rw [mulNorm]
-    rcases (show N d x = 1 ∨ N d x = -1 by omega) with e|e <;> rw [e] <;> decide
-  have z := test _ sq
-  rw [prod _ _ (by rw [sq]; exact isCoprime_one_left)] at z
-  exact (show ∀ a : ZMod 3, a+a=0 → a=0 by decide) _ z
-
 theorem leftRules : Rules 2 15 left := by
   refine ⟨leftProd,fun a _ => by simp [left,plane,emb],unitFromPositive leftProd ?_⟩
   intro x hx

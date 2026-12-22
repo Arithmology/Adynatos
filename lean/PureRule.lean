@@ -273,4 +273,27 @@ theorem diagonal {d p : ℕ} {m : ℤ}
     exact right_ne_zero_of_mul nz (diagonal hd three lo hp nr tab reject a b c step)
 termination_by Z.natAbs
 decreasing_by exact decrease
+
+section Character
+variable {h : ℤ} {f : T ℤ → ZMod 3}
+theorem stableCharacter (prod : ∀ a b, IsCoprime (N d (mul d a b)) h →
+    f (mul d a b) = f a + f b) {u : T ℤ} (un : N d u = 1) (zero : f u = 0) :
+    Stable d u (fun x => N d x = 1 ∧ f x ≠ 0) := by
+  rintro x ⟨hx,nz⟩
+  have n : N d (mul d x u) = 1 := by rw [mulNorm,hx,un,one_mul]
+  refine ⟨n,?_⟩
+  rw [prod x u (by rw [n]; exact isCoprime_one_left),zero,add_zero]
+  exact nz
+
+theorem unitFromPositive (prod : ∀ a b, IsCoprime (N d (mul d a b)) h →
+    f (mul d a b) = f a + f b) (test : ∀ a, N d a = 1 → f a = 0)
+    (x : T ℤ) (hx : (N d x).natAbs = 1) : f x = 0 := by
+  have sq : N d (mul d x x) = 1 := by
+    rw [mulNorm]
+    rcases (show N d x = 1 ∨ N d x = -1 by omega) with e|e <;> rw [e] <;> decide
+  have z := test _ sq
+  rw [prod _ _ (by rw [sq]; exact isCoprime_one_left)] at z
+  exact (show ∀ a : ZMod 3, a+a=0 → a=0 by decide) _ z
+
+end Character
 end Adynatos.Pure
