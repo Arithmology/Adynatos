@@ -19,14 +19,15 @@ The three equal-coefficient equations and two mixed products pass every modulus.
 
 ## Assisted results
 
-The [tower proof](tower.py) closes two more **original integer claims**. Across both routes this gives **15 of 17 targets**, including **five of seven weighted cases** and both Selmer and Fermat. Seven of the baseline’s nine misses now have certificates. The two remaining cases are the weighted equation at 71 and Cassels–Guy. The seven unweighted sums of three cubes form a separate study.
+The [prime-parameter proof](tower.py) and [Cassels–Guy proof](surface_global.py) close three additional original integer claims. Across both routes this gives **16 of 17 targets**, including **six of seven weighted cases** and both Selmer and Fermat. Eight of the baseline’s nine misses now have certificates. The integer equation at 71 remains undecided. The seven unweighted sums of three cubes form a separate study.
 
 | Root | Unrestricted equation excluded |
 | --- | --- |
 | `Check.primeA` | $125x^3+85y^3+68z^3=2$ |
 | `Check.primeB` | $125x^3+265y^3+212z^3=2$ |
+| `Check.casselsGuy` | $5x^3+9y^3+10z^3=12$ |
 
-Both proofs use a [parameter theorem](LinkedFields.lean). If $q$ is 8 modulo 9 and an integer triple $u$ has cubic norm $N_{10}(u)=q$ with $1+g(u)$ nonzero modulo 3, then $125x^3+5qy^3+4qz^3=2$ has no integer solution. The proof constructs the three number fields and four power bases needed for the argument below. Neither $q$ being prime nor a bound on $x,y,z$ is required. At 71 the character sum is zero for the supplied generator. Its exported statement only certifies this cancellation.
+The first two proofs use a [parameter theorem](LinkedFields.lean). If $q$ is 8 modulo 9 and an integer triple $u$ has cubic norm $N_{10}(u)=q$ with $1+g(u)$ nonzero modulo 3, then $125x^3+5qy^3+4qz^3=2$ has no integer solution. The proof constructs the three number fields and four power bases needed for the argument below. Neither $q$ being prime nor a bound on $x,y,z$ is required. At 71 the character sum is zero for the supplied generator. Its exported statement only certifies this cancellation.
 
 The field diagram, four basis improvements and strategy for the exceptional primes were supplied during development. The generator searches for norm witnesses and emits Lean proofs. Only the exact statements that match the fixed inputs appear in `cubic_refutations`. The finite checks, field construction and proof assembly are independent of the disputed projective corollary.
 
@@ -36,7 +37,7 @@ The field diagram, four basis improvements and strategy for the exceptional prim
 
 * **17 and 53.** [The ideal-class proof](compatibility.md) uses ideal classes to reduce all remaining primes to a table through 599. The finite check and the reduction from each original equation to an exceptional prime are separate Lean claims. Lean now proves vanishing on principal ideals given the four specified cubic bases. After the [common-prime reduction](Joint.lean) and [two generator proofs](SingleFields.lean), the [size certificate](Grid.lean) gives a strict bound below 600. The [prime-power transfer](Outside.lean) handles all small prime ideal classes away from 3 and 5. The [exceptional witnesses](Exceptional.lean) cover 3 and 5. The [field construction](LinkedFields.lean) discharges the last hypothesis.
 * **71.** The character sum vanishes. An independent check exhibits a point of the relaxation that violates the exact coordinate relation. Neither this argument nor the challenge to the reference corollary settles the integer question.
-* **Cassels–Guy.** [The same argument in different fields](cassels.md) gives a second derivation of the known integer exclusion. The finite character checks for this specialization use exact Python arithmetic. [One class calculation](CasselsSeven.lean) for the primes over 7 is formalized.
+* **Cassels–Guy.** [The proof](cassels.md) requires two characters whose **sum** vanishes on principal ideals. The engine discovers the prime, filtration length, local constraints and four candidate pairs given two polynomial models and the precision. The field choices, character formulas, basis changes and reduction of the original equation were supplied. Lean checks the entire implication including the construction of the fields.
 
 [ClassCoverage.lean](../../lean/ClassCoverage.lean) proves a general step for any number field. An additive character on a multiplicative domain of nonzero ideals vanishes throughout the domain if it vanishes on the principal ideals there and every prime ideal up to the Minkowski bound has a zero-valued representative of its class or inverse class. This includes primes outside the domain. The proof uses a small ideal in each class and factors it. Multiplying an arbitrary admissible ideal by a zero-valued representative of its inverse class then gives a principal ideal in the domain.
 
@@ -161,6 +162,8 @@ lake env python3 -BS recheck.py "$out/generators"
 lake build Mathlib.LinearAlgebra.Matrix.Kronecker Mathlib.Algebra.Polynomial.SpecificDegree
 lake env python3 -BS research/known_cubics/tower.py --out "$out/tower"
 lake env python3 -BS recheck.py "$out/tower"
+lake env python3 -BS research/known_cubics/surface_global.py --out "$out/surface"
+lake env python3 -BS recheck.py "$out/surface"
 ~~~
 
-The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five bounds and a conditional theorem on primes over 7 for Cassels–Guy. The final tower audit has ten roots, including the two original integer exclusions. The automated score and the assisted score are separate.
+The search audit records the route and proof root for each success. The validation audit has seven congruence statements, seven negated claims, six rational witnesses with denominators cleared, one projective check at 71 and two checks of the argument at 3 covering the algebraic assumption and finite arithmetic. The paired audit has five auxiliary statements. The input file names each actual conclusion, including the cancellation and the lost coordinate. The coverage audit checks five bounds and a conditional theorem on primes over 7 for Cassels–Guy. The tower audit has ten roots, including the two original integer exclusions. The surface audit has seven roots, including the original Cassels–Guy exclusion and checks that two weaker methods fail. The [local-only replay](filtration.py) exports three of those roots. Only the full replay certifies the original exclusion. The automated score and the assisted score are separate.

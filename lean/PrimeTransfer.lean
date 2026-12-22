@@ -21,7 +21,7 @@ def kernelIdeal (φ : 𝓞 F →+* ZMod p) : (Ideal (𝓞 F))⁰ :=
     rw [e,map_zero] at H
     exact (Fact.out : p.Prime).ne_zero H.symm)⟩
 
-theorem atRoot (A : ProjectionRule F a d h f)
+theorem atRoot (A : OrderRule a d h f)
     (φ : 𝓞 F →+* ZMod p) {t : ZMod p} (ha : φ (algebraMap (𝓞 K) (𝓞 F) a) = t)
     {w : T ℤ} (nw : N d w = p) (ew : ev (red p w) t = 0) (cop : IsCoprime (p:ℤ) h) :
     Generated (F := F) (kernelIdeal φ) a d h w := by
@@ -50,7 +50,7 @@ theorem compatibleOfGenerators (A : ProjectionRule F a d h f)
   intro s hs
   obtain ⟨v,nv,ev⟩ := second s hs
   obtain ⟨φ,fa,fb⟩ := commonRoot U V a ha c hc b hb ht hs good nd nm
-  exact ⟨v,nv,ev,projectionTransfer A B size table (atRoot A φ fa nw ew cop)
-    (atRoot B φ fb nv ev cop)⟩
+  exact ⟨v,nv,ev,projectionTransfer A B size table (atRoot A.toOrderRule φ fa nw ew cop)
+    (atRoot B.toOrderRule φ fb nv ev cop)⟩
 
 end Adynatos.Pure
