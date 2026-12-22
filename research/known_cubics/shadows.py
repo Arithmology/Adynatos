@@ -68,6 +68,7 @@ def claims():
 def libraries(work,rows):
     libs = {m:ROOT/'lean'/(m+'.lean') for m in (
         'PureRing','PureLift','PureRule','PairedNorm','CharacterPrecision','NormShadow')}
+    libs['NormValues'] = HERE/'NormValues.lean'
     libs['Projection'] = HERE/'Projection.lean'
     path = Path(work)/'ShadowRows.lean'
     path.write_text(rows_source(rows))

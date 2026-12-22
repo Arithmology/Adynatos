@@ -49,19 +49,25 @@ def claims(cases):
     return results
 
 
+def libraries(work):
+    libs = generators.libraries(work)
+    for m in ('IntegralStep','TowerDiscr','Projected','InverseIdeal','CubicWitness','CubicBuild'):
+        libs[m] = local.ROOT/'lean'/(m+'.lean')
+    libs['Grid'] = local.HERE/'Grid.lean'
+    libs['Small'] = Path(work)/'Small.lean'
+    libs['Small'].write_text(paired.table_source())
+    libs['Outside'] = local.HERE/'Outside.lean'
+    libs['Exceptional'] = local.HERE/'Exceptional.lean'
+    libs['LinkedFields'] = local.HERE/'LinkedFields.lean'
+    return libs
+
+
 def run(out, cases=None):
     if cases is None:
         cases = json.loads((local.HERE/'cases.json').read_text())
     with TemporaryDirectory() as work:
-        libs = generators.libraries(work)
-        for m in ('IntegralStep','TowerDiscr','Projected','InverseIdeal','CubicWitness','CubicBuild'):
-            libs[m] = local.ROOT/'lean'/(m+'.lean')
-        libs['Grid'] = local.HERE/'Grid.lean'
-        libs['Small'] = Path(work)/'Small.lean'
-        libs['Small'].write_text(paired.table_source())
-        libs['Outside'] = local.HERE/'Outside.lean'
-        libs['Exceptional'] = local.HERE/'Exceptional.lean'
-        libs['LinkedFields'] = local.HERE/'LinkedFields.lean'
+        libs = libraries(work)
+        libs['PrimeApplication'] = local.HERE/'PrimeApplication.lean'
         roots = claims(cases)
         closed = [tag for tag in cases if tag in roots and roots[tag][1]==cases[tag]]
         return certify(dict(cases=cases,fields=FIELDS),out,libs,roots,

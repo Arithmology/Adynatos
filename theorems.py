@@ -21,6 +21,8 @@ import forced
 import integrality
 import jump
 import norm_factor
+import paired_forms
+import norm_laws
 import quadratic_divisor
 import quadratic_gap
 import root_obstruction
@@ -155,6 +157,9 @@ def propose(cases, src, compile_one, imports):
             method = coupled
             seed = coupled.discover(rec['polynomials'])
         if seed is None:
+            method = paired_forms
+            seed = paired_forms.discover(rec['polynomials'],norm_laws.LAWS)
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -218,6 +223,17 @@ def propose(cases, src, compile_one, imports):
         for mod in modules:
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
+        if 'paired_forms' in methods:
+            fields = {s['plan']['module'] for s in seeds.values() if s.get('method')=='paired_forms'}
+            with tempfile.TemporaryDirectory() as work:
+                for mod,path in norm_laws.libraries(work,fields).items():
+                    dest = src/(mod+'.lean')
+                    if dest.exists():
+                        require(dest.read_bytes()==path.read_bytes(),'conflicting field module '+mod)
+                    else:
+                        shutil.copyfile(path,dest)
+                        compile_one(mod)
+            modules.extend(sorted(fields))
         source = ''.join(f'import {mod}\n' for mod in modules)+OPTIONS
         degrees = {s['plan']['degree'] for s in seeds.values() if s.get('method')=='power_transport'}
         for n,module in [(3,'Three'),(4,'Four')]:

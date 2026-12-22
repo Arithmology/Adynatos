@@ -399,6 +399,8 @@ The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seve
 
 ### 2026-12-22
 
+- [Paired norm reductions](research/known_cubics/transfer.md) add three automatic exclusions using supplied field laws. The [one-place repair](research/known_cubics/arguments.md#a-direct-test-of-the-affine-claim-at-71) only tests the scope of an obstruction.
+
 - [Norm descent and power substitutions](research/known_cubics/arguments.md) give five additional certified exclusions on the frozen cubic benchmark. [Paired characters](research/known_cubics/README.md#what-the-remaining-cases-taught-us) also produce necessary prime conditions. A conditional result cannot close the parent claim.
 
 - [Polynomial reductions](research/reductions/README.md) add automatic discovery, checked open cases and recomposition. A separate theorem covers both signs of all seven modular relaxations.

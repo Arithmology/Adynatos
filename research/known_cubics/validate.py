@@ -81,6 +81,31 @@ def local(statement):
     return prop,'\n  '.join(proof)
 
 
+def local_libraries():
+    libs = {m:ROOT/'lean'/(m+'.lean') for m in ['CubicImage','LiftDigits','CubicLift']}
+    libs.update({m:ROOT/'pilots/three_cubes/verified'/(m+'.lean') for m in ['Links','LocalForms']})
+    libs['LocalCubes'] = HERE/'LocalCubes.lean'
+    return libs
+
+
+def holdout(out):
+    """Check all twelve coefficient changes independently of discovery."""
+    cases = json.loads((HERE/'holdout.json').read_text())
+    claims = {}
+    for i in range(12):
+        tag = f'blind{i}'
+        row = re.fullmatch(r'∀ u v w : ℤ, (\d+)\*w\^3 \+ (\d+)\*u\^3 = (\d+) - (\d+)\*v\^3 → False',
+                           cases[tag])
+        if not row:
+            raise ValueError(cases[tag])
+        a,b,k,c = row.groups()
+        # Canonical variable order (w,u,v). Move the third term to the left.
+        claims[tag] = ('Check.'+tag,*local(f'∀ x y z : ℤ, {a}*x^3+{b}*y^3+{c}*z^3={k} → False'))
+    for tag,xyz in {'known':'(-1) 1 0','zero':'0 0 0'}.items():
+        claims[tag] = ('Check.'+tag,f'¬ ({cases[tag]})',f'intro deny\n  exact deny {xyz} (by decide)')
+    return certify({name:cases[name] for name in claims},out,local_libraries(),claims,{})
+
+
 def run(out):
     cases = json.loads((HERE/'cases.json').read_text())
     claims = {tag:('Check.'+tag,*local(cases[tag])) for tag in WEIGHTED}
@@ -120,9 +145,7 @@ def run(out):
             'OrbitNorm.row 71 (-9) 0 2 1 0 = true')
     cases['digits'] = prop
     claims['digits'] = ('Check.digits',prop,'decide +kernel')
-    libs = {m:ROOT/'lean'/(m+'.lean') for m in ['CubicImage','LiftDigits','CubicLift']}
-    libs.update({m:ROOT/'pilots/three_cubes/verified'/(m+'.lean') for m in ['Links','LocalForms']})
-    libs['LocalCubes'] = HERE/'LocalCubes.lean'
+    libs = local_libraries()
     libs['OrbitNorm'] = HERE/'OrbitNorm.lean'
     return certify({name:cases[name] for name in claims},out,libs,claims,{})
 
@@ -130,5 +153,7 @@ def run(out):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',required=True,type=Path)
-    audit = run(parser.parse_args().out)
+    parser.add_argument('--holdout',action='store_true')
+    args = parser.parse_args()
+    audit = (holdout if args.holdout else run)(args.out)
     print(audit['lean'],audit['nanoda'],len(audit['roots']))

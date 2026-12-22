@@ -52,6 +52,7 @@ class IntegralImage(unittest.TestCase):
                 v = [(dot(row,z)+c)//d for d,row,c in model.pivots]
                 x = [dot(row,v) for row in model.inverse]
                 self.assertEqual(model.accepts(z),apply(M,x,b)==z)
+                self.assertEqual(model.preimage(z),tuple(x) if model.accepts(z) else None)
 
     def test_index_and_rank(self):
         line = discover([[2,4],[4,8]],[1,0])
@@ -59,6 +60,8 @@ class IntegralImage(unittest.TestCase):
         self.assertFalse(line.accepts((2,2)))  # On the rational line only.
         self.assertFalse(line.accepts((-1,4)))
         constant = discover([[0,0],[0,0]],[1,-1])
+        self.assertEqual(constant.preimage((1,-1)),(0,0))
+        self.assertIsNone(line.preimage((2,2)))
         self.assertTrue(constant.accepts((1,-1)))
         self.assertFalse(constant.accepts((-1,1)))
 
