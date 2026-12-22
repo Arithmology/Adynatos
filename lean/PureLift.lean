@@ -13,13 +13,13 @@ private lemma expand (x y : T ℤ) (k l : ℤ) :
   simp only [N,add,sc,mul,adj]
   ring
 
-private lemma cubeAdd (x y : T ℤ) (k l : ℤ) :
+lemma cubeAdd (x y : T ℤ) (k l : ℤ) :
     cb d (add (sc k x) (sc l y)) =
     add (sc (k^3) (cb d x)) (add (sc (3*k^2*l) (mul d x (mul d x y)))
       (add (sc (3*k*l^2) (mul d x (mul d y y))) (sc (l^3) (cb d y)))) := by
   ext <;> simp only [cb,add,sc,mul] <;> ring
 
-private lemma mulAdd (x y z : T ℤ) : mul d x (add y z) = add (mul d x y) (mul d x z) := by
+lemma mulAdd (x y z : T ℤ) : mul d x (add y z) = add (mul d x y) (mul d x z) := by
   ext <;> simp only [add,mul] <;> ring
 
 private lemma decomp (zero : A.c = 0) (cop : IsCoprime A.b Z) (e : mul d A B = sc Z D) :
