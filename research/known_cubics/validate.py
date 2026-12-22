@@ -114,6 +114,12 @@ def run(out):
              '(by simpa using prod)')
     cases['orbit'] = prop
     claims['orbit'] = ('Check.orbit',prop,proof)
+    # Finite input to the local-symbol formula and totals in thirds.
+    prop = ('OrbitNorm.row 17 3 (-1) 0 0 2 = true ∧ '
+            'OrbitNorm.row 53 (-3) 2 0 0 2 = true ∧ '
+            'OrbitNorm.row 71 (-9) 0 2 1 0 = true')
+    cases['digits'] = prop
+    claims['digits'] = ('Check.digits',prop,'decide +kernel')
     libs = {m:ROOT/'lean'/(m+'.lean') for m in ['CubicImage','LiftDigits','CubicLift']}
     libs.update({m:ROOT/'pilots/three_cubes/verified'/(m+'.lean') for m in ['Links','LocalForms']})
     libs['LocalCubes'] = HERE/'LocalCubes.lean'

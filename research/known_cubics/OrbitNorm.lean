@@ -42,4 +42,14 @@ theorem moved (p q : ℕ) (hp : p.Prime) (hq : ¬ p ∣ q)
   norm_num at val
   omega
 
+/-- Finite data for §8.2. The norm is evaluated at b³ = 10. For P = -(5+2b+b²)u,
+check D = P'(1)/P(1) mod 3 and the total D - 2 + 1 in thirds. This checks
+arithmetic only. The interpretation of the digits uses the paper's (4.6). -/
+def row (q m n l d total : ℤ) : Bool :=
+  let norm := fun a b c : ℤ => a^3 + 10*b^3 + 100*c^3 - 30*a*b*c
+  let value := (-8)*(m+n+l)
+  let deriv := (-4)*(m+n+l) + (-8)*(n+2*l)
+  norm (-5) (-2) (-1) == -5 && norm m n l == q && value % 3 != 0 &&
+    (d*value - deriv) % 3 == 0 && (d - 2 + 1) % 3 == total
+
 end OrbitNorm
