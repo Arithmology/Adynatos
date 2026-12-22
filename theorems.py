@@ -33,6 +33,7 @@ import eliminate
 import power_cover
 import power_transport
 import split_norm
+import pure_order
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
 
@@ -130,6 +131,9 @@ def propose(cases, src, compile_one, imports):
             method = split_norm
             seed = split_norm.discover(rec['polynomials'])
         if seed is None:
+            method = pure_order
+            seed = pure_order.discover(rec['polynomials'])
+        if seed is None:
             method = product_rules
             seed = product_rules.discover(rec['polynomials'])
         if seed is None:
@@ -174,6 +178,8 @@ def propose(cases, src, compile_one, imports):
             modules.append('Forced')
         if 'forced' in methods:
             modules.append('Sweep')
+        if 'pure_order' in methods:
+            modules.extend(pure_order.MODULES)
         if 'split_norm' in methods:
             modules.extend(['CubeSymbol','SplitNorm'])
         if 'cube_descent' in methods:

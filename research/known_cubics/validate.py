@@ -12,6 +12,10 @@ sys.path.insert(0,str(ROOT/'engine'))
 from leanpipe import certify
 
 WEIGHTED = ('equalA','equalB','equalC','primeA','primeB','primeC','casselsGuy')
+RATIONAL = {
+    'equalA':(-7,29,13,32), 'equalB':(-19,77,9,64), 'equalC':(-35,13,-49,34),
+    'primeA':(-3,-5,10,30), 'primeB':(3,-5,10,45), 'primeC':(1,-1,1,3),
+}
 WITNESSES = {
     'representedEqual':(1,1,1), 'representedPrime':(1,-1,1),
     'representedChart':(1,1,-1), 'representedSum':(5,-2,-1),
@@ -84,6 +88,22 @@ def run(out):
         args = ' '.join(f'({v})' for v in xyz)
         proof = f'intro deny\n  exact deny {args}'+' (by decide)'*(1+cases[tag].count('≠'))
         claims[tag] = ('Check.'+tag,f'¬ ({cases[tag]})',proof)
+    for tag,xyzd in RATIONAL.items():
+        name = tag+'Rational'
+        eq = cases[tag].split(', ')[1].split(' →')[0]
+        prop = f'∃ x y z d : ℤ, 0 < d ∧ {eq}*d^3'
+        proof = 'exact ⟨'+','.join(map(str,xyzd))+',by decide⟩'
+        cases[name] = prop
+        claims[name] = ('Check.'+name,prop,proof)
+    # Definition 8.1 and the congruence hypotheses of Corollary 8.10.
+    # This checks arithmetic only. The point has second coordinate -3, not -1.
+    prop = ('Nat.Prime 71 ∧ 71%9=8 ∧ (71:ℕ)≠2 ∧ (71:ℕ)≠5 ∧ '
+            '∃ a b c d : ℤ, a^3+2*b^3+5*71*c^3+4*71*d^3=0 ∧ '
+            'd=1 ∧ a%5=0 ∧ b%5≠0 ∧ b%3=0')
+    proof = ('exact ⟨by decide +kernel,by decide,by decide,by decide,'
+             '5,-3,-1,1,by decide⟩')
+    cases['projective71'] = prop
+    claims['projective71'] = ('Check.projective71',prop,proof)
     libs = {m:ROOT/'lean'/(m+'.lean') for m in ['CubicImage','LiftDigits','CubicLift']}
     libs.update({m:ROOT/'pilots/three_cubes/verified'/(m+'.lean') for m in ['Links','LocalForms']})
     libs['LocalCubes'] = HERE/'LocalCubes.lean'

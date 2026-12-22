@@ -1,6 +1,6 @@
-# How the nine impossibility proofs work
+# What the nine missed cubics teach us
 
-The nine missed [inputs](cases.json) come from five mathematical arguments. The benchmark labels and coefficient choices are ours. Each published result below is a reference for designing and testing proof rules. Only a certificate for the original Lean proposition counts towards the score.
+The nine missed [inputs](cases.json) fall into five groups. The benchmark labels and coefficient choices are ours. Each published result below is a reference for designing and testing proof rules. Only a certificate for the original Lean proposition counts towards the score.
 
 ## Three equal-coefficient equations
 
@@ -20,13 +20,19 @@ This argument uses a prime of a hypothetical solution, at arbitrary size. Checki
 
 ## Three equations with a prime parameter
 
-[Lyczak, Mitankin and Uppal, Corollary 8.10 and Proposition 8.11](https://arxiv.org/pdf/2311.10008#page=33) use a different obstruction. An integral point of $125x^3+5qy^3+4qz^3=2$ would land in a restricted part of a projective surface at 5. There the sum of local invariants is two thirds modulo one. A global point cannot have that sum.
-
-The coordinate order in the displayed map in Proposition 8.11 does not give the stated equation. For the surface in §8 use $[5x:-1:y:z]$. Indeed
+[Lyczak, Mitankin and Uppal, Definition 8.1](https://arxiv.org/pdf/2311.10008v4#page=30) use a projective surface $X$. An integral point of $125x^3+5qy^3+4qz^3=2$ would give $[5x:-1:y:z]$ on $X$ since
 
 $$(5x)^3+2(-1)^3+5qy^3+4qz^3=0.$$
 
-This forces the first coordinate to vanish modulo 5 and the second to be a unit. The map verifies the input to the corollary. A complete formal proof still needs the invariant computation and the global reciprocity law. A transformation that forgets the condition at 5 loses the obstruction.
+This corrects the coordinate order of the map printed in [Proposition 8.11](https://arxiv.org/pdf/2311.10008v4#page=34). The first coordinate vanishes modulo 5 and the second is a unit. [Corollary 8.10](https://arxiv.org/pdf/2311.10008v4#page=33) claims that under these conditions the sum of local invariants for the specified class on $X$ is two thirds modulo one. That would exclude a global point by [reciprocity](https://math.mit.edu/~poonen/papers/insufficiency.pdf#page=3).
+
+**The projective claim fails as stated in v4.** Take $q=71$, a prime congruent to 8 modulo 9. The point $[5:-3:-1:1]$ satisfies both conditions at 5 and
+
+$$125-54-355+284=0.$$
+
+The final coordinate is 1, so this gives an integral projective point at every finite place. As a rational point it has zero sum by reciprocity. [validate.py](validate.py) checks the arithmetic and congruences in Lean. The use of reciprocity here is a mathematical argument outside that check.
+
+Recovering the affine chart with second coordinate $-1$ requires division by 3. This gives $(1/3,-1/3,1/3)$ and leaves the integer question undecided. The example challenges the uniform justification for Proposition 8.11. It supplies neither an integer solution for 71 nor a counterexample to the individual conclusions for 17 or 53. Keep those claims separate pending independent proofs. A new argument must preserve the information that the second coordinate can be normalized over the integers at every prime.
 
 ### Independent checks of the domain
 
@@ -43,13 +49,21 @@ The following integer numerators and positive common denominators give rational 
 
 ## Cassels and Guy
 
+[Cassels’s own account, p. 195](https://www.numdam.org/article/RSMUP_1995__93__187_0.pdf#page=9) separates discovery from proof. His student Mike Guy screened cubic surfaces with coefficients up to 50 for local solubility and absence of small points. John Conway brought one candidate to Cassels, who proved it had no rational point. No search bound was a premise of that proof.
+
 [J. W. S. Cassels and M. J. T. Guy (1966)](https://www.cambridge.org/core/journals/mathematika/article/abs/on-the-hasse-principle-for-cubic-surfaces/5F81607DFFB69A2E3BF4B29DA424D6D2) used ideal class group calculations. An affine solution would yield the rational point $[x:y:z:-1]$ on $5X^3+9Y^3+10Z^3+12T^3=0$. [Kresch and Tschinkel, §9, pp. 21–22](https://math.nyu.edu/~tschinke/papers/yuri/08br/br.pdf#page=21) give a later proof over a field containing a primitive cube root of unity. They cover the surface with charts carrying cyclic algebras and compute a total invariant of two thirds. Here it is sound to exclude a larger domain. A reusable rule needs both a proof that every input point maps into the larger domain and a proof that the charts cover every such image.
 
 ## Selmer
 
 Ernst Selmer gave this example in 1951. [Keith Conrad's exposition, §3](https://kconrad.math.uconn.edu/blurbs/gradnumthy/selmerexample.pdf#page=2) follows Cassels. The substitution $(X,Y,Z)=(2y,x,-z)$ gives $X^3+6Y^3=10Z^3$. Factor $X+Y\\alpha$ in the cubic ring with $\\alpha^3=6$. On a primitive solution the exceptional ideals over 2 and 5 can be isolated, and the remaining ideal is a cube. Class number one permits passage back to elements. Units modulo cubes must still be accounted for. After this step the missing $\\alpha^2$ coefficient forces three new integer coordinates to be divisible by 3, successively modulo 3, 9 and 27. Division by 3 gives an infinite descent.
 
-The difficult step for automation is proving that every original solution has such a lift. A proof only for the transformed cubic leaves the main implication missing.
+Adynatos proves that every solution has a lift using an explicit descent. Write $A=X+Y\alpha$ with $\alpha^3=d$ and $N(A)=m Z^3$. For Selmer the search finds $(X,Y,Z)=(4y,2x,-2z)$, $d=6$, $m=10$. Common factors can be removed until $Y,Z$ are coprime. In that case $3\nmid Z$.
+
+1. [PureLift.lean](../../lean/PureLift.lean) uses two linear congruences modulo $Z$ and the pigeonhole principle to find $B\ne 0$ with $AB=ZD$ and $0<|N(B)|\le 6d Z^2$. Coprimality implies $Z^2\mid N(B)$. Adjust the sign to write $N(B)=kZ^2$ with $1\le k\le 6d$.
+2. For any prime $p\mid k$, [PureRing.lean](../../lean/PureRing.lean) supplies a common divisor of $B,D$ of norm $p$ using a table of lifts of the roots of $t^3=d$ modulo $p$. Lean checks **every** required prime and root up to $6d$. Cancel the divisor and repeat until $k=1$. The lift proves $AB^3=Z^3 C$ with $C$ integral and $N(C)=m$. Reduction modulo 3 forces the coefficient of $\alpha^2$ in $C$ to vanish modulo 3.
+3. [PureRule.lean](../../lean/PureRule.lean) multiplies by powers of a norm-one unit preserving that congruence. Every orbit has a representative in a bounded interval in the real embedding. For Selmer the unit is $109+60\alpha+33\alpha^2$. The bound gives $C=a+b\alpha+c\alpha^2$ with $|a|\le15$, $|b|\le8$, $c\in\{-3,0,3\}$. None of these 1,581 triples has norm 10. The bound is on representatives of all orbits, with no bound on the original variables.
+
+[The search](../../engine/pure_order.py) discovers the coefficient scaling, cubic order, table, unit and bounds. It can handle other coefficients and monomials. Missing table entries or a failed finite exclusion leave that route inconclusive. The proof assumes neither a class number nor a classification of units.
 
 ## Fermat at exponent three
 

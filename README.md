@@ -27,6 +27,8 @@ Adynatos is experimental research software maintained by [Mikko Kotila](https://
 
 The commands below were tested on macOS (Apple silicon) with Python 3.15.2, Lean 4.37.0, leanexport 3.1.0 and nanoda_bin 0.4.31. Other platforms are unverified.
 
+Adynatos can also [discover norm descents and transport power equations](research/known_cubics/arguments.md). The search supplies a candidate change of variables, finite tables and bounds. Lean checks the implication from the original equation and the coverage of the finite checks.
+
 ## Install
 
 You need Git, access to this repository, Python 3.10 or later and [Elan](https://lean-lang.org/install/) on your `PATH`. Lake uses the [pinned Lean toolchain](lean-toolchain), which includes leanexport and Nanoda. These commands fetch the pinned mathlib revision and cache just the imports used here and their dependencies.
@@ -37,6 +39,7 @@ cd Adynatos
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
 lake exe cache get Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq \
   Mathlib.Data.Nat.Prime.Basic Mathlib.Data.Nat.Sqrt Mathlib.FieldTheory.Finite.Basic \
+  Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.RingTheory.Int.Basic \
   Mathlib.NumberTheory.FLT.Three Mathlib.NumberTheory.FLT.Four \
   Mathlib.NumberTheory.JacobiSum.Basic Mathlib.NumberTheory.MulChar.Lemmas \
   Mathlib.Tactic.NormNum.LegendreSymbol \
