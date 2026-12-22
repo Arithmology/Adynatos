@@ -31,6 +31,8 @@ import product_rules
 import reductions
 import eliminate
 import power_cover
+import power_transport
+import split_norm
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
 
@@ -122,6 +124,12 @@ def propose(cases, src, compile_one, imports):
             method = cube_descent
             seed = cube_descent.discover(rec['polynomials'])
         if seed is None:
+            method = power_transport
+            seed = power_transport.discover(rec['polynomials'])
+        if seed is None:
+            method = split_norm
+            seed = split_norm.discover(rec['polynomials'])
+        if seed is None:
             method = product_rules
             seed = product_rules.discover(rec['polynomials'])
         if seed is None:
@@ -166,6 +174,8 @@ def propose(cases, src, compile_one, imports):
             modules.append('Forced')
         if 'forced' in methods:
             modules.append('Sweep')
+        if 'split_norm' in methods:
+            modules.extend(['CubeSymbol','SplitNorm'])
         if 'cube_descent' in methods:
             modules.append('CubeDescent')
         if methods & {'square_tail','cubic'}:
@@ -203,6 +213,10 @@ def propose(cases, src, compile_one, imports):
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
         source = ''.join(f'import {mod}\n' for mod in modules)+OPTIONS
+        degrees = {s['plan']['degree'] for s in seeds.values() if s.get('method')=='power_transport'}
+        for n,module in [(3,'Three'),(4,'Four')]:
+            if n in degrees:
+                source = f'import Mathlib.NumberTheory.FLT.{module}\n'+source
         for prop,(name,proof) in definitions.items():
             source += f'theorem {name} : {prop} := by\n  '+proof.replace('\n','\n  ')+'\n'
         (src/'Steps.lean').write_text(source)

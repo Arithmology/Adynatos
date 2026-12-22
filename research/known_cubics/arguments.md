@@ -1,0 +1,58 @@
+# How the nine impossibility proofs work
+
+The nine missed [inputs](cases.json) come from five mathematical arguments. The benchmark labels and coefficient choices are ours. Each published result below is a reference for designing and testing proof rules. Only a certificate for the original Lean proposition counts towards the score.
+
+## Three equal-coefficient equations
+
+[Julian Lyczak, Vladimir Mitankin and H. Uppal, §6, pp. 22–23](https://arxiv.org/pdf/2311.10008#page=22) give a family with an integral Brauer–Manin obstruction. A global point would have to give local invariants summing to zero modulo one. In this family the contribution at 3 is fixed and the choices at 2 leave totals of one third or two thirds. Local points exist everywhere, but no choice has the required total.
+
+Adynatos takes a different route here. Suppose that a solution gives integers $u,v$ and the norm $N=u^2-uv+v^2$. The search looks for an exact identity
+
+$$NQ=c(r^3-2s^3)$$
+
+where $c,r$ are nonzero constants and no prime congruent to 1 modulo 3 divides $cr$. It independently checks that the equation forces $3\\nmid N$, $3\\mid v$ and $2\\nmid v$. In these three examples $u=x$, $v=x-y$, $Q=a(x+y)$, $c=b$, $r=1$ and $s=-z$. The quotient and the variables are discovered by polynomial division.
+
+* For any prime $p\\mid N$ congruent to 1 modulo 3, the identity makes 2 a cube modulo $p$. Neither $r$ nor $s$ can vanish there. The prime support check matters. For $x^3+y^3=7+14z^3$ the triple $(-2,1,-1)$ has norm 7 and invalidates cancellation.
+* [CubeSymbol.lean](../../lean/CubeSymbol.lean) proves the necessary direction of [Gauss's criterion](https://www.math.uni-hamburg.de/personen/charlton/teaching/primes_17/primes.pdf#page=73) via a Jacobi sum. In each nontrivial fiber of the cubic character of $t(1-t)$, the maps $t\\mapsto 1-t$ and $t\\mapsto 1/(1-t)$ give orbits of size two and three respectively. The resulting norm representation of $p$ has second coordinate divisible by six.
+* [SplitNorm.lean](../../lean/SplitNorm.lean) divides out such a representation or its conjugate. For other primes dividing the norm both coordinates are divisible by the prime and can be reduced together. In either case the norm decreases, divisibility of the second coordinate by 3 persists and evenness propagates back to the original pair. At norm one the second coordinate must be zero. This contradicts the forced odd parity.
+
+This argument uses a prime of a hypothetical solution, at arbitrary size. Checking more fixed moduli cannot supply that step. The search also permits a nonconstant polynomial quotient and a monomial $s$.
+
+## Three equations with a prime parameter
+
+[Lyczak, Mitankin and Uppal, Corollary 8.10 and Proposition 8.11](https://arxiv.org/pdf/2311.10008#page=33) use a different obstruction. An integral point of $125x^3+5qy^3+4qz^3=2$ would land in a restricted part of a projective surface at 5. There the sum of local invariants is two thirds modulo one. A global point cannot have that sum.
+
+The coordinate order in the displayed map in Proposition 8.11 does not give the stated equation. For the surface in §8 use $[5x:-1:y:z]$. Indeed
+
+$$(5x)^3+2(-1)^3+5qy^3+4qz^3=0.$$
+
+This forces the first coordinate to vanish modulo 5 and the second to be a unit. The map verifies the input to the corollary. A complete formal proof still needs the invariant computation and the global reciprocity law. A transformation that forgets the condition at 5 loses the obstruction.
+
+### Independent checks of the domain
+
+The following integer numerators and positive common denominators give rational solutions of all six affine equations. They can be checked by multiplying the equation through by the denominator cubed. In particular these cases cannot be excluded over the rationals. The row for $q=17$ also avoids reliance on the example in Remark 8.4, whose displayed projective tuple gives 4 on substitution into the homogeneous polynomial.
+
+| Input | Numerators $(X,Y,Z)$ | Denominator |
+|---|---|---:|
+| equalA | $(-7,29,13)$ | 32 |
+| equalB | $(-19,77,9)$ | 64 |
+| equalC | $(-35,13,-49)$ | 34 |
+| primeA | $(-3,-5,10)$ | 30 |
+| primeB | $(3,-5,10)$ | 45 |
+| primeC | $(1,-1,1)$ | 3 |
+
+## Cassels and Guy
+
+[J. W. S. Cassels and M. J. T. Guy (1966)](https://www.cambridge.org/core/journals/mathematika/article/abs/on-the-hasse-principle-for-cubic-surfaces/5F81607DFFB69A2E3BF4B29DA424D6D2) used ideal class group calculations. An affine solution would yield the rational point $[x:y:z:-1]$ on $5X^3+9Y^3+10Z^3+12T^3=0$. [Kresch and Tschinkel, §9, pp. 21–22](https://math.nyu.edu/~tschinke/papers/yuri/08br/br.pdf#page=21) give a later proof over a field containing a primitive cube root of unity. They cover the surface with charts carrying cyclic algebras and compute a total invariant of two thirds. Here it is sound to exclude a larger domain. A reusable rule needs both a proof that every input point maps into the larger domain and a proof that the charts cover every such image.
+
+## Selmer
+
+Ernst Selmer gave this example in 1951. [Keith Conrad's exposition, §3](https://kconrad.math.uconn.edu/blurbs/gradnumthy/selmerexample.pdf#page=2) follows Cassels. The substitution $(X,Y,Z)=(2y,x,-z)$ gives $X^3+6Y^3=10Z^3$. Factor $X+Y\\alpha$ in the cubic ring with $\\alpha^3=6$. On a primitive solution the exceptional ideals over 2 and 5 can be isolated, and the remaining ideal is a cube. Class number one permits passage back to elements. Units modulo cubes must still be accounted for. After this step the missing $\\alpha^2$ coefficient forces three new integer coordinates to be divisible by 3, successively modulo 3, 9 and 27. Division by 3 gives an infinite descent.
+
+The difficult step for automation is proving that every original solution has such a lift. A proof only for the transformed cubic leaves the main implication missing.
+
+## Fermat at exponent three
+
+Fermat stated the general conjecture. [Euler's historical argument for exponent three](https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat%27s_last_theorem/) had a gap. [Mathlib's formal proof](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/FLT/Three.html) first uses residues modulo 9. For the remaining case it descends on the multiplicity of a prime above 3 in the ring of Eisenstein integers.
+
+The engine reuses the formal theorem. It extracts signed monomial powers after removing a common integer factor, proves the change of variables, and returns a disjunction of zero coordinates. The original hypotheses must eliminate every alternative. The same mechanism works for fourth powers with the appropriate sign restriction. This is theorem reuse, distinct from rediscovering the descent.

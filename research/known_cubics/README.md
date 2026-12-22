@@ -4,18 +4,18 @@ The [24 inputs](cases.json) were fixed before testing the engine at [e95620d](ht
 
 ## Results
 
-At depth three, Adynatos refuted **8 of 17 known impossibilities**. It made no false closure on seven represented controls. Repeating all 24 inputs at depth six produced the same eight proofs by the same methods.
+At depth three, Adynatos refuted **12 of 17 known impossibilities**. All seven represented controls returned UNKNOWN. The [baseline](https://github.com/Arithmology/Adynatos/tree/a30b1a8/research/known_cubics) proved eight at depths three and six. Four of its nine misses now have certificates. See [the published proofs and what transfers](arguments.md).
 
 | Group | Proved | Route used by the final proof |
 |---|---:|---|
-| Weighted affine cubics passing every modulus | 0 / 7 | No intermediate step proposed |
-| Selmer and Fermat | 0 / 2 | No intermediate step proposed |
+| Weighted affine cubics passing every modulus | 3 / 7 | A prime divisor of a quadratic norm would have incompatible cubic residue properties |
+| Selmer and Fermat | 1 / 2 | Transport to a checked power theorem for Fermat |
 | Prime and prime-square twists | 3 / 3 | Built-in cube descent |
 | Three modular comparisons | 3 / 3 | Direct exclusion modulo 9 |
 | Mixed products | 2 / 2 | Growth reduction |
 | Represented controls | 0 / 7 | All returned UNKNOWN as expected |
 
-Two results are worth separating. The mixed products pass every modulus and were refuted by a global inequality. The seven closest weighted examples also pass every modulus, and the engine found no proof for them. The general ability to go beyond congruences did not transfer to those examples. This is a result for a selected set and a fixed search budget. UNKNOWN is inconclusive.
+The three equal-coefficient equations and two mixed products pass every modulus. The first three now close by descent on a norm and the mixed products close by a growth inequality. The prime-parameter equations, Cassels–Guy and Selmer remain UNKNOWN. This is a result for a selected set and a fixed search budget. UNKNOWN is inconclusive.
 
 ## The seven closest comparisons
 
