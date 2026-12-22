@@ -53,16 +53,21 @@ def claims(cases):
     return results
 
 
+def libraries(work):
+    libs = prime_lifts.libraries(work)
+    libs.update({m:local.ROOT/'lean'/(m+'.lean') for m in
+                 ('DiscrBound','FactorCover','RootGenerator','OrderAdjustment')})
+    source = Path(work)/'UnitProofs.lean'
+    source.write_text(unit_source())
+    libs['UnitProofs'] = source
+    libs.update({m:local.HERE/(m+'.lean') for m in ('BaseFields','SingleFields')})
+    return libs
+
+
 def run(out):
     cases = json.loads((local.HERE/'cases.json').read_text())
     with TemporaryDirectory() as work:
-        libs = prime_lifts.libraries(work)
-        libs.update({m:local.ROOT/'lean'/(m+'.lean') for m in
-                     ('DiscrBound','FactorCover','RootGenerator','OrderAdjustment')})
-        source = Path(work)/'UnitProofs.lean'
-        source.write_text(unit_source())
-        libs['UnitProofs'] = source
-        libs.update({m:local.HERE/(m+'.lean') for m in ('BaseFields','SingleFields')})
+        libs = libraries(work)
         return certify(dict(cases=cases,orders=ORDERS),out,libs,claims(cases),
                        dict(cubic_refutations=[],remaining=['linked tower','size','covered']))
 
