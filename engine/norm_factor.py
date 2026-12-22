@@ -201,7 +201,7 @@ def shifted(poly, vs):
                 alternatives.append(step)
 
 
-def refinement(poly, vs, x, d, b, cache):
+def refinement(poly, vs, x, d, b, cache, limit=1024):
     """Cover every possible divisor by an odd quotient with negative symbol."""
     y,z = vs.replace(x,'')
     separate = not any(y in t and z in t for t in poly)
@@ -213,7 +213,7 @@ def refinement(poly, vs, x, d, b, cache):
         # Check the two-power and odd parts independently.
         power = m & -m
         mods = [n for n in (power,m//power) if n>1]
-        if not separate and max(mods)**3>1024:
+        if not separate and max(mods)**3>limit:
             continue
         for n in mods:
             if n not in cache:
@@ -368,18 +368,7 @@ def emit_refined(poly, vs, p):
         lines += ['have hd : 0 < divisor := by','  by_contra! h',
                   f'  have le := mul_nonpos_of_nonpos_of_nonneg h (sq_nonneg {p["z"]})',
                   '  dsimp [divisor] at le',f'  nlinarith only [eq, le, {squares}]']
-    for m,rs in p['tables']:
-        if m**3<=1024:
-            lines += restriction(poly,vs,p['d'],'divisor',m,rs)
-        else:
-            y,z = vs.replace(x,'')
-            lhs,rhs = sides(poly,z)
-            lines += [f'have mem : divisor % {m} ∈ {rs} ∨ (0:ℤ) % {m} ∈ [] := Adynatos.NormFactor.choose {m}',
-                      f'  {dilation.expression(lhs,x+y)} {dilation.expression(rhs,x+z)}',
-                      f'  {dilation.expression(p["d"],x)} (.lit 0) {rs} [] {x} {y} {z} (by decide)',
-                      f'  (by change {jump.expr(lhs)} = {jump.expr(rhs)}; linear_combination eq)',
-                      '  (by decide +kernel)',
-                      'simp only [List.mem_cons,List.not_mem_nil,or_false] at mem']
+    lines += table_proof(poly,vs,p)
     period = 4*abs(b)
     classes = {j for _,j in p['cases']}
     if b>0:
@@ -398,6 +387,24 @@ def emit_refined(poly, vs, p):
     for s,_ in p['cases']:
         prefix = '· ' if len(p['cases'])>1 else ''
         lines.append(f'{prefix}exact reject (divisor/{s}) ⟨{s},by omega⟩ (by omega)')
+    return lines
+
+
+def table_proof(poly, vs, p, name='divisor'):
+    x = p['x']
+    y,z = vs.replace(x,'')
+    lines = []
+    for m,rs in p['tables']:
+        if m**3<=1024 or any(y in t and z in t for t in poly):
+            lines += restriction(poly,vs,p['d'],name,m,rs)
+        else:
+            lhs,rhs = sides(poly,z)
+            lines += [f'have mem : {name} % {m} ∈ {rs} ∨ (0:ℤ) % {m} ∈ [] := Adynatos.NormFactor.choose {m}',
+                      f'  {dilation.expression(lhs,x+y)} {dilation.expression(rhs,x+z)}',
+                      f'  {dilation.expression(p["d"],x)} (.lit 0) {rs} [] {x} {y} {z} (by decide)',
+                      f'  (by change {jump.expr(lhs)} = {jump.expr(rhs)}; linear_combination eq)',
+                      '  (by decide +kernel)',
+                      'simp only [List.mem_cons,List.not_mem_nil,or_false] at mem']
     return lines
 
 
