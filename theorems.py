@@ -24,6 +24,7 @@ import root_obstruction
 import quotient
 import square_tail
 import power_gap
+import product_rules
 import power_cover
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
@@ -115,6 +116,9 @@ def propose(cases, src, compile_one, imports):
             method = cube_descent
             seed = cube_descent.discover(rec['polynomials'])
         if seed is None:
+            method = product_rules
+            seed = product_rules.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -158,6 +162,8 @@ def propose(cases, src, compile_one, imports):
             modules.append('RootObstruction')
         if 'norm_factor' in methods:
             modules.append('NormFactor')
+        if 'product_rules' in methods:
+            modules.extend(['Refutation','FiniteRules','ProductRules'])
         if 'integrality' in methods:
             modules.append('Integrality')
         for mod in modules:

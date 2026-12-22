@@ -8,6 +8,8 @@ Use Adynatos when you can state what should be impossible but don’t know which
 
 Search runs locally without a language model or network access. It does not look for counterexamples. **`UNKNOWN` means the search found no proof within its limits.** The claim could be true or false.
 
+Adynatos can also [build an exhaustive refutation](research/refutation/README.md). Lean checks that the cases cover every hypothetical witness and that each case ends in a contradiction. The same proof rule handles graph coloring, orthogonal frames and signed integer equations.
+
 ## Demonstration
 
 Can two even natural numbers have an odd sum? `Even.add` proves the sum is even. Given the assumption that the sum is odd, `Nat.not_even_iff_odd.mpr` proves it cannot be even. The [quickstart](#quickstart) produces this proof in `Claims.lean`.
