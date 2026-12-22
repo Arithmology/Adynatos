@@ -98,7 +98,7 @@ The Python batch driver can synthesize a [descent lemma](benchmarks/README.md) f
 
 If the descent attempts fail, the batch driver looks for [exhaustive alternatives](benchmarks/README.md#exhaustive-arithmetic-cases). It can derive a finite set of signed divisors, bound a coordinate by completing squares, find a bounded integer root by Vieta's formulas, or split a zero product. The search saves partial trees in `exhaustive.json` when it finds a partition. Only a complete tree can supply a lemma to Lean. The final verdict comes from `audit.json`.
 
-A final fallback recognizes an integer sum and product on the same three variables. It proves a bound on the smallest absolute factor, then excludes each admissible signed divisor by a square gap. It tries nonzero products with absolute value below $1025^3$. See [exhaustive refutation](research/refutation/README.md) for proof replay and the separate finite constraint interface.
+Another fallback recognizes an integer sum and product on the same three variables. It proves a bound on the smallest absolute factor, then excludes each admissible signed divisor by a square gap. It tries nonzero products with absolute value below $1025^3$. See [exhaustive refutation](research/refutation/README.md) for proof replay and the separate finite constraint interface.
 
 For equal odd powers $x^n+y^n=N$ with nonzero constant $N$, the [next search](engine/forced.py) finds primes dividing $N$ for which raising to the $n$th power permutes the residues. Their product $r$ must divide $x+y$. Lean verifies $|x+y|^n\le 2^{n-1}|N|$ and checks every possible multiple of $r$ against consecutive values of the right parity for $|x-y|$. The batch driver recognizes degrees 3, 5 and 7. It tries primes up to 1,024 and at most 128 multiples. If those limits prevent complete coverage, the method provides no proof. See the [examples and replay commands](pilots/three_cubes/README.md#which-factorizations-can-be-eliminated).
 
@@ -151,6 +151,10 @@ The discriminant can vary with $x$. For example, $1+2y+2y^2+x^2yz+z^2=0$ gives $
 In general the search seeks $\ell^2\Delta-ar^2=dh$. Then $d(\ell^2 e+hv^2)=(\ell u)^2-a(rv)^2$. If the odd part of $|d|$ has Jacobi symbol $-1$ for $a$, the [norm argument](lean/NormFactor.lean) gives an odd prime dividing $d$, $\ell^2 e+hv^2$ and $rv$. It therefore divides $r\ell^2 e$. Lean checks an identity $sd+tr\ell^2e=k$ and excludes each possible prime dividing $k$.
 
 Discovery tries three variables, nonzero constant term, degree at most four and up to 24 terms. It tests primitive linear and quadratic factors with coefficients bounded by eight, constant or linear square roots with primitive coefficients bounded by four, $0<|a|\le8$ and $0<k\le65536$. It uses the same split moduli through 64, with at most 4,096 assignments per mixed table. The odd quotient may remove a single factor of two. [Tests](test_conic.py) exercise both signs, shared primes, scaling and solvable controls.
+
+## Discover polynomial reductions
+
+The batch search can infer a common parameter and three affine factors from a ternary cubic, or eliminate variables from a small system and reapply existing proof rules. For checked partial reductions, use [reduce_claims.py](reduce_claims.py) with a JSON map of coefficient systems. Pass `--follow` with a fresh directory to search the remaining branches and recheck any resulting source theorem. See [the replay and limits](research/reductions/README.md).
 
 ## Combining divisor obstructions
 
@@ -394,6 +398,8 @@ The [three-cubes pilot](pilots/three_cubes/README.md) applies the engine to seve
 ## Changelog
 
 ### 2026-12-22
+
+- [Polynomial reductions](research/reductions/README.md) add automatic discovery, checked open cases and recomposition. A separate theorem covers both signs of all seven modular relaxations.
 
 - [Exhaustive refutation](research/refutation/README.md) adds a common proof tree, a finite constraint interface and signed sum-product search. The [limit theorem](research/refutation/Limit.lean) checks why finite parameter windows and fixed residue projections together leave all seven cube targets open.
 

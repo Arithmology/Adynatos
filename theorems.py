@@ -27,6 +27,8 @@ import quotient
 import square_tail
 import power_gap
 import product_rules
+import reductions
+import eliminate
 import power_cover
 from recheck import recheck
 from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
@@ -66,6 +68,7 @@ def propose(cases, src, compile_one, imports):
     definitions = {}
     attempts = {}
     partitions = {}
+    reductions_found = {}
     for rec in records:
         method = jump
         seed = jump.discover(rec['polynomials'])
@@ -124,6 +127,15 @@ def propose(cases, src, compile_one, imports):
             method = conic
             seed = conic.discover(rec['polynomials'])
         if seed is None:
+            method = reductions
+            trace = []
+            seed = reductions.discover(rec['polynomials'],trace)
+            if trace:
+                reductions_found[rec['id']] = trace
+        if seed is None:
+            method = eliminate
+            seed = eliminate.discover(rec['polynomials'])
+        if seed is None:
             method = divisor_cover
             seed = divisor_cover.discover(rec['polynomials'])
         if seed is None:
@@ -133,6 +145,8 @@ def propose(cases, src, compile_one, imports):
             definitions[prop] = (f'AdynatosStep{len(definitions)}', proof)
         seed['name'] = definitions[prop][0]
         seeds[rec['id']] = seed
+    if reductions_found:
+        write_json(src/'reductions.json',reductions_found)
     if attempts:
         write_json(src/'dilation.json',attempts)
     if partitions:
@@ -140,6 +154,7 @@ def propose(cases, src, compile_one, imports):
     if seeds:
         modules = ['Jump']
         methods = {s.get('method') for s in seeds.values()}
+        methods.update(s['plan']['rule']['kind'] for s in seeds.values() if s.get('method')=='eliminate')
         if 'exhaustive' in methods:
             methods.add('quotient')
         modules.extend(m for m in ['Dilation','Quotient','Exhaustive'] if m.lower() in methods)
@@ -172,7 +187,9 @@ def propose(cases, src, compile_one, imports):
             modules.append('RootObstruction')
         if 'norm_factor' in methods:
             modules.append('NormFactor')
-        if 'product_rules' in methods:
+        if 'reductions' in methods:
+            modules.extend(reductions.MODULES)
+        elif 'product_rules' in methods:
             modules.extend(['Refutation','FiniteRules','ProductRules'])
         if 'integrality' in methods:
             modules.append('Integrality')
@@ -202,12 +219,15 @@ def math_imports():
 def claims_text(rows, tactic=False, facts=()):
     imports = math_imports()
     # Keep the exported terms independent of the tactic and any local .olean files.
-    has_residues = any(r.get('seed',{}).get('method') in ('dilation','exhaustive','quadratic_divisor','norm_factor')
+    # A direct proof may ignore the proposed intermediate theorem entirely.
+    needs_steps = any(r.get('seed') and (tactic or r['seed']['name'] in r.get('term',''))
+                      for r in rows.values() if r['status']=='PROVED')
+    has_residues = needs_steps and any(r.get('seed',{}).get('method') in ('dilation','exhaustive','quadratic_divisor','norm_factor')
                        for r in rows.values())
     if not tactic and not has_residues and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
         checker = (ROOT/'Residues.lean').read_text()
         imports = ''.join(line for line in imports.splitlines(True) if line not in checker) + checker
-    steps = 'import Steps\n' if any(r.get('seed') for r in rows.values()) else ''
+    steps = 'import Steps\n' if needs_steps else ''
     shared = 'import Facts\n' if facts else ''
     source = shared + steps + ('import AdynatosRules\n' if tactic else imports) + OPTIONS + 'set_option linter.unusedVariables false\n'
     for row in rows.values():
@@ -223,7 +243,7 @@ def targets_text(targets):
     return math_imports() + OPTIONS + ''.join(f'def {k} : Prop := {v}\n' for k,v in targets.items())
 
 
-def search(cases, depth, out, facts_dir=None, *, targets=None, declarations=None):
+def search(cases, depth, out, facts_dir=None, *, targets=None, declarations=None, replay_tactic=False):
     require(type(depth) is int and depth >= 1, 'positive round limit required')
     require(isinstance(cases,dict) and cases and all(
         re.fullmatch('[a-zA-Z][a-zA-Z0-9_]*',k) and isinstance(v,str) and v.strip()
@@ -273,14 +293,17 @@ def search(cases, depth, out, facts_dir=None, *, targets=None, declarations=None
                 compile_one('Targets')
                 header = 'import Targets\n'
             claims = src/'Claims.lean'
-            claims.write_text(header + claims_text(rows,facts=facts))
-            # Some dependent terms use notation that does not round-trip. In that case
-            # replay the tactic from its local sources, with exactly the same checks.
-            test = subprocess.run([lean,'-j2','-s131072','Claims.lean'],cwd=src,env=env,
-                                  stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-            tactic = test.returncode != 0
+            # Replaying generated branches directly avoids costly elaboration of
+            # pretty-printed reflected certificates. Both routes use the same checkers.
+            tactic = replay_tactic
+            if not tactic:
+                claims.write_text(header + claims_text(rows,facts=facts))
+                test = subprocess.run([lean,'-j2','-s131072','Claims.lean'],cwd=src,env=env,
+                                      stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+                if test.returncode:
+                    (src/'term_rendering.log').write_bytes(test.stdout)
+                    tactic = True
             if tactic:
-                (src/'term_rendering.log').write_bytes(test.stdout)
                 claims.write_text(header + claims_text(rows,True,facts))
             audit = replay(src,[],names,True,libraries=[],prefix=targets or ())
             audit['proof_format'] = 'lean_tactic' if tactic else 'lean_terms'
