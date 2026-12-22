@@ -2,6 +2,8 @@
 
 The nine missed [inputs](cases.json) fall into five groups. The benchmark labels and coefficient choices are ours. Each published result below is a reference for designing and testing proof rules. Only a certificate for the original Lean proposition counts towards the score.
 
+[Yuri Manin’s 1968 paper](https://www.mathnet.ru/rus/im2514) studies how intersections with lines induce operations on classes of points of a cubic hypersurface. His [1969 sequel](https://www.mathnet.ru/rus/sm3583) connects this approach with Brauer equivalence. Both appeared in English. The transferable question for Adynatos is which operations respect the equivalence classes used by a reduction. In particular, scaling projective coordinates over a field can destroy integrality on an affine chart. The example at 71 below shows the cost of forgetting that condition.
+
 ## Three equal-coefficient equations
 
 [Julian Lyczak, Vladimir Mitankin and H. Uppal, §6, pp. 22–23](https://arxiv.org/pdf/2311.10008#page=22) give a family with an integral Brauer–Manin obstruction. A global point would have to give local invariants summing to zero modulo one. In this family the contribution at 3 is fixed and the choices at 2 leave totals of one third or two thirds. Local points exist everywhere, but no choice has the required total.
