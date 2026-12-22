@@ -30,16 +30,19 @@ def matchesAt {m n : ℕ} (u : T (ZMod m)) (v : T (ZMod n)) (w : Row) : Bool :=
 
 variable {d e h : ℤ} {m n : ℕ} {u : T (ZMod m)} {v : T (ZMod n)}
 
-theorem check (rows : List Row) (ok : rows.all (valid d e h))
-    (hit : rows.any (matchesAt u v)) : Reached d e h m n u v := by
+/-- Retain an arbitrary checked condition on the very same pair of witnesses. -/
+theorem checkWith (test : T ℤ → T ℤ → Bool) (rows : List Row)
+    (ok : rows.all (fun w => valid d e h w && test w.x w.y))
+    (hit : rows.any (matchesAt u v)) :
+    ∃ x y, Admissible d e h x y ∧ test x y ∧ red m x = u ∧ red n y = v := by
   obtain ⟨w,mem,matchw⟩ := List.any_eq_true.mp hit
-  have good := List.all_eq_true.mp ok w mem
+  obtain ⟨good,extra⟩ := Bool.and_eq_true _ _ |>.mp (List.all_eq_true.mp ok w mem)
   unfold valid at good
   unfold matchesAt at matchw
   obtain ⟨nz,cop,same,bez⟩ := of_decide_eq_true good
   obtain ⟨i,j,k,r,s,t⟩ := of_decide_eq_true matchw
   refine ⟨w.x,w.y,⟨nz,Int.isCoprime_iff_nat_coprime.mpr cop,?_,same⟩,
-    T.ext i j k,T.ext r s t⟩
+    extra,T.ext i j k,T.ext r s t⟩
   intro p hp hx
   obtain ⟨z,hz⟩ := extract hx
   rw [hz] at bez
@@ -48,6 +51,12 @@ theorem check (rows : List Row) (ok : rows.all (valid d e h))
   refine ⟨w.coeff.a*z.a+w.coeff.b*z.b+w.coeff.c*z.c,?_⟩
   simp only [sc] at bez
   linear_combination -bez
+
+theorem check (rows : List Row) (ok : rows.all (valid d e h))
+    (hit : rows.any (matchesAt u v)) : Reached d e h m n u v := by
+  obtain ⟨x,y,w,_,hx,hy⟩ := checkWith (d:=d) (e:=e) (h:=h)
+    (fun _ _ => true) rows (by simpa using ok) hit
+  exact ⟨x,y,w,hx,hy⟩
 
 theorem preserves (hit : Reached d e h m n u v)
     (P : T (ZMod m) → T (ZMod n) → Prop)

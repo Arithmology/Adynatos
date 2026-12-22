@@ -9,17 +9,15 @@ open Adynatos.Pure Adynatos.Pure.NormShadow Adynatos.Pure.CharacterPrecision
 def first (x : ℤ) : T ℤ := ⟨5*x,-1,0⟩
 def second (y z : ℤ) := mul 10 (sc (-1) ⟨-9,0,2⟩) (proj y z)
 
-private def image (i j : ZMod 9) :=
+def image (i j : ZMod 9) :=
   let y := 2+3*i
   let z := 1+3*j
   mul 10 ⟨9,0,-2⟩ ⟨4*z+5*y,2*z+2*y,z+y⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 35000 in
-theorem reached (x y z : ℤ) (hy : y%3=2) (hz : z%3=1) :
-    Reached 2 10 15 5 9 (red 5 (first x)) (red 9 (second y z)) := by
-  have all : ∀ i j : ZMod 9,
-      samples.any (matchesAt (red 5 (first 0)) (image i j)) = true := by decide +kernel
+theorem covers (rows : List Row)
+    (all : ∀ i j : ZMod 9, rows.any (matchesAt (red 5 (first 0)) (image i j)) = true)
+    (x y z : ℤ) (hy : y%3=2) (hz : z%3=1) :
+    rows.any (matchesAt (red 5 (first x)) (red 9 (second y z))) = true := by
   obtain ⟨i,rfl⟩ : ∃ i : ℤ, y = 2+3*i := ⟨y/3,by omega⟩
   obtain ⟨j,rfl⟩ : ∃ j : ℤ, z = 1+3*j := ⟨z/3,by omega⟩
   have l : red 5 (first x) = red 5 (first 0) := by
@@ -28,7 +26,13 @@ theorem reached (x y z : ℤ) (hy : y%3=2) (hz : z%3=1) :
     rw [second,redMul]
     simp [image,sc,red,proj]
   rw [l,r]
-  exact NormShadow.check _ ok (all i j)
+  exact all i j
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 35000 in
+theorem reached (x y z : ℤ) (hy : y%3=2) (hz : z%3=1) :
+    Reached 2 10 15 5 9 (red 5 (first x)) (red 9 (second y z)) :=
+  NormShadow.check _ ok (covers samples (by decide +kernel) x y z hy hz)
 
 theorem allPredicates (P : T (ZMod 5) → T (ZMod 9) → Prop)
     (necessary : ∀ a b, Admissible 2 10 15 a b → P (red 5 a) (red 9 b))
