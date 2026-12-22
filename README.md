@@ -10,7 +10,7 @@ Search runs locally without a language model or network access. It does not look
 
 Adynatos can also [build an exhaustive refutation](research/refutation/README.md). Lean checks that the cases cover every hypothetical witness and that each case ends in a contradiction. The same proof rule handles graph coloring, orthogonal frames and signed integer equations.
 
-For polynomial equations, Adynatos can [discover a reduction](research/reductions/README.md) directly from coefficients. It checks which cases remain and can pass those cases back to theorem search.
+For polynomial equations, Adynatos can [discover a reduction](research/reductions/README.md) directly from coefficients. It checks which cases remain and can pass those cases back to theorem search. It can also [combine exact division and a square test](research/coupled/README.md) using the same unknown divisor.
 
 ## Demonstration
 

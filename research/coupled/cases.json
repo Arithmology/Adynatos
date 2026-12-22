@@ -1,0 +1,12 @@
+{
+  "split": "∀ t v : ℤ, 4*t*v*(v+1)=t^3-3*t+4 → False",
+  "multiple": "∀ t v : ℤ, 4*t*v*(v+1)=t^3-7*t+12 → False",
+  "square": "∀ t v : ℤ, 4*(t^2+2)*v*(v+t)=(t^2+2)*(t^2+1)^2 → False",
+  "translated": "∀ v t : ℤ, 4*(t-5)*v*(v+1)=(t-5)^3-3*(t-5)+4 → False",
+  "variable": "∀ t v : ℤ, 4*(t^2+1)*v*(v+1)=t^3+8*t-1 → False",
+  "quartic": "∀ t v : ℤ, 4*(t^2+1)*v*(v+t)=(t^2+1)*(t^4+14*t^2+1) → False",
+  "neighbor": "∀ t v : ℤ, 4*(t^2+1)*v*(v+1)=t^3+16*t-1 → False",
+  "represented": "∀ t v : ℤ, 4*t*v*(v+1)=t^3-3*t+10 → False",
+  "zero": "∀ t v : ℤ, 4*t*v*(v+1)=t^3-3*t → False",
+  "squareRoot": "∀ t v : ℤ, 4*(t^2+2)*v*(v+t)=(t^2+2)*(t^2+2)^2 → False"
+}
