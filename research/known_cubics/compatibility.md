@@ -1,6 +1,6 @@
 # From prime pairs to all primes
 
-**Scope.** This is a proposed mathematical proof for the targets with $q=17,53$. It is independent of the disputed projective corollary. The implication from an integer solution to an exceptional prime, the character rules and the finite prime check are separate Lean statements. The argument using ideals below is a human proof. It must not be used by the engine as a theorem without formalization.
+**Scope.** This is a proposed mathematical proof for the targets with $q=17,53$. It is independent of the disputed projective corollary. The implication from an integer solution to an exceptional prime, the character rules and the finite prime check are separate Lean statements. The [general ideal-class argument](../../lean/ClassCoverage.lean) and [conditional numerical bounds](coverage.py) are formalized. The field-specific hypotheses below still require proofs in Lean.
 
 ## Statement
 
