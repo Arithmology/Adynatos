@@ -1,4 +1,4 @@
-import SevenEstimate
+import SevenSeries
 namespace Seven
 set_option maxHeartbeats 2000000
 noncomputable section
@@ -12,8 +12,6 @@ theorem cover {a b W : ℝ} (hb : 1 ≤ b) (ab : 69*b^4 ≤ a) (hw : 16200*a^3 �
   have bp : 0 < b := by linarith
   have ha : 69 ≤ a := by nlinarith [show 1 ≤ b^4 from one_le_pow₀ hb]
   have ap : 0 < a := by linarith
-  have a3 : 69^3*b^12 ≤ a^3 := by
-    simpa [mul_pow,← pow_mul] using pow_le_pow_left₀ (by positivity : 0 ≤ 69*b^4) ab 3
   have gt : 1 < 36*a^3 := by nlinarith [show 1 ≤ a^3 from one_le_pow₀ (by linarith : 1 ≤ a)]
   have wp : 0 < W := lt_of_lt_of_le (by positivity) hw
   obtain ⟨m,ml,mu⟩ := exists_nat_pow_near (x:=W/450) (y:=36*a^3) (by linarith) gt
@@ -28,25 +26,15 @@ theorem cover {a b W : ℝ} (hb : 1 ≤ b) (ab : 69*b^4 ≤ a) (hw : 16200*a^3 �
     simp only [mul_pow] at pow
     rw [div_mul_eq_mul_div,div_lt_div_iff₀ (by positivity) (by norm_num)]
     nlinarith only [pow,sq_pos_of_pos wp]
-  · have cst : 4 * (32:ℝ)^(2*m+1) * 450 * 36^(m+1) ≤ (69^3:ℝ)^(m+1) := by
-      clear ml mu
-      induction m,mp using Nat.le_induction with
-      | base => norm_num
-      | succ m hm ih =>
-        rw [show 2*(m+1)+1=(2*m+1)+2 by omega,pow_add,pow_succ 36 (m+1),pow_succ (69^3:ℝ) (m+1)]
-        nlinarith only [ih,show 0 ≤ (69^3:ℝ)^(m+1) by positivity]
-    have big : 4 * (32:ℝ)^(2*m+1) * 450 * 36^(m+1) * b^(6*(2*m+1)+3) ≤ (a^3)^(m+1) := by
-      calc
-        _ ≤ (69^3:ℝ)^(m+1) * b^(12*(m+1)) := by gcongr;omega
-        _ = (69^3*b^12)^(m+1) := by rw [pow_mul,mul_pow]
-        _ ≤ _ := by gcongr
-    have top : W < 450 * (36*a^3)^(m+1) := by linarith
-    have lt := mul_lt_mul_of_pos_right top (show 0 < 4 * (32:ℝ)^(2*m+1) * b^(6*(2*m+1)+3) by positivity)
-    have last := mul_le_mul_of_nonneg_right big (show 0 ≤ (a^3)^(m+1) by positivity)
-    rw [mul_pow] at lt
-    rw [show 3*(2*m+1)+3=3*(m+1)+3*(m+1) by omega,pow_add a,pow_mul a]
-    rw [← mul_div_assoc,div_lt_div_iff₀ (by positivity) (by norm_num)]
-    linarith only [lt,last]
+  · obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
+    obtain ⟨conv,total⟩ := analytic hb ab
+    have term := conv.le_tsum j (by intros;unfold weighted;positivity)
+    have upper : W < 450*(36*a^3)^(j.succ+1) := by linarith
+    apply lt_of_le_of_lt _ ((term.trans total).trans_lt (by norm_num : (3:ℝ)/7 < 1/2))
+    unfold weighted
+    rw [show 6*(2*j.succ+1)+3=12*j+21 by omega,show 3*(2*j.succ+1)+3=6*j+12 by omega,
+        show 2*j.succ+1=2*j+3 by omega]
+    exact mul_le_mul_of_nonneg_right upper.le (by positivity)
 
 lemma slope_close {a b s w r : ℝ} (hw : 1 ≤ |w|)
     (cubic : r^3+3*a^2*r=4*b^3)

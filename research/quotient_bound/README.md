@@ -27,7 +27,7 @@ existence of unrestricted integer representations undecided.
    [SevenInterp](SevenInterp.lean) proves a divided-difference estimate by
    inserting the largest missing exponent. [SevenNodes](SevenNodes.lean)
    applies it to the exponents $3i,3i+1$ for $0\le i\le n$. This gives the
-   error for every order without any limiting argument.
+   error for every order before summing over the height intervals.
 4. Write $X=u^3$, $Y=v^3$. [SevenIntegral](SevenIntegral.lean) proves that
 
    $$\frac{(a^2s-Xw)F(Y,X)+(a^2s+Yw)F(X,Y)}{X+Y}$$
@@ -35,14 +35,25 @@ existence of unrestricted integer representations undecided.
    is an integer nonzero modulo 3. It uses the two roots $X,-Y$ of
    $T^2-4b^3 T-a^6$ and evaluates their reductions at $4b^3,0$.
 5. [SevenEstimate](SevenEstimate.lean) bounds the two contributions to its
-   absolute value. [SevenCover](SevenCover.lean) chooses $n=2m+1$ by
-   $450(36a^3)^m\le|w|<450(36a^3)^{m+1}$. Each contribution is strictly
-   below one half. This contradicts integrality and nonvanishing.
+   absolute value. At order $n=2j+3$ use the full height interval
+   $450(36a^3)^{j+1}\le |w|<450(36a^3)^{j+2}$, $j\ge 0$. The lower endpoint
+   gives a first contribution strictly below one half. Multiplying the
+   normalized remainder bound by the upper endpoint gives
 
-This proof replaces the earlier infinite-series and coefficient-growth
-estimates by interpolation valid at every order. The coefficient arithmetic
-uses only the 3-part of a factorial and elementary product bounds. The
-formal result is independent of the separate fixed-form Thue computations.
+   $$E_j=450(36a^3)^{j+2}\frac{2\cdot32^{2j+3}b^{12j+21}}{a^{6j+12}}.$$
+
+   [SevenSeries](SevenSeries.lean) proves $E_0\le 3/8$ and
+   $E_{j+1}/E_j=36\cdot32^2b^{12}/a^3\le 1/8$ via the geometric closed form.
+   Thus the infinite series converges and $\sum_{j=0}^\infty E_j\le 3/7$.
+   [SevenCover](SevenCover.lean) finds the interval containing each remaining
+   height and bounds its second contribution by this sum. The two
+   contributions total strictly less than one, contradicting step 4.
+
+This proof replaces the earlier Gauss continued fraction and lcm estimates
+with interpolation at every order and a convergent geometric majorant.
+The coefficient arithmetic uses the 3-part of a factorial and elementary
+product bounds. The proof is independent of the separate fixed-form Thue
+computations.
 
 ## Verification
 
@@ -54,9 +65,9 @@ lake env python3 -BS research/quotient_bound/verify.py /tmp/seven-proof
 lake env python3 -BS recheck.py /tmp/seven-proof
 ```
 
-The first command checks the source, audits all three theorem roots, exports
+The first command checks the source, audits all four theorem roots, exports
 their dependencies and runs Nanoda. The second verifies the manifest and
-replays the archived export. The verified roots are Seven.numerator,
+replays the archived export. The verified roots are Seven.series_bound, Seven.numerator,
 Seven.strong and Seven.original. The only permitted axioms are propext,
 Classical.choice and Quot.sound. There is no solver call or numerical search
 in the proof. [verify.py](verify.py) leaves the parent problem open.
