@@ -197,6 +197,18 @@ For $6+x^2+x^3-y^2+xyz-z^2=0$, substituting $x=-2$ and $x=2$ gives $x+2\mid(y+z)
 
 The search keeps the conic input limits and tries up to three linear divisors or one positive quadratic. It tests residues modulo eight or 16, optionally together with nine. It allows norm factors with leading coefficient through 16, $|a|\le16$ and square congruences with $\ell r\le32$. When the signs needed by two divisors differ between their roots, the search must exclude each remaining integer there by a sum of squares. An uncovered case leaves the claim open. [Tests](../test_divisor_cover.py) include a solvable equation that preserves both congruences.
 
+## Quadratic identities on cubic curves
+
+The [quadratic identity search](../engine/quadratic_identity.py) takes an equation in two variables that is, up to sign, $y^3+a(x)y^2+b(x)y+c(x)=0$ with $c$ of degree four and no term of degree above four in $x$. It looks for a polynomial $H$ and an identity $HT=U^2+dV^2$ that holds on the curve, where $U$ and $V$ depend on $x$ alone. This is the argument of Grechuk and Go, [Certifying non-existence of integer points on curves](https://arxiv.org/abs/2610.18916), Proposition 2. The search finds $H$, $d$ and the identity from the equation alone.
+
+At a solution, if the Jacobi symbol of $-d$ at $H$ is $-1$, some prime $p$ with $(-d\mid p)=-1$ divides $H$. The identity then makes $p$ divide $U$, $V$ and $T$. A Bezout identity $EU+GV=N$ leaves the primes of $N$. The [Lean proof](../lean/QuadraticIdentity.lean) rules out each one by its symbol, or by a sweep that finds no common zero of the equation, $U$, $V$, $H$ and $T$ modulo $p$. The symbol at $H$ comes from the classes of $H$ modulo powers of the primes of $2d$, which Lean checks by evaluating the equation at every residue pair. For $d>0$, $H$ must also be positive. The proof completes a square in $H$, or in $T$ when $H$ is linear.
+
+For example, $y^3-y=x^4+2x-2$ gives $H=y^2-2xy-2y+4x^2+3$, $d=1$ and $N=1216=2^6\cdot19$. The equation forces $H\equiv3\pmod 4$, so a prime that is three modulo four divides $H$, $U$ and $V$. It must be 19, and modulo 19 the equation, $U$ and $V$ have no common zero.
+
+The search tries $H=\alpha y+\beta(x)$ with $\deg\beta\le2$ and positive semidefinite $H=qy^2+B(x)y+C(x)$ with $\deg B\le1$ and $\deg C\le2$, in order of the sum of their absolute coefficients. For each $H$ it computes the polynomial $r(x)$ and the cofactor $T_0$ with $HT_0=r$ on the curve. A prime $p$ where $r$ has a simple root rules out every $d$ for which $p$ is inert, because $\kappa r=U^2+dV^2$ has no simple root modulo such a prime. Only the $d$ that survive the odd primes below 400 go on to the exact steps: the residue classes, the form $\kappa r=U^2+dV^2$ for an integer $\kappa$, read from a split of the roots of $r$, the cofactor $T$, the sign and the swept primes.
+
+The search tries the squarefree $d\ne-1$ of either sign whose primes are at most 13. It stops after 150,000 candidates $H$. The squarefree part of $r$ may have degree up to 12. Residue classes use moduli up to 64 for the prime 2 and up to 81 for odd primes, and swept primes are at most 400. These bounds limit discovery only. [Tests](../test_quadratic_identity.py) include a solvable equation for which the identity of the example fails.
+
 ## A square and a cube
 
 The [cubic search](../engine/cubic.py) tries both variable orders and scales the equation to $aw^2+b=4u^3$ with positive integers $a,b$, $u=x+r$ and $w=ky+mx+n$. The scale must be integral and $k$ is one or two.
