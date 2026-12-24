@@ -48,7 +48,9 @@ lake exe cache get Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq \
   Mathlib.Tactic.Linarith \
   Mathlib.Tactic.LinearCombination Mathlib.Tactic.Positivity Mathlib.Tactic.Ring \
   Mathlib.Algebra.Order.Ring.Abs Mathlib.Algebra.Order.BigOperators.Group.Finset \
-  Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.LinearAlgebra.FiniteDimensional.Basic
+  Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.LinearAlgebra.FiniteDimensional.Basic \
+  Mathlib.Algebra.Polynomial.SpecificDegree Mathlib.Combinatorics.Additive.CauchyDavenport \
+  Mathlib.NumberTheory.Padics.Hensel
 ```
 
 ## Declare a problem
@@ -79,7 +81,7 @@ Run from the repository root. **Use only trusted input.** Lean elaborates the st
 ```sh
 run=$(mktemp -d)
 printf '%s\n' '{"even_odd":"∀ a b : ℕ, Even a → Even b → Odd (a+b) → False"}' > "$run/cases.json"
-lake env python3 -BS theorems.py --cases "$run/cases.json" --depth 2 --out "$run/proof"
+lake env python3 -BS theorems.py --cases "$run/cases.json" --depth 3 --out "$run/proof"
 ```
 
 ```text
