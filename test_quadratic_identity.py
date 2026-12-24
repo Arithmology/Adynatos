@@ -14,10 +14,18 @@ PROP7 = {'aaa': 1, 'a': 1, 'bbbb': -1, 'b': -1, '': -4}
 # y^3 + y^2 - y = x^4 + x + 2 and y^3 + xy = x^4 + x + 4 (Table 1).
 R7C3 = {'aaa': 1, 'aa': 1, 'a': -1, 'bbbb': -1, 'b': -1, '': -2}
 R2C3 = {'aaa': 1, 'ab': 1, 'bbbb': -1, 'b': -1, '': -4}
+# y^3 - y^2 - 2xy - 6y = x^4 - 2x - 2: for H = y - 1, three x between the cuts need a prime.
+EXCLUDED = {'aaa': 1, 'aa': -1, 'ab': -2, 'a': -6, 'bbbb': -1, 'b': 2, '': 2}
 
 
 def curve(poly):
     return identity.curve(poly)[3]
+
+
+def at(p, x, y=0):
+    if isinstance(p, list):
+        return sum(c * x ** i for i, c in enumerate(p))
+    return sum(c * x ** i * y ** j for (i, j), c in p.items())
 
 
 class Certificates(unittest.TestCase):
@@ -63,14 +71,43 @@ class Certificates(unittest.TestCase):
         # y^3 + y^2 - y = x^4 + x + 1 has the point (0, 1), so its fibre over 0 is not empty.
         self.assertIsNone(identity.empty_fibre(curve({**R7C3, '': -1}), 0))
 
+    def test_sign_through_the_discriminant(self):
+        # For H = y - 1, completing the square in T leaves G(x) = 4x + 3, negative at every x < 0,
+        # so no cut works. On the curve F_y^2 * W = -D + K * F, and -D > 0 at every integer.
+        F = curve(R2C3)
+        abc = identity.parts(F)
+        self.assertIsNone(identity.linear_sign(abc, (1, [-1]), 1))
+        self.assertIsNone(identity.curve_sign(F, abc, (1, [-1]), 1))
+        sign = identity.disc_sign(F, abc, (1, [-1]), 1)
+        self.assertEqual((sign['G'], sign['left'], sign['right'], sign['cases']), ([3, 4], -1, 0, []))
+        self.assertEqual(sign['above'], [432, 216, 27, 4, 216, 54, 0, 0, 27])
+        for x, y in ((0, 0), (2, -3), (-5, 7), (11, 4)):
+            self.assertEqual(at(sign['Fy'], x, y) ** 2 * at(sign['W'], x, y),
+                             at(sign['D'], x) + at(sign['K'], x, y) * at(F, x, y))
+
+    def test_excluded_x(self):
+        # At x = -1, 0 and 1 both G and -D are negative, and no y solves the equation modulo
+        # 2, 5 and 2.
+        F = curve(EXCLUDED)
+        plan = identity.search(F, budget=100)
+        sign = plan['sign']
+        self.assertEqual((plan['H'], plan['d'], plan['tried'], sign['kind']), ({(0, 1): 1, (0, 0): -1}, 1, 5, 'disc'))
+        self.assertEqual((sign['left'], sign['right'], sign['cases']), (-2, 2, [[-1, 2], [0, 5], [1, 2]]))
+        for x, p in sign['cases']:
+            self.assertTrue(at(sign['G'], x) < 0 and at(sign['D'], x) <= 0)
+            self.assertFalse(any(at(F, x, y) % p == 0 for y in range(p)))
+        # With the point (1, 1), the same H no longer closes.
+        self.assertIsNone(identity.search(curve({**EXCLUDED, '': 7}), budget=3000))
+
     def test_pair(self):
         # No single identity settles y^3 + xy = x^4 + x + 4 within 3000 candidates. Modulo 8,
-        # a positive quadratic H with d = 3 settles the solutions with y even, and
-        # H = 2y + 4x + 3 with d = 6 settles those with y odd.
+        # H = y - 1 with d = 3, whose sign needs the discriminant, settles the solutions with
+        # y even, and H = 2y + 4x + 3 with d = 6 settles those with y odd: the paper's pair.
         F = curve(R2C3)
         plan = identity.search(F, budget=3000)
         self.assertEqual((plan['cover'], plan['l'], plan['m'], plan['tried']), (True, 2, 8, 2693))
-        self.assertEqual(plan['first']['H'], {(0, 2): 1, (0, 1): 2, (2, 0): 1, (1, 0): 1, (0, 0): 3})
+        self.assertEqual(plan['first']['H'], {(0, 1): 1, (0, 0): -1})
+        self.assertEqual(plan['first']['sign']['kind'], 'disc')
         self.assertEqual(plan['second']['H'], {(0, 1): 2, (1, 0): 4, (0, 0): 3})
         self.assertEqual((plan['first']['d'], plan['second']['d']), (3, 6))
         parts = [(sub['H'], next(loc['rs'] for loc in sub['residues']['locs'] if loc['l'] == 2))
@@ -123,14 +160,21 @@ class IdentityProofs(unittest.TestCase):
         cases = {
             'sign': '∀ x y : ℤ, y^3+y^2-y=x^4+x+2 → False',
             'pair': '∀ x y : ℤ, y^3+x*y=x^4+x+4 → False',
-            # Witness (0, 0).
+            'excluded': '∀ x y : ℤ, y^3-y^2-2*x*y-6*y=x^4-2*x-2 → False',
+            # Witnesses (0, 0) and (1, 1).
             'control': '∀ x y : ℤ, y^3+x*y=x^4+x → False',
+            'shifted': '∀ x y : ℤ, y^3-y^2-2*x*y-6*y=x^4-2*x-7 → False',
         }
         with tempfile.TemporaryDirectory() as tmp:
             report = search(cases, 3, Path(tmp) / 'proofs')
         self.assertEqual((report['lean'], report['nanoda']), ('PASS', 'PASS'))
-        for key in ('sign', 'pair'):
-            self.assertEqual(report['results'][key]['status'], 'PROVED')
-            self.assertEqual(report['results'][key]['seed']['method'], 'quadratic_identity')
-        self.assertTrue(report['results']['pair']['seed']['plan']['cover'])
-        self.assertNotEqual(report['results']['control']['status'], 'PROVED')
+        results = report['results']
+        for key in ('sign', 'pair', 'excluded'):
+            self.assertEqual(results[key]['status'], 'PROVED')
+            self.assertEqual(results[key]['seed']['method'], 'quadratic_identity')
+        self.assertTrue(results['pair']['seed']['plan']['cover'])
+        # The first H of the pair and the excluded curve's H take their sign from the discriminant.
+        self.assertEqual(results['pair']['seed']['plan']['first']['sign']['kind'], 'disc')
+        self.assertEqual(len(results['excluded']['seed']['plan']['sign']['cases']), 3)
+        for key in ('control', 'shifted'):
+            self.assertNotEqual(results[key]['status'], 'PROVED')
