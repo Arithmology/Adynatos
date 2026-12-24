@@ -22,3 +22,9 @@ lake env python3 -BS -m unittest discover
 ```
 
 The live tests skip if `lean`, `leanexport` or `nanoda_bin` is missing, so check the summary for skips. For a documentation change, run the commands you edited.
+
+On every pull request, [CI](.github/workflows/ci.yml) runs the same tests in eight shards, fails on any skip and replays every committed proof with Nanoda. To run one shard locally:
+
+```sh
+lake env python3 -BS .github/scripts/run_tests.py --shard 0 --shards 8
+```

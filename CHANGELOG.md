@@ -11,6 +11,7 @@ What changed, newest first. Dates are those of the merge.
 - The project now lives at [github.com/Porismo/Adynatos](https://github.com/Porismo/Adynatos). GitHub redirects the old address.
 - The README, the documentation and this changelog follow the structure shared by every Porismo project.
 - The install command fetches three more mathlib modules that the catalogue imports.
+- Every pull request now runs the tests and replays every committed proof in [continuous integration](.github/workflows/ci.yml).
 
 ### 2026-12-22
 

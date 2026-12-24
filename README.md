@@ -35,7 +35,7 @@ One proof covers all integers $x$, $y$ and $n$, not only the circles drawn. `aga
 
 - **Version.** [0.1.0](lakefile.toml), no tagged release yet.
 - **Maturity.** Experimental research software, actively developed.
-- **Platforms.** Tested on macOS (Apple silicon) with Python 3.15.2, Lean 4.37.0, leanexport 3.1.0 and nanoda_bin 0.4.31. Others are unverified.
+- **Platforms.** Tested on macOS (Apple silicon) with Python 3.15.2, Lean 4.37.0, leanexport 3.1.0 and nanoda_bin 0.4.31. [Continuous integration](.github/workflows/ci.yml) runs the tests and replays every committed proof on Ubuntu 24.04. Others are unverified.
 - **Maintainer.** [Mikko Kotila](https://github.com/mikkokotila), as part of [Porismo](https://github.com/Porismo).
 - **Changes.** See the [changelog](CHANGELOG.md).
 
