@@ -350,7 +350,7 @@ lake env python3 -BS recheck.py "$run/formal"
 
 ## Verify or rebuild
 
-[`recheck.py`](../recheck.py) verifies the file hashes and replays a saved export in Nanoda without running Lean or the search. Pass the directory explicitly. The default is the earlier `evidence` directory. The inventory has its own replay command.
+[`recheck.py`](../recheck.py) verifies the file hashes and replays a saved export in Nanoda without running Lean or the search. Pass the directory explicitly. The default is the earlier `evidence` directory. The inventory has its own replay command. For theorem search, it also requires `inputs.json` and `audit.json` to state the same claims.
 
 ```sh
 lake env python3 -BS recheck.py one_round
@@ -358,6 +358,14 @@ lake env python3 -BS recheck.py theorem_evidence
 lake env python3 -BS recheck.py counterexamples
 lake env python3 -BS catalogue.py
 ```
+
+A replay alone does not show that the export proves the statements in `audit.json`. Add `--rebuild` to compile the saved Lean sources in a fresh directory. Their export must equal the saved one byte for byte. Lean must then accept each recorded statement, written out as in `audit.json`, as proved by its root theorem. Every committed proof directory passes this check.
+
+```sh
+lake env python3 -BS recheck.py --rebuild theorem_evidence
+```
+
+Replay refuses any compiled module whose log reports `sorry` or whose code uses native evaluation, such as `native_decide`. The roots must also depend only on the three standard axioms.
 
 To rebuild the inventory from the Lean sources, choose a fresh destination.
 
