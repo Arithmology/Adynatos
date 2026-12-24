@@ -8,7 +8,7 @@ What changed, newest first. Dates are those of the merge.
 
 ### 2026-12-24
 
-- The [quadratic identity search](docs/reference.md#quadratic-identities-on-cubic-curves) now proves that a linear H is positive where completing the square leaves a remainder that is negative for some x: no integer point of the curve lies over those x. It also combines two identities that each settle part of the residue classes modulo a power of one prime.
+- The [quadratic identity search](docs/reference.md#quadratic-identities-on-cubic-curves) now proves that a linear H is positive even when completing the square leaves a remainder that is negative for some x, by showing that the curve has no integer point over those x. It also combines two identities that each settle only some residue classes modulo a power of one prime. Rerun as a [second known set](https://github.com/Porismo/Adynatos-research/blob/main/known/open34-pairs/README.md), it proves 21 of the 30 curves of the held-out test and none of their controls.
 - The [quadratic identity search](docs/reference.md#quadratic-identities-on-cubic-curves) settles curves y³ + a(x)y² + b(x)y + c(x) = 0 with c of degree four by the argument of Grechuk and Go. It finds the identity HT = U² + dV² from the equation alone, and Lean checks the symbol, the residue classes and the excluded primes. Rerun as a [known set](https://github.com/Porismo/Adynatos-research/blob/main/known/open34/README.md), it proves 15 of the 30 curves of the held-out test and none of their controls.
 - The project now lives at [github.com/Porismo/Adynatos](https://github.com/Porismo/Adynatos). GitHub redirects the old address.
 - The README, the documentation and this changelog follow the structure shared by every Porismo project.
