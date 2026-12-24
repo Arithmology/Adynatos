@@ -226,14 +226,13 @@ def propose(cases, src, compile_one, imports):
             compile_one(mod)
         if 'paired_forms' in methods:
             fields = {s['plan']['module'] for s in seeds.values() if s.get('method')=='paired_forms'}
-            with tempfile.TemporaryDirectory() as work:
-                for mod,path in norm_laws.libraries(work,fields).items():
-                    dest = src/(mod+'.lean')
-                    if dest.exists():
-                        require(dest.read_bytes()==path.read_bytes(),'conflicting field module '+mod)
-                    else:
-                        shutil.copyfile(path,dest)
-                        compile_one(mod)
+            for mod,path in norm_laws.libraries(fields).items():
+                dest = src/(mod+'.lean')
+                if dest.exists():
+                    require(dest.read_bytes()==path.read_bytes(),'conflicting field module '+mod)
+                else:
+                    shutil.copyfile(path,dest)
+                    compile_one(mod)
             modules.extend(sorted(fields))
         source = ''.join(f'import {mod}\n' for mod in modules)+OPTIONS
         degrees = {s['plan']['degree'] for s in seeds.values() if s.get('method')=='power_transport'}

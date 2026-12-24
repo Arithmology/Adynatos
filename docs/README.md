@@ -9,17 +9,18 @@ Everything about Adynatos beyond the [README](../README.md), one page per purpos
 - [Guide](guide.md): state a claim, read a result and choose between the kinds of search.
 - [Reference](reference.md): the declaration format, search rules, outputs, limits and coverage.
 
-## How it works
-
-- [Additive factorization](additive-factorization.md): what one extra equation says about sums of three cubes.
-- [Additive proof](additive-proof.md): the full argument behind that page.
-- [Exhaustive refutation](../research/refutation/README.md), [polynomial reductions](../research/reductions/README.md) and [coupled obstructions](../research/coupled/README.md): the search methods, each with its proofs.
-
 ## Results
 
 - [Benchmarks](../benchmarks/README.md): what the search settles and what it leaves open, including one hundred solved problems.
-- [Known cubics](../research/known_cubics/README.md): 16 of 17 cubic targets, with controls.
-- [Sum of three cubes](../pilots/three_cubes/README.md): a pilot that leaves all seven open cases open.
+
+## Research
+
+These pages live in [Adynatos-research](https://github.com/Porismo/Adynatos-research), beside every proof they report.
+
+- [Exhaustive refutation](https://github.com/Porismo/Adynatos-research/blob/main/research/refutation/README.md), [polynomial reductions](https://github.com/Porismo/Adynatos-research/blob/main/research/reductions/README.md) and [coupled obstructions](https://github.com/Porismo/Adynatos-research/blob/main/research/coupled/README.md): three of the search methods, each replayed on its source problems.
+- [Known cubics](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/README.md): 16 of 17 cubic targets, with controls.
+- [Sum of three cubes](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/README.md): a pilot that leaves all seven open cases open.
+- [Additive factorization](https://github.com/Porismo/Adynatos-research/blob/main/docs/additive-factorization.md): what one extra equation says about sums of three cubes, with [the full proof](https://github.com/Porismo/Adynatos-research/blob/main/docs/additive-proof.md).
 
 ## Project
 

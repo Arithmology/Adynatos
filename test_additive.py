@@ -61,32 +61,6 @@ class AdditiveTests(unittest.TestCase):
                     self.assertEqual((x+y+z,-y-z,-x-z),(3*t,a,b))
                     self.assertEqual(x**3+y**3+z**3,3*(9*t**3-a*b*(a+b+6*t)))
 
-    def test_fixed_totals(self):
-        items=json.loads((ROOT/'total_evidence'/'inputs.json').read_text())
-        for data in items.values():
-            k,s,p=data['target'],data['total'],data['prime']
-            self.assertEqual(s**3-k,3*p*data['M'])
-            self.assertEqual(s%3,0)
-            rows=data['modular_witnesses']
-            self.assertEqual([r[0] for r in rows],list(range(2,257)))
-            for m,a,b in rows:
-                self.assertEqual((a*b*(a+b+2*s)-data['N'])%m,0)
-                x,y,z=s+a,s+b,-s-a-b
-                self.assertEqual((x**3+y**3+z**3-k)%m,0)
-
-    def test_saved_modular_samples(self):
-        items=json.loads((ROOT/'evidence'/'inputs.json').read_text())
-        for target,info in items.items():
-            k=int(target)
-            for tag in ('full_test','slice_test'):
-                row=info[tag]
-                if row['status']!='UNKNOWN':
-                    continue
-                self.assertEqual([x[0] for x in row['samples']],list(range(2,257)))
-                for m,r,a,b in row['samples']:
-                    t=r if tag=='full_test' else 4*(k//3)*r*r
-                    self.assertEqual((a*b*(a+b+6*t)-9*t**3+k//3)%m,0)
-
 
 if __name__=='__main__':
     unittest.main()

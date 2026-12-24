@@ -136,8 +136,9 @@ def replay(src):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--build', type=Path, help='rebuild from source in a fresh directory')
-    p.add_argument('--replay', type=Path, default=ROOT/'inventory')
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--build', type=Path, help='rebuild from source in a fresh directory')
+    mode.add_argument('--replay', type=Path, help='replay a saved inventory, such as the one in Adynatos-research')
     a = p.parse_args()
     if a.build:
         build(a.build.resolve())

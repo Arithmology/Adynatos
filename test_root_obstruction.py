@@ -11,7 +11,6 @@ from theorems import ROOT,search,tool_env
 from leanpipe import certify
 import root_obstruction as roots
 from quadratic_divisor import value
-from pilots.three_cubes import isolated_trial as trial
 
 
 PELL = {'yy':1,'tt':-2,'':-1}
@@ -71,25 +70,6 @@ class ObstructionTests(unittest.TestCase):
                 squares = {c*y*y%m for y in range(m)}
                 self.assertTrue(any((x**4-q*z**4)%m in squares and gcd(x,z,m)==1
                                     for x in range(m) for z in range(m)),(q,c,m))
-
-    def test_arbitrary_quotients(self):
-        for k in json.loads((ROOT/'targets.json').read_text()):
-            rows,_ = trial.application(k)
-            self.assertEqual({(r['K'],r['q']) for r in rows},set(product([k,-k],[1,2,3])))
-            for row in rows:
-                K,m,n,q = (row[v] for v in ('K','m','n','q'))
-                p = row['plan']
-                for i in [1,10**20]:
-                    d = p['residue']+p['period']*i
-                    x,z = d*(1200+K)-m,12*d
-                    b,s,Q = trial.candidate(K,m,n,x,z)
-                    j = n*n*(x**3-K)
-                    self.assertGreater(j,i)
-                    self.assertEqual((n*s-m*b)**3-n**3*K,j*b)
-                    self.assertEqual((2*s+b)//(2*b),q)
-                    self.assertEqual((Q%(3*n),s**3-K-3*b*(Q//(3*n))),(0,0))
-                    self.assertEqual(((b-n)%d,s%d),(0,0))
-                    self.assertTrue(roots.negative_symbol(p['r'],d))
 
 
 ENV = tool_env()

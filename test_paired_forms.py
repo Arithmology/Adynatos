@@ -56,26 +56,17 @@ class PairDiscovery(unittest.TestCase):
         self.assertIsNone(p.search(eq,norm_laws.LAWS,bound=1))
         self.assertIsNone(p.search(dict(eq,ab=1),norm_laws.LAWS))
 
-    def test_predictors_on_units(self):
-        from research.known_cubics import characters
-        for law,first,second in [(norm_laws.LAWS[0],characters.plane,characters.derivative),
-                                 (norm_laws.LAWS[1],characters.six,characters.two)]:
-            for v in product(range(law.modulus),repeat=3):
-                if gcd(law.h,p.norm(law.d,*v))==1:
-                    self.assertEqual(law.first(*v),first(*v))
-                if gcd(law.h,p.norm(law.e,*v))==1:
-                    self.assertEqual(law.second(*v),second(*v))
-
     def test_imports(self):
         forbidden = {'Projection','IdealApplication','JointApplication','PrimeApplication',
                      'SurfaceReduction','Cases'}
-        with tempfile.TemporaryDirectory() as work:
-            for name,other in [('PairSix','PairTen'),('PairTen','PairSix')]:
-                libs = norm_laws.libraries(work,[name])
-                self.assertTrue({'PairLaw',name} <= set(libs))
-                self.assertFalse((forbidden|{other}) & set(libs))
-            with self.assertRaises(ValueError):
-                norm_laws.libraries(work,['PrimeApplication'])
+        for name,other in [('PairSix','PairTen'),('PairTen','PairSix')]:
+            libs = norm_laws.libraries([name])
+            self.assertTrue({'PairLaw',name} <= set(libs))
+            self.assertFalse((forbidden|{other}) & set(libs))
+            # Every prerequisite ships with the engine, so a search needs no other checkout.
+            self.assertEqual({path.parent for path in libs.values()}, {ROOT/'lean'})
+        with self.assertRaises(ValueError):
+            norm_laws.libraries(['PrimeApplication'])
 
     @unittest.skipUnless(shutil.which('lean',path=tool_env()['PATH']),'Lean required')
     def test_false_character_fails_in_lean(self):

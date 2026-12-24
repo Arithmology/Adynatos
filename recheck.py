@@ -105,7 +105,7 @@ def bind(folder,audit,data,env):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('folder',nargs='?',type=Path,default=ROOT/'evidence')
+    parser.add_argument('folder',type=Path,help='a saved proof folder, with its SHA256SUMS')
     parser.add_argument('--rebuild',action='store_true',
                         help='also recompile the saved sources with Lean and bind the export and statements to them')
     args=parser.parse_args()

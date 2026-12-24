@@ -101,8 +101,6 @@ def replay(src,modules,names,nanoda=True,threads=2,libraries=LIB,*,prefix=()):
         out.append(compile_one(m))
     with ThreadPoolExecutor(max_workers=threads) as pool:
         out.extend(pool.map(compile_one,modules))
-    if (src/'Pair.lean').exists():
-        out.append(compile_one('Pair'))
     roots=compile_one('Claims')
     out.append(roots)
     for name in names:

@@ -8,7 +8,6 @@ import unittest
 
 from theorems import ROOT,quadratic_gap as gap,search,tool_env
 from leanpipe import certify
-from pilots.three_cubes import root_trial
 
 
 class QuadraticTests(unittest.TestCase):
@@ -37,17 +36,6 @@ class QuadraticTests(unittest.TestCase):
                 self.assertLessEqual(y,0)
                 self.assertIsNone(cert['partner'])
         self.assertIsNone(gap.plan({'aa':1,'attt':1,'tttt':-1,'tt':-1}))
-
-    def test_conditional_rules(self):
-        rules,_ = root_trial.generate()
-        expected = {'rounded':{'r':1,'pp':1},'factored':{'ddnr':1,'dddddnn':1}}
-        for name,row in rules.items():
-            p,c = row['poly'],row['plan']
-            self.assertEqual(c['bound'],expected[name])
-            self.assertIsNone(gap.plan(p))
-            with self.assertRaises(ValueError):
-                gap.emit(p,''.join(sorted(set(''.join(p)))),dict(c,bound={}))
-        self.assertEqual(rules['factored']['plan']['L'],{'ee':1})
 
     def test_projected_candidates(self):
         for k in json.loads((ROOT/'targets.json').read_text()):
@@ -91,14 +79,3 @@ class QuadraticProofs(unittest.TestCase):
                 self.assertEqual(row['status'],'PROVED')
                 self.assertEqual(row['seed']['method'],'quadratic_gap')
                 self.assertIn(row['seed']['name'],row['used'])
-
-    def test_kernel_rejects_weakened_condition(self):
-        p = root_trial.rules()['rounded']
-        prop,proof = gap.emit(p,'aprt',gap.plan(p,axis='t'))
-        # At a=1,p=2,r=1,t=1 the original equation is exact.
-        forged = prop.replace('1*p^2 + 1*r≤t','1*r≤t')
-        self.assertNotEqual(forged,prop)
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(RuntimeError,'lean failed'):
-                certify({},Path(tmp)/'bad',{'QuadraticGap':ROOT/'lean/QuadraticGap.lean'},
-                        {'bad':('Forged',forged,proof)},{})

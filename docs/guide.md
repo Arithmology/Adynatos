@@ -60,7 +60,7 @@ Nanoda checking exported declarations
 1 PROVED, 0 UNKNOWN.
 ```
 
-The repository holds [24 example claims](../theorem_cases.json). Expect `20 PROVED, 4 UNKNOWN.` The [four counterexamples](../counterexamples/Claims.lean) were proved separately.
+The repository holds [24 example claims](../theorem_cases.json). Expect `20 PROVED, 4 UNKNOWN.` The [four counterexamples](https://github.com/Porismo/Adynatos-research/blob/main/counterexamples/Claims.lean) were proved separately.
 
 ```sh
 run=$(mktemp -d)
@@ -97,12 +97,12 @@ Nanoda checks the saved export again without Lean and without repeating the sear
 | If you have | Use |
 | --- | --- |
 | Hypotheses that known theorems should contradict | The batch search above |
-| A finite set of cases that covers every witness | [Exhaustive refutation](../research/refutation/README.md), which also handles graph coloring, orthogonal frames and signed integer equations |
-| A polynomial equation in integers | [Polynomial reductions](../research/reductions/README.md), which find a reduction from the coefficients and hand open cases back to the search |
-| A divisibility and a square with the same unknown | [Coupled obstructions](../research/coupled/README.md) |
-| A quadratic or cubic norm form | [Norm descents](../research/known_cubics/arguments.md) and [paired norm search](../research/known_cubics/transfer.md) |
+| A finite set of cases that covers every witness | [Exhaustive refutation](https://github.com/Porismo/Adynatos-research/blob/main/research/refutation/README.md), which also handles graph coloring, orthogonal frames and signed integer equations |
+| A polynomial equation in integers | [Polynomial reductions](https://github.com/Porismo/Adynatos-research/blob/main/research/reductions/README.md), which find a reduction from the coefficients and hand open cases back to the search |
+| A divisibility and a square with the same unknown | [Coupled obstructions](https://github.com/Porismo/Adynatos-research/blob/main/research/coupled/README.md) |
+| A quadratic or cubic norm form | [Norm descents](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/arguments.md) and [paired norm search](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/transfer.md) |
 | An equation with descent beyond quadratics | [Forced substitutions](../benchmarks/README.md#integral-descent-by-substitution) |
 
-[Paired norm search](../research/known_cubics/transfer.md) uses two supplied cancellation theorems and settles [16 of 17 cubic targets](../research/known_cubics/README.md#results). All seven controls that do have solutions stay `UNKNOWN`, and so does the [equation at 71](../research/known_cubics/arguments.md#a-direct-test-of-the-affine-claim-at-71). The [source audit](../research/known_cubics/arguments.md#three-equations-with-a-prime-parameter) explains why one published family needs further scrutiny.
+[Paired norm search](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/transfer.md) uses two supplied cancellation theorems and settles [16 of 17 cubic targets](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/README.md#results). All seven controls that do have solutions stay `UNKNOWN`, and so does the [equation at 71](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/arguments.md#a-direct-test-of-the-affine-claim-at-71). The [source audit](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/arguments.md#three-equations-with-a-prime-parameter) explains why one published family needs further scrutiny.
 
 The [one hundred solved problems](../benchmarks/README.md#one-hundred-impossibility-problems) show how far the search reaches on known results.

@@ -108,9 +108,9 @@ The Python batch driver can synthesize a [descent lemma](../benchmarks/README.md
 
 If the descent attempts fail, the batch driver looks for [exhaustive alternatives](../benchmarks/README.md#exhaustive-arithmetic-cases). It can derive a finite set of signed divisors, bound a coordinate by completing squares, find a bounded integer root by Vieta's formulas, or split a zero product. The search saves partial trees in `exhaustive.json` when it finds a partition. Only a complete tree can supply a lemma to Lean. The final verdict comes from `audit.json`.
 
-Another fallback recognizes an integer sum and product on the same three variables. It proves a bound on the smallest absolute factor, then excludes each admissible signed divisor by a square gap. It tries nonzero products with absolute value below $1025^3$. See [exhaustive refutation](../research/refutation/README.md) for proof replay and the separate finite constraint interface.
+Another fallback recognizes an integer sum and product on the same three variables. It proves a bound on the smallest absolute factor, then excludes each admissible signed divisor by a square gap. It tries nonzero products with absolute value below $1025^3$. See [exhaustive refutation](https://github.com/Porismo/Adynatos-research/blob/main/research/refutation/README.md) for proof replay and the separate finite constraint interface.
 
-For equal odd powers $x^n+y^n=N$ with nonzero constant $N$, the [next search](../engine/forced.py) finds primes dividing $N$ for which raising to the $n$th power permutes the residues. Their product $r$ must divide $x+y$. Lean verifies $|x+y|^n\le 2^{n-1}|N|$ and checks every possible multiple of $r$ against consecutive values of the right parity for $|x-y|$. The batch driver recognizes degrees 3, 5 and 7. It tries primes up to 1,024 and at most 128 multiples. If those limits prevent complete coverage, the method provides no proof. See the [examples and replay commands](../pilots/three_cubes/README.md#which-factorizations-can-be-eliminated).
+For equal odd powers $x^n+y^n=N$ with nonzero constant $N$, the [next search](../engine/forced.py) finds primes dividing $N$ for which raising to the $n$th power permutes the residues. Their product $r$ must divide $x+y$. Lean verifies $|x+y|^n\le 2^{n-1}|N|$ and checks every possible multiple of $r$ against consecutive values of the right parity for $|x-y|$. The batch driver recognizes degrees 3, 5 and 7. It tries primes up to 1,024 and at most 128 multiples. If those limits prevent complete coverage, the method provides no proof. See the [examples and replay commands](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/README.md#which-factorizations-can-be-eliminated).
 
 The [square search](../engine/square_tail.py) recognizes $a y^2=(b x^2+r)^3+c$ after expanding either equation orientation. When $a=A m^2$ and $b=A n^2$ with $A,m,n>0$, it sets $t=n|x|$. For $c\ne0$, the [gap lemma](../lean/NearSquare.lean) excludes every $t\ge4$ with $4|c|<At^2$ and $4r^2<At$. Lean checks the finite interval left over, including zero and both signs. The driver declines intervals requiring more than 128 nonnegative inputs or containing a solution.
 
@@ -120,7 +120,7 @@ For $a y^n=F$ the [power-gap search](../engine/power_gap.py) can use several par
 
 $$a(P-1)^n<L^n F<a(P+1)^n,\qquad L^n F\ne aP^n.$$
 
-With $a,P>0$ the [Lean theorem](../lean/PowerGap.lean) rules out every integer $y$, including negative values. Strict inequalities follow from positive constant terms and nonnegative coefficients. For the middle value the search also tries divisibility by the gcd of the nonconstant coefficients of the residual. Any required sign conditions become explicit hypotheses. A caller can search for a shifted tail and must justify its coverage, as in the [cube pilot](../pilots/three_cubes/README.md#excluding-the-entire-constructed-range). Failure to find a certificate leaves this method inconclusive.
+With $a,P>0$ the [Lean theorem](../lean/PowerGap.lean) rules out every integer $y$, including negative values. Strict inequalities follow from positive constant terms and nonnegative coefficients. For the middle value the search also tries divisibility by the gcd of the nonconstant coefficients of the residual. Any required sign conditions become explicit hypotheses. A caller can search for a shifted tail and must justify its coverage, as in the [cube pilot](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/README.md#excluding-the-entire-constructed-range). Failure to find a certificate leaves this method inconclusive.
 
 The [power examples](../benchmarks/power_gap.json) include a product of four terms in arithmetic progression with positive step $d=u+1$ and first term $x+d^2\ge d^2$. The three soluble controls hit the center, the next power or a negative input outside the proposed bound.
 
@@ -164,7 +164,7 @@ Discovery tries three variables, nonzero constant term, degree at most four and 
 
 ## Discover polynomial reductions
 
-The batch search can infer a common parameter and three affine factors from a ternary cubic, or eliminate variables from a small system and reapply existing proof rules. For checked partial reductions, use [reduce_claims.py](../reduce_claims.py) with a JSON map of coefficient systems. Pass `--follow` with a fresh directory to search the remaining branches and recheck any resulting source theorem. See [the replay and limits](../research/reductions/README.md).
+The batch search can infer a common parameter and three affine factors from a ternary cubic, or eliminate variables from a small system and reapply existing proof rules. For checked partial reductions, use [reduce_claims.py](../reduce_claims.py) with a JSON map of coefficient systems. Pass `--follow` with a fresh directory to search the remaining branches and recheck any resulting source theorem. See [the replay and limits](https://github.com/Porismo/Adynatos-research/blob/main/research/reductions/README.md).
 
 ## Combining divisor obstructions
 
@@ -201,7 +201,7 @@ lake env python3 -BS theorems.py --cases benchmarks/integrality.json --out "$run
 lake env python3 -BS recheck.py "$run/controls"
 ```
 
-The [projection search](../engine/projection.py) factors a ternary equation as $(x-cy)Q+f(z)=0$ and tries dilation descent on the homogeneous form of $f$. It generates a [necessary bound](../lean/Projection.lean) for every signed scale and shift. The [weighted cubic search](../engine/pencil.py) supplies families on which to test exact division. The [pilot](../pilots/three_cubes/README.md#integrality-and-coverage) checks both the scope and the limitations of these tools.
+The [projection search](../engine/projection.py) factors a ternary equation as $(x-cy)Q+f(z)=0$ and tries dilation descent on the homogeneous form of $f$. It generates a [necessary bound](../lean/Projection.lean) for every signed scale and shift. The [weighted cubic search](../engine/pencil.py) supplies families on which to test exact division. The [pilot](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/README.md#integrality-and-coverage) checks both the scope and the limitations of these tools.
 
 ## Quadratics over unbounded parameters
 
@@ -211,7 +211,7 @@ $$L^2F((P-1)/L)<0<L^2F(P/L).$$
 
 Monotonicity would force $P-1<Ly<P$. When $C<0$ and $A\mid B$, Vieta's formula turns any negative integer root into a positive integer root. The generator then removes the sign condition on $y$.
 
-The normal theorem search tries up to five variables, 16 terms and degree eight, with no additional parameter cutoff. In the Python API, `plan(poly, y, axis)` also looks for a sufficient lower bound on the named growth variable. It balances negative terms against higher powers and tries single terms and pairwise sums from up to 24 candidates. After translation it pairs negative monomials with positive multiples. The generated proof checks the polynomial identities and signs. Any cutoff appears in the theorem statement. The [signed-cube pilot](../pilots/three_cubes/root_trial.py) supplies the polynomial equations and proves how their domains follow from the factorization.
+The normal theorem search tries up to five variables, 16 terms and degree eight, with no additional parameter cutoff. In the Python API, `plan(poly, y, axis)` also looks for a sufficient lower bound on the named growth variable. It balances negative terms against higher powers and tries single terms and pairwise sums from up to 24 candidates. After translation it pairs negative monomials with positive multiples. The generated proof checks the polynomial identities and signs. Any cutoff appears in the theorem statement. The [signed-cube pilot](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/root_trial.py) supplies the polynomial equations and proves how their domains follow from the factorization.
 
 The two [benchmarks](../benchmarks/quadratic_gap.json) exclude every integer $y$ in $y^2+(t^3+2)y=t^4$ and $uy^2+u(4t^3+1)y=t^4$ for positive integers $t,u$. Both equations admit solutions modulo every positive integer $m$ by taking $t=m$ and $y=0$. Three represented controls remain UNKNOWN.
 
@@ -358,19 +358,29 @@ lake env python3 -BS recheck.py "$run/formal"
 
 ## Verify or rebuild
 
-[`recheck.py`](../recheck.py) verifies the file hashes and replays a saved export in Nanoda without running Lean or the search. Pass the directory explicitly. The default is the earlier `evidence` directory. The inventory has its own replay command. For theorem search, it also requires `inputs.json` and `audit.json` to state the same claims.
+[`recheck.py`](../recheck.py) verifies the file hashes and replays a saved export in Nanoda without running Lean or the search. Pass the directory. The inventory has its own replay command. For theorem search, it also requires `inputs.json` and `audit.json` to state the same claims.
+
+Two saved proofs ship with this repository: [a theorem search](../examples/lemmas) and [a structured run](../examples/structured).
 
 ```sh
-lake env python3 -BS recheck.py one_round
-lake env python3 -BS recheck.py theorem_evidence
-lake env python3 -BS recheck.py counterexamples
-lake env python3 -BS catalogue.py
+lake env python3 -BS recheck.py examples/lemmas
+lake env python3 -BS recheck.py examples/structured
+```
+
+The evidence behind the results on this page, including the inventory of every catalogue rule, is in [Adynatos-research](https://github.com/Porismo/Adynatos-research). To check it, clone that repository beside this one:
+
+```sh
+git clone --depth 1 https://github.com/Porismo/Adynatos-research.git ../Adynatos-research
+lake env python3 -BS recheck.py ../Adynatos-research/one_round
+lake env python3 -BS recheck.py ../Adynatos-research/theorem_evidence
+lake env python3 -BS recheck.py ../Adynatos-research/counterexamples
+lake env python3 -BS catalogue.py --replay ../Adynatos-research/inventory
 ```
 
 A replay alone does not show that the export proves the statements in `audit.json`. Add `--rebuild` to compile the saved Lean sources in a fresh directory. Their export must equal the saved one byte for byte. Lean must then accept each recorded statement, written out as in `audit.json`, as proved by its root theorem. Every committed proof directory passes this check.
 
 ```sh
-lake env python3 -BS recheck.py --rebuild theorem_evidence
+lake env python3 -BS recheck.py --rebuild examples/lemmas
 ```
 
 Replay refuses any compiled module whose log reports `sorry` or whose code uses native evaluation, such as `native_decide`. The roots must also depend only on the three standard axioms.
@@ -386,9 +396,9 @@ For a custom toolchain, an optional untracked `local.json` can supply `bin` (the
 
 ## Development results
 
-**The original development run** produced 7 proofs in one round and 20 with up to three rounds on the same 20 development examples. All four false claims stayed UNKNOWN in both runs. [Lean and Nanoda verified counterexamples to all four](../counterexamples/Claims.lean) separately. The examples were selected to develop the engine and measure chaining. They give no estimate of success on unseen research problems.
+**The original development run** produced 7 proofs in one round and 20 with up to three rounds on the same 20 development examples. All four false claims stayed UNKNOWN in both runs. [Lean and Nanoda verified counterexamples to all four](https://github.com/Porismo/Adynatos-research/blob/main/counterexamples/Claims.lean) separately. The examples were selected to develop the engine and measure chaining. They give no estimate of success on unseen research problems.
 
-[All 20 standalone proofs](../theorem_evidence/Claims.lean) · [Proof paths](../theorem_evidence/audit.json) · [One-round run](../one_round/audit.json) · [Catalogue summary](../inventory/audit.json)
+[All 20 standalone proofs](https://github.com/Porismo/Adynatos-research/blob/main/theorem_evidence/Claims.lean) · [Proof paths](https://github.com/Porismo/Adynatos-research/blob/main/theorem_evidence/audit.json) · [One-round run](https://github.com/Porismo/Adynatos-research/blob/main/one_round/audit.json) · [Catalogue summary](https://github.com/Porismo/Adynatos-research/blob/main/inventory/audit.json)
 
 ## Coverage
 
@@ -403,7 +413,7 @@ For a custom toolchain, an optional untracked `local.json` can supply `bin` (the
 | Distinct theorem names appearing on either side | 13,951 |
 | Theorem names used in the 20 practical proofs | 27 |
 
-The selection covers 11,109 theorems with an explicit proposition hypothesis and 5,865 with an outer equivalence. There are 1,347 in both groups. The [machine-readable catalogue](../inventory/catalogue.json) lists each direction, source module, premise count, proof name and any successful link. Directions 0, 1 and 2 mean implication, forward equivalence and reverse equivalence. A follow value indexes the next rule from zero.
+The selection covers 11,109 theorems with an explicit proposition hypothesis and 5,865 with an outer equivalence. There are 1,347 in both groups. The [machine-readable catalogue](https://github.com/Porismo/Adynatos-research/blob/main/inventory/catalogue.json) lists each direction, source module, premise count, proof name and any successful link. Directions 0, 1 and 2 mean implication, forward equivalence and reverse equivalence. A follow value indexes the next rule from zero.
 
 The first check constructs and certifies a contradiction for each rule given its premises and a denial of its conclusion. The composition test uses a first theorem with arbitrary parameters and passes its conclusion to a different theorem with one explicit proof premise. The search tries up to 64 candidates per direction and records the first qualifying match. It filters out repeated conclusions, returns to a premise, bare proposition patterns and several trivial transformations. A total of 1,676 names lacked a recorded combination in this test. Others may be reachable with a different search.
 
@@ -411,4 +421,4 @@ The first check constructs and certifies a contradiction for each rule given its
 
 ## Sum of three cubes
 
-The [three-cubes pilot](../pilots/three_cubes/README.md) applies the engine to seven targets. For each target and every finite list of positive moduli, a single triple satisfies all the congruences simultaneously. That triple may depend on the list. The pilot leaves all seven unrestricted equations unresolved. See also the [earlier additive constraints](additive-factorization.md) and [their derivation](additive-proof.md).
+The [three-cubes pilot](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/README.md) applies the engine to seven targets. For each target and every finite list of positive moduli, a single triple satisfies all the congruences simultaneously. That triple may depend on the list. The pilot leaves all seven unrestricted equations unresolved. See also the [earlier additive constraints](https://github.com/Porismo/Adynatos-research/blob/main/docs/additive-factorization.md) and [their derivation](https://github.com/Porismo/Adynatos-research/blob/main/docs/additive-proof.md).

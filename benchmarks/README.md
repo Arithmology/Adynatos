@@ -27,7 +27,7 @@ The [three smaller examples](cooperation.json) test different exchanges of facts
 - In `both_branches`, one alternative fails modulo four and the other modulo seven. One unproved alternative keeps the parent open.
 - In `joint`, subtracting the equations exposes a contradiction modulo three that neither equation has individually.
 
-The previous engine at `2cc67e5` and standalone `grind` each solved zero of these seven selected claims. The cooperative search solved all seven. All seven false controls remained open. The [original](../pilots/three_cubes/original/inputs.json) and [equivalent](../pilots/three_cubes/exact/inputs.json) versions of the seven unrestricted cube problems all returned `UNKNOWN`. They do not have the monic quadratic structure used here. The earlier [verified limits of the cofactor and congruence tests](../pilots/three_cubes/README.md#global-cofactor-test) still apply.
+The previous engine at `2cc67e5` and standalone `grind` each solved zero of these seven selected claims. The cooperative search solved all seven. All seven false controls remained open. The [original](three_cubes.json) and [equivalent](three_cubes_exact.json) versions of the seven unrestricted cube problems all returned `UNKNOWN`. They do not have the monic quadratic structure used here. The earlier [verified limits of the cofactor and congruence tests](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/README.md#global-cofactor-test) still apply.
 
 ## Reproduce
 
@@ -35,14 +35,14 @@ From the repository root with the pinned Lean and mathlib environment, run the o
 
 ```sh
 run=$(mktemp -d)
-lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/holdout.json benchmarks/descent.json benchmarks/cooperation.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json
+lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/holdout.json benchmarks/descent.json benchmarks/cooperation.json benchmarks/three_cubes.json benchmarks/three_cubes_exact.json
 lake env python3 -BS recheck.py "$run/all/proofs"
 ```
 
-The [structured example](structured.json) separately combines two verified factor assignment exclusions from the [existing arithmetic export](../control_evidence/Claims.lean). The second claim changes one alternative to a possible assignment, so the search leaves it open.
+The [structured example](structured.json) separately combines two verified factor assignment exclusions from the [existing arithmetic export](../examples/structured/Claims.lean). The second claim changes one alternative to a possible assignment, so the search leaves it open.
 
 ```sh
-lake env python3 -BS theorems.py --cases benchmarks/structured.json --facts control_evidence --out "$run/reuse"
+lake env python3 -BS theorems.py --cases benchmarks/structured.json --facts examples/structured --out "$run/reuse"
 lake env python3 -BS recheck.py "$run/reuse"
 ```
 
@@ -67,11 +67,11 @@ The search considers two to four integer variables, degrees three through eight,
 | $(x+1)^3+2y^3+4z^3=0$ | $x=-1$ | $(-1,0,0)$ |
 | $x^4+2y^4=4z^4+8w^4$ | Only the origin | $(1,0,1,0)$ |
 
-The previous engine at `980a69e`, standalone Grind, Grind with suggestions and Aesop each proved zero of the four examples. Lean and Nanoda verified all four generated proofs. No configuration proved a false control. These are development examples. The [cube pilot](../pilots/three_cubes/README.md#global-descent) explains why the corresponding chains stop there.
+The previous engine at `980a69e`, standalone Grind, Grind with suggestions and Aesop each proved zero of the four examples. Lean and Nanoda verified all four generated proofs. No configuration proved a false control. These are development examples. The [cube pilot](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/README.md#global-descent) explains why the corresponding chains stop there.
 
 ```sh
 run=$(mktemp -d)
-lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/dilation.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json
+lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/dilation.json benchmarks/three_cubes.json benchmarks/three_cubes_exact.json
 lake env python3 -BS recheck.py "$run/all/proofs"
 ```
 
@@ -161,11 +161,11 @@ An equality at a boundary or an unfinished sequence gives no proof.
 
 ```sh
 run=$(mktemp -d)
-lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/quotients.json pilots/three_cubes/original/inputs.json pilots/three_cubes/exact/inputs.json
+lake env python3 -BS benchmark.py --out "$run/all" --cases benchmarks/quotients.json benchmarks/three_cubes.json benchmarks/three_cubes_exact.json
 lake env python3 -BS recheck.py "$run/all/proofs"
 ```
 
-The combined run has 23 claims and nine controls. Fourteen claims are the two formulations of the seven cube problems. See the [tangent search](../pilots/three_cubes/README.md#integral-tangent-moves) for what the engine can certify about moves on these cubics.
+The combined run has 23 claims and nine controls. Fourteen claims are the two formulations of the seven cube problems. See the [tangent search](https://github.com/Porismo/Adynatos-research/blob/main/pilots/three_cubes/README.md#integral-tangent-moves) for what the engine can certify about moves on these cubics.
 
 ## One hundred impossibility problems
 
