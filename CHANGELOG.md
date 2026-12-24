@@ -13,6 +13,7 @@ What changed, newest first. Dates are those of the merge.
 - [`recheck.py --rebuild`](docs/reference.md#verify-or-rebuild) binds a saved export to its sources and to the statements in `audit.json`. Without the flag, theorem search results must also match `inputs.json`.
 - Replay now refuses modules that use `sorry` or native evaluation. The previous check looked for text that Lean 4.37 never prints, so it could not fire.
 - The install command fetches three more mathlib modules that the catalogue imports.
+- Every pull request now runs the tests and replays every committed proof in [continuous integration](.github/workflows/ci.yml).
 
 ### 2026-12-22
 
