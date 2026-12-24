@@ -8,7 +8,8 @@ import Mathlib.Tactic.LinearCombination
    (Grechuk and Go, arXiv:2610.18916, Proposition 2). If the Jacobi symbol of -d at the
    part of H that the residue tables fix is -1, a prime p with symbol -1 divides H, T,
    U and V. A Bezout identity bounds p, and a sweep modulo each remaining prime finds
-   no common zero. -/
+   no common zero. Two identities that each settle part of the residue classes combine
+   when their parts cover every solution. -/
 namespace Adynatos.QuadraticIdentity
 open Adynatos.Residues
 
@@ -250,6 +251,49 @@ theorem restrict (m : ℕ) (f d : Form ℤ) (rs xs : List ℤ) (pos : 0 < m)
   rcases ok with ok | ok
   · exact absurd (by simpa using hf.symm) ok
   · rw [(eval_mod (m : ℤ) xs d).eq]; exact ok
+
+/-- At every residue point that solves f modulo m, d lies in rs or e lies in ts. -/
+def scanOr (m : ℕ) (f d e : Form ℤ) (rs ts : List ℤ) : ℕ → List ℤ → Bool
+  | 0, xs => eval f xs % m != 0 || decide (eval d xs % m ∈ rs) || decide (eval e xs % m ∈ ts)
+  | n+1, xs => (residues m).all fun r => scanOr m f d e rs ts n (xs ++ [r])
+
+/-- Two identities that each settle part of the residue classes: every solution falls in
+    the part of one of them. -/
+theorem restrict_or (m : ℕ) (f d e : Form ℤ) (rs ts xs : List ℤ) (pos : 0 < m)
+    (cert : scanOr m f d e rs ts xs.length [] = true) (h : eval f xs = 0) :
+    eval d xs % (m : ℤ) ∈ rs ∨ eval e xs % (m : ℤ) ∈ ts := by
+  have specialize (ys zs : List ℤ) (ok : scanOr m f d e rs ts ys.length zs = true) :
+      scanOr m f d e rs ts 0 (zs ++ ys.map (· % (m : ℤ))) = true := by
+    induction ys generalizing zs with
+    | nil => simpa using ok
+    | cons y ys ih =>
+      rw [List.length_cons, scanOr] at ok
+      simpa only [List.map_cons, List.append_assoc, List.singleton_append]
+        using ih _ (List.all_eq_true.mp ok _ (memResidues m pos y))
+  have ok := specialize xs [] cert
+  rw [List.nil_append, scanOr] at ok
+  have hf := (eval_mod (m : ℤ) xs f).eq
+  rw [h] at hf
+  simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq] at ok
+  rcases ok with (ok | ok) | ok
+  · exact absurd (by simpa using hf.symm) ok
+  · exact Or.inl (by rw [(eval_mod (m : ℤ) xs d).eq]; exact ok)
+  · exact Or.inr (by rw [(eval_mod (m : ℤ) xs e).eq]; exact ok)
+
+/-- Modulo m, f vanishes at no point over x0. -/
+def fibre (m : ℕ) (f : Form ℤ) (x0 : ℤ) : Bool :=
+  (residues m).all fun r => eval f [x0 % m, r] % m != 0
+
+/-- No integer point of f lies over x0. -/
+theorem off_fibre (m : ℕ) (f : Form ℤ) (x0 x y : ℤ) (pos : 0 < m) (cert : fibre m f x0 = true)
+    (hx : x = x0) (h : eval f [x, y] = 0) : False := by
+  rw [hx] at h
+  have hf := (eval_mod (m : ℤ) [x0, y] f).eq
+  rw [h] at hf
+  have c := List.all_eq_true.mp cert _ (memResidues m pos y)
+  simp only [List.map_cons, List.map_nil] at hf
+  simp only [bne_iff_ne, ne_eq] at c
+  exact c (by simpa using hf.symm)
 
 /-- Some listed form is nonzero modulo m at these residues. -/
 def clear (m : ℕ) (fs : List (Form ℤ)) (xs : List ℤ) : Bool :=
