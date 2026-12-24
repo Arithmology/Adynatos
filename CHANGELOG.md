@@ -10,6 +10,7 @@ What changed, newest first. Dates are those of the merge.
 
 - The project now lives at [github.com/Porismo/Adynatos](https://github.com/Porismo/Adynatos). GitHub redirects the old address.
 - The README, the documentation and this changelog follow the structure shared by every Porismo project.
+- The README now opens with the arguments the search finds and how to check a result without trusting the search.
 - [`recheck.py --rebuild`](docs/reference.md#verify-or-rebuild) binds a saved export to its sources and to the statements in `audit.json`. Without the flag, theorem search results must also match `inputs.json`.
 - Replay now refuses modules that use `sorry` or native evaluation. The previous check looked for text that Lean 4.37 never prints, so it could not fire.
 - The install command fetches three more mathlib modules that the catalogue imports.
