@@ -12,6 +12,12 @@ by height. For each H it computes the norm r(x) of H on the curve, keeps the squ
 d built from the primes up to 13 for which no simple root of r modulo a small prime is
 inert, reads the residue classes of H at the primes of 2d, and only then solves
 kappa*r = U^2 + d*V^2 exactly.
+
+For d > 0, H must be positive. When completing the square in T leaves a remainder that is
+negative for some x, the proof cuts x on both sides and shows that the curve has no point
+over each x between the cuts. An identity whose classes give the symbol -1 at only part of
+the solutions modulo a power of one prime settles that part, and two whose parts cover
+every solution settle the curve.
 """
 import cmath
 from fractions import Fraction
@@ -424,17 +430,39 @@ def crt(pairs):
     return x % m
 
 
+def _primes(d):
+    """The primes read, the modulus of the symbol and whether 2 splits, for this d."""
+    split = (-d) % 8 == 1
+    primes = odd_primes(d) if split else [2] + odd_primes(d)
+    cs = [1 if l != 2 else (3 if d % 2 == 0 else 2) for l in primes]
+    return primes, cs, (abs(d) if split else 4 * abs(d)), split
+
+
+def _combo(d, k, split, locs, pick):
+    """The stripped factor s and the residues of H/s modulo k for one group at each prime,
+    when they fix the symbol -1."""
+    s = prod(loc['l'] ** v for loc, (v, _) in zip(locs, pick))
+    parts = []
+    for loc, (v, u) in zip(locs, pick):
+        mod = loc['l'] ** loc['c']
+        parts.append(((u * pow(s // loc['l'] ** v, -1, mod)) % mod, mod))
+    r0 = crt(parts) if parts else 0
+    rs = [r0 % k] if d > 0 else sorted({r0 % k, (-r0) % k})
+    if split:
+        good = all(gcd(r, k) == 1 and negative_symbol(r, k) for r in rs)
+    else:
+        good = all(gcd(r, k) == 1 and negative_symbol(-d, r) for r in rs)
+    return dict(pick=[list(g) for g in pick], s=s, rs=rs) if good else None
+
+
 def residue_plan(F, H, d, bound2=64, bound_odd=81, deepest=False):
     """Classes of H at the primes of 2d that fix J(-d | H with those primes removed) = -1.
 
     When -d = 1 mod 8 the prime 2 splits, J(-d | n) depends on n mod |d| alone for every
     n > 0 and only the odd primes of d are read."""
-    split = (-d) % 8 == 1
-    primes = odd_primes(d) if split else [2] + odd_primes(d)
-    k = abs(d) if split else 4 * abs(d)
+    primes, cs, k, split = _primes(d)
     options = []
-    for l in primes:
-        c = 1 if l != 2 else (3 if d % 2 == 0 else 2)
+    for l, c in zip(primes, cs):
         found = levels(F, H, l, c, bound2 if l == 2 else bound_odd)
         if not found:
             return None
@@ -446,23 +474,78 @@ def residue_plan(F, H, d, bound2=64, bound_odd=81, deepest=False):
             continue
         combos = []
         for pick in product(*[loc['groups'] for loc in locs]):
-            s = prod(loc['l'] ** v for loc, (v, _) in zip(locs, pick))
-            parts = []
-            for loc, (v, u) in zip(locs, pick):
-                mod = loc['l'] ** loc['c']
-                parts.append(((u * pow(s // loc['l'] ** v, -1, mod)) % mod, mod))
-            r0 = crt(parts) if parts else 0
-            rs = [r0 % k] if d > 0 else sorted({r0 % k, (-r0) % k})
-            if split:
-                good = all(gcd(r, k) == 1 and negative_symbol(r, k) for r in rs)
-            else:
-                good = all(gcd(r, k) == 1 and negative_symbol(-d, r) for r in rs)
-            if not good:
+            combo = _combo(d, k, split, locs, pick)
+            if combo is None:
                 break
-            combos.append(dict(pick=[list(g) for g in pick], s=s, rs=rs))
+            combos.append(combo)
         else:
             best = (cost, dict(k=k, split=split, locs=list(locs), combos=combos))
     return best[1] if best else None
+
+
+def top_level(l, bound2=64, bound_odd=81):
+    m, bound = l, (bound2 if l == 2 else bound_odd)
+    while m * l <= bound:
+        m *= l
+    return m
+
+
+def point_groups(F, H, l, c, m):
+    """H modulo m at each solution of F modulo m, with its group where m fixes it."""
+    e = 0
+    while l ** e < m:
+        e += 1
+    out = []
+    for x, y in solutions(F, m):
+        r = value(H, x, y, m)
+        v = valuation(r, l) if r else e
+        out.append((r, (v, (r // l ** v) % l ** c) if v + c <= e else None))
+    return out
+
+
+def partial_plans(F, H, d, bound2=64, bound_odd=81):
+    """Plans that fix the symbol -1 on part of the solutions modulo one prime power.
+
+    At each prime l of 2d in turn the other primes must fix their groups at every
+    solution. A group of H at l is kept when every choice of groups at the other primes
+    gives the symbol -1, and the plan covers the solutions modulo the largest power of l
+    within the bound whose group is kept."""
+    primes, cs, k, split = _primes(d)
+    options = [levels(F, H, l, c, bound2 if l == 2 else bound_odd) or [] for l, c in zip(primes, cs)]
+    deep = [found[-1] if found else None for found in options]
+    out = []
+    for i, (l, c) in enumerate(zip(primes, cs)):
+        if any(loc is None for j, loc in enumerate(deep) if j != i):
+            continue
+        m = top_level(l, bound2, bound_odd)
+        pts = point_groups(F, H, l, c, m)
+        good = []
+        for g in sorted({g for _, g in pts if g}):
+            locs = [dict(l=l, c=c, groups=[list(g)]) if j == i else loc for j, loc in enumerate(deep)]
+            if all(_combo(d, k, split, locs, pick) for pick in product(*[loc['groups'] for loc in locs])):
+                good.append(g)
+        keep = set(good)
+        bits = sum(1 << n for n, (_, g) in enumerate(pts) if g in keep)
+        if bits and bits != (1 << len(pts)) - 1:
+            out.append(dict(d=d, i=i, l=l, c=c, m=m, n=len(pts), bits=bits, good=good, deep=deep,
+                            options=options, k=k, split=split))
+    return out
+
+
+def branch_plan(part, m, rs, groups):
+    """The residue plan of one side of a pair: the kept classes modulo m at l, and at each
+    other prime the cheapest level at which every choice still gives the symbol -1."""
+    def good(locs):
+        return all(_combo(part['d'], part['k'], part['split'], locs, pick)
+                   for pick in product(*[loc['groups'] for loc in locs]))
+    locs = list(part['deep'])
+    locs[part['i']] = dict(l=part['l'], c=part['c'], m=m, rs=rs, groups=groups)
+    for j, found in enumerate(part['options']):
+        if j != part['i']:
+            locs[j] = next(loc for loc in found if good(locs[:j] + [loc] + locs[j + 1:]))
+    combos = [_combo(part['d'], part['k'], part['split'], locs, pick)
+              for pick in product(*[loc['groups'] for loc in locs])]
+    return dict(k=part['k'], split=part['split'], locs=locs, combos=combos, given=part['l'])
 
 
 # Signs, Bezout and the finishing sweep.
@@ -495,6 +578,51 @@ def linear_sign(abc, cand, kappa):
     if peval(G, k) < 0 or peval(G, k + 1) < 0:
         return None
     return dict(kind='linear', alpha=alpha, t1=t1, G=G, k=k)
+
+
+def taylor(p, x0, s=1):
+    """Coefficients of p(x0 + s*t) in t."""
+    out = []
+    for c in reversed(p):
+        out = add(mul(out, [x0, s]), [c])
+    return out
+
+
+def empty_fibre(F, x0, limit=200):
+    """A prime modulo which F(x0, y) has no root, so no integer point lies over x0."""
+    for p in range(2, limit):
+        if is_prime(p) and all(value(F, x0, y, p) for y in range(p)):
+            return p
+    return None
+
+
+def curve_sign(F, abc, cand, kappa, reach=64, window=40):
+    """kappa*T0 >= 0 at integer points, through the curve where G is negative.
+
+    With 4*alpha^2*T0 = (2*alpha^2*y + t1)^2 + G(x), the coefficients of G(x1 + t) and of
+    G(x2 - t) are nonnegative, so G >= 0 for x >= x1 and for x <= x2. Every x strictly
+    between them has a prime modulo which the curve has no point over x."""
+    if len(cand) != 2 or kappa <= 0:
+        return None
+    a, b, _ = abc
+    alpha, beta = cand
+    t1 = add(scale(a, alpha * alpha), scale(beta, -alpha))
+    t0 = add(add(scale(b, alpha * alpha), scale(mul(a, beta), -alpha)), mul(beta, beta))
+    G = add(scale(t0, 4 * alpha * alpha), mul(t1, t1), -1)
+    if len(G) < 2 or len(G) % 2 == 0 or G[-1] <= 0:
+        return None
+    right = next((x for x in range(-reach, reach + 1) if min(taylor(G, x)) >= 0), None)
+    left = next((x for x in range(reach, -reach - 1, -1) if min(taylor(G, x, -1)) >= 0), None)
+    if right is None or left is None or right - left - 1 > window:
+        return None
+    fibres = []
+    for x0 in range(left + 1, right):
+        p = empty_fibre(F, x0)
+        if p is None:
+            return None
+        fibres.append([x0, p])
+    return dict(kind='fibres', alpha=alpha, t1=t1, G=G, left=left, right=right,
+                below=taylor(G, left, -1), above=taylor(G, right), fibres=fibres)
 
 
 def bezout(U, V):
@@ -564,37 +692,60 @@ def common_zero(F, H, T, U, V, p):
     return None
 
 
-def certificate(F, abc, cand, ds):
-    """A checked plan for the candidate H and one of the d in ds, or None."""
+def _checked(F, abc, cand, H, T0, kappa, d, U, V):
+    """The identity, the sign of H, the Bezout identity and the swept primes, or None."""
+    T = {key: kappa * c for key, c in T0.items()}
+    k, rem = reduce_y(b_add(b_mul(H, T), b_add(b_x(mul(U, U)), b_x(scale(mul(V, V), d))), -1), F)
+    if rem:
+        return None
+    sign = None
+    if d > 0:
+        if len(cand) == 3:
+            sign = positivity(H)
+        else:
+            sign = linear_sign(abc, cand, kappa) or curve_sign(F, abc, cand, kappa)
+        if sign is None:
+            return None
+    bz = bezout(U, V)
+    if bz is None:
+        return None
+    E, G, N = bz
+    fs = factor(N)
+    primes = sorted(set(fs))
+    bad = [p for p in primes if p > 2 and negative_symbol(-d, p)]
+    if any(p > LIMIT_P for p in bad) or any(common_zero(F, H, T, U, V, p) for p in bad):
+        return None
+    return dict(H=H, T=T, k=k, U=U, V=V, d=d, kappa=kappa, E=E, G=G, N=N, primes=primes,
+                exponent=max((fs.count(p) for p in primes), default=0), bad=bad, sign=sign)
+
+
+def certificate(F, abc, cand, ds, partials=None):
+    """A checked plan for the candidate H and one of the d in ds, or None.
+
+    Given a list, partials gains each checked identity whose residue classes settle only
+    part of the solutions, once for each d."""
     H = as_H(cand)
-    ds = {d for d in ds if residue_plan(F, H, d, deepest=True)}
-    if not ds:
+    full = {d for d in ds if residue_plan(F, H, d, deepest=True)}
+    part = {}
+    if partials is not None:
+        for d in ds:
+            if d not in full and (found := partial_plans(F, H, d)):
+                part[d] = found
+    if not full and not part:
         return None
     r, T0 = norm(abc, cand), cofactor_T0(abc, cand)
     for kappa, d, U, V in norm_forms(r):
-        if d not in ds:
+        if d not in full and d not in part:
             continue
-        T = {key: kappa * c for key, c in T0.items()}
-        k, rem = reduce_y(b_add(b_mul(H, T), b_add(b_x(mul(U, U)), b_x(scale(mul(V, V), d))), -1), F)
-        if rem:
+        base = _checked(F, abc, cand, H, T0, kappa, d, U, V)
+        if base is None:
             continue
-        sign = None
-        if d > 0:
-            sign = positivity(H) if len(cand) == 3 else linear_sign(abc, cand, kappa)
-            if sign is None:
-                continue
-        plan = residue_plan(F, H, d)
-        bz = bezout(U, V)
-        if plan is None or bz is None:
-            continue
-        E, G, N = bz
-        fs = factor(N)
-        primes = sorted(set(fs))
-        bad = [p for p in primes if p > 2 and negative_symbol(-d, p)]
-        if any(p > LIMIT_P for p in bad) or any(common_zero(F, H, T, U, V, p) for p in bad):
-            continue
-        return dict(H=H, T=T, k=k, U=U, V=V, d=d, kappa=kappa, E=E, G=G, N=N, primes=primes,
-                    exponent=max(fs.count(p) for p in primes), bad=bad, sign=sign, residues=plan)
+        if d in full:
+            plan = residue_plan(F, H, d)
+            if plan is not None:
+                return dict(base, residues=plan)
+        else:
+            partials.extend(dict(base, partial=p) for p in part.pop(d))
     return None
 
 
@@ -687,31 +838,75 @@ def candidates(top=40):
 
 
 def search(F, budget=None):
+    """The first single identity within the budget, or else the first pair of identities
+    whose residue classes modulo one prime power together cover every solution."""
     budget = BUDGET if budget is None else budget
     abc = parts(F)
     tab = table()
+    seen, pair = {}, None
     for tried, cand in enumerate(candidates()):
         if tried >= budget:
-            return None
+            break
         mask = allowed(norm(abc, cand), tab)
-        if mask and (plan := certificate(F, abc, cand, tab.members(mask))):
+        if not mask:
+            continue
+        new = None if pair else []
+        plan = certificate(F, abc, cand, tab.members(mask), new)
+        if plan:
             plan['tried'] = tried + 1
             return plan
-    return None
+        for b in new or []:
+            part = b['partial']
+            kept = seen.setdefault(part['l'], {})
+            every = (1 << part['n']) - 1
+            a = next((a for bits, a in kept.items() if bits | part['bits'] == every), None)
+            if a:
+                pair = _pair(F, a, b, tried + 1)
+                break
+            kept.setdefault(part['bits'], b)
+    return pair
+
+
+def _pair(F, a, b, tried):
+    """The pair at the smallest power of their prime at which the kept classes still cover
+    every solution."""
+    l, top = a['partial']['l'], a['partial']['m']
+    keeps = [set(c['partial']['good']) for c in (a, b)]
+    m = l ** max(a['partial']['c'], b['partial']['c'])
+    while True:
+        sides = [point_groups(F, c['H'], l, c['partial']['c'], m) for c in (a, b)]
+        if m >= top or all(g in keeps[0] or h in keeps[1] for (_, g), (_, h) in zip(*sides)):
+            break
+        m *= l
+
+    def branch(c, pts, keep):
+        rs = sorted({r for r, g in pts if g in keep})
+        groups = [list(g) for g in sorted({g for _, g in pts if g in keep})]
+        return dict({k: v for k, v in c.items() if k != 'partial'},
+                    residues=branch_plan(c['partial'], m, rs, groups))
+    return dict(cover=True, l=l, m=m, tried=tried, first=branch(a, sides[0], keeps[0]),
+                second=branch(b, sides[1], keeps[1]))
+
+
+def _ints(p):
+    return [_ints(c) if isinstance(c, list) else int(c) for c in p]
 
 
 def export(xv, yv, sigma, plan):
     """The plan in the engine's monomial strings, ready for JSON."""
+    if plan.get('cover'):
+        return dict(plan, x=xv, y=yv, first=export(xv, yv, sigma, plan['first']),
+                    second=export(xv, yv, sigma, plan['second']))
+
     def eng(p, s=1):
         out = {}
         for (i, j), c in p.items():
             term = ''.join(sorted(xv * i + yv * j))
             out[term] = out.get(term, 0) + s * int(c)
         return {t: c for t, c in out.items() if c}
-    ints = lambda p: [int(c) for c in p]
-    sign = plan['sign'] and {k: (ints(v) if isinstance(v, list) else v) for k, v in plan['sign'].items()}
+    sign = plan['sign'] and {k: (_ints(v) if isinstance(v, list) else v) for k, v in plan['sign'].items()}
     return dict(plan, x=xv, y=yv, H=eng(plan['H']), T=eng(plan['T']), k=eng(plan['k'], sigma),
-                U=ints(plan['U']), V=ints(plan['V']), E=ints(plan['E']), G=ints(plan['G']), sign=sign)
+                U=_ints(plan['U']), V=_ints(plan['V']), E=_ints(plan['E']), G=_ints(plan['G']), sign=sign)
 
 
 def discover(trees):
@@ -734,6 +929,32 @@ def lst(xs):
 
 
 def emit(poly, variables, plan):
+    prop = f'∀ {" ".join(variables)} : ℤ, {exhaustive.equation(poly)} → False'
+    head = f'intro {" ".join(variables)} eq'
+    if not plan.get('cover'):
+        return prop, '\n'.join([head] + _single(poly, plan))
+    # A pair: modulo m every solution has the residue of the first H that its plan settles
+    # or the residue of the second H that the second plan settles.
+    xv, yv, l, m = plan['x'], plan['y'], plan['l'], plan['m']
+    order = xv + yv
+    expr = lambda p: dilation.expression(p, order, {v: v for v in order}) if p else '(0:ℤ)'
+    form = lambda p: dilation.expression(p, order) if p else '(.lit 0)'
+    L, kept = [head], []
+    for name in ('first', 'second'):
+        sub = plan[name]
+        rs = next(loc['rs'] for loc in sub['residues']['locs'] if loc['l'] == l)
+        kept.append(lst(rs))
+        L += [f'have {name} : {expr(sub["H"])} % {m} ∈ {kept[-1]} → False := by', f'  intro mem{l}']
+        L += ['  ' + line for line in _single(poly, sub)]
+    L += [f'exact ({NS}.restrict_or {m} {form(poly)} {form(plan["first"]["H"])} {form(plan["second"]["H"])}',
+          f'  {kept[0]} {kept[1]} [{xv}, {yv}] (by decide)',
+          '  (by simp only [List.length_cons, List.length_nil]; decide +kernel) eq).elim first second']
+    return prop, '\n'.join(L)
+
+
+def _single(poly, plan):
+    """The proof from one identity after the variables and the equation are introduced.
+    When the residue plan names a given prime, its membership is already in scope."""
     xv, yv = plan['x'], plan['y']
     order = xv + yv
     expr = lambda p: dilation.expression(p, order, {v: v for v in order}) if p else '(0:ℤ)'
@@ -744,9 +965,7 @@ def emit(poly, variables, plan):
     H, T, U, V = expr(plan['H']), expr(plan['T']), expr(uni(plan['U'])), expr(uni(plan['V']))
     fP, fH, fT, fU, fV = form(poly), form(plan['H']), form(plan['T']), form(uni(plan['U'])), form(uni(plan['V']))
     k = jump.expr(plan['k']) if plan['k'] else '0'
-    prop = f'∀ {" ".join(variables)} : ℤ, {exhaustive.equation(poly)} → False'
-    L = [f'intro {" ".join(variables)} eq',
-         f'have iden : {H} * {T} = {U} ^ 2 + ({d}) * {V} ^ 2 := by',
+    L = [f'have iden : {H} * {T} = {U} ^ 2 + ({d}) * {V} ^ 2 := by',
          f'  linear_combination ({k}) * eq',
          f'have bez : ({N} : ℤ) = {expr(uni(plan["E"]))} * {U} + {expr(uni(plan["G"]))} * {V} := by ring',
          f'have last : ∀ p : ℕ, p.Prime → jacobiSym (-({d})) p = -1 → (p : ℤ) ∣ {H} →',
@@ -755,8 +974,9 @@ def emit(poly, variables, plan):
          f'  have hN : (p : ℤ) ∣ {N} := by',
          '    rw [bez]; exact dvd_add (dvd_mul_of_dvd_right hU _) (dvd_mul_of_dvd_right hV _)',
          f'  have hl := {NS}.bounded hp hN {lst(plan["primes"])} {plan["exponent"]} (by norm_num) (by norm_num)',
-         f'  {MEM} at hl',
-         '  rcases hl with ' + ' | '.join('rfl' for _ in plan['primes'])]
+         f'  {MEM} at hl' if plan['primes'] else '  simp only [List.not_mem_nil] at hl']
+    if plan['primes']:
+        L.append('  rcases hl with ' + ' | '.join('rfl' for _ in plan['primes']))
     for p in plan['primes']:
         if p in plan['bad']:
             L += [f'  · exact {NS}.exclude {p} {fP} {lst([fU, fV])} {lst([fH, fT])} {xv} {yv}',
@@ -766,21 +986,27 @@ def emit(poly, variables, plan):
     res = plan['residues']
     for loc in res['locs']:
         l, m = loc['l'], loc['m']
-        L += [f'have mem{l} : {H} % {m} ∈ {lst(loc["rs"])} := {NS}.restrict {m}',
-              f'  {fP} {fH} {lst(loc["rs"])} [{xv}, {yv}] (by decide)',
-              '  (by simp only [List.length_cons, List.length_nil]; decide +kernel) eq',
-              f'{MEM} at mem{l}']
+        if l != res.get('given'):
+            L += [f'have mem{l} : {H} % {m} ∈ {lst(loc["rs"])} := {NS}.restrict {m}',
+                  f'  {fP} {fH} {lst(loc["rs"])} [{xv}, {yv}] (by decide)',
+                  '  (by simp only [List.length_cons, List.length_nil]; decide +kernel) eq']
+        L.append(f'{MEM} at mem{l}')
     if d > 0:
-        L += _sign(plan, H, T, xv, yv, text)
+        L += _sign(plan, H, T, xv, yv, text, fP)
     for loc in res['locs']:
         l, c = loc['l'], loc['c']
         alts = ' ∨ '.join(f'{H} % {l ** (v + c)} = {l ** v * u}' for v, u in loc['groups'])
         L.append(f'have grp{l} : {alts} := by omega')
-    L += _cases(plan)
-    return prop, '\n'.join(L)
+    return L + _cases(plan)
 
 
-def _sign(plan, H, T, xv, yv, text):
+def _series(cs, t='u'):
+    terms = [f'({c})' if i == 0 else f'({c})*{t}' if i == 1 else f'({c})*{t}^{i}'
+             for i, c in enumerate(cs) if c]
+    return '(' + (' + '.join(terms) or '0') + ')'
+
+
+def _sign(plan, H, T, xv, yv, text, fP):
     s = plan['sign']
     positive = f'({NS}.norm_pos (by norm_num) (by norm_num) bez)'
     if s['kind'] == 'quadratic':
@@ -789,7 +1015,25 @@ def _sign(plan, H, T, xv, yv, text):
             hints.append(f'sq_nonneg (2*{s["D"][2]}*{xv} + ({s["D"][1]}))')
         return [f'have nonneg : 0 ≤ {H} := by nlinarith [{", ".join(hints)}]',
                 f'have pos : 0 < {H} := {NS}.left_pos iden {positive} nonneg']
-    out, hints = [], [f'sq_nonneg (2*{s["alpha"] ** 2}*{yv} + ({text(s["t1"])}))']
+    square = f'sq_nonneg (2*{s["alpha"] ** 2}*{yv} + ({text(s["t1"])}))'
+    if s['kind'] == 'fibres':
+        # G >= 0 beyond each cut, by its nonnegative coefficients in the distance u from
+        # the cut; no integer point lies over the x between the cuts.
+        alts = [f'{xv} ≤ {s["left"]}', f'{s["right"]} ≤ {xv}'] + [f'{xv} = {x0}' for x0, _ in s['fibres']]
+        out = [f'have hT : 0 ≤ {T} := by',
+               f'  rcases (show {" ∨ ".join(alts)} by omega) with ' + ' | '.join('h' for _ in alts)]
+        for cut, op, cs, gap in ((s['left'], '-', s['below'], f'({s["left"]}) - {xv}'),
+                                 (s['right'], '+', s['above'], f'{xv} - ({s["right"]})')):
+            out += [f'  · have hG : 0 ≤ {text(s["G"])} := by',
+                    f'      obtain ⟨u, hu, rfl⟩ : ∃ u : ℤ, 0 ≤ u ∧ {xv} = ({cut}) {op} u :=',
+                    f'        ⟨{gap}, by omega, by omega⟩',
+                    f'      have e : 0 ≤ {_series(cs)} := by positivity',
+                    '      exact e.trans_eq (by ring)',
+                    f'    nlinarith [{square}, hG]']
+        for x0, p in s['fibres']:
+            out.append(f'  · exact ({NS}.off_fibre {p} {fP} ({x0}) {xv} {yv} (by decide) (by decide +kernel) h eq).elim')
+        return out + [f'have pos : 0 < {H} := {NS}.right_pos iden {positive} hT']
+    out, hints = [], [square]
     G = s['G']
     if G:
         if len(G) == 1:
