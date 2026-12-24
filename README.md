@@ -17,7 +17,7 @@ You can check every result without trusting the search. Lean compiles each proof
 
 Lean's [`grind` tactic](https://lean-lang.org/doc/reference/latest/The--grind--tactic/) is the natural first step for one goal in an editor, and hammers suit goals that follow from the library by first-order reasoning. Adynatos is for claims whose missing step is a number-theoretic idea, when the proof must convince someone who will not rerun your search.
 
-**What it leaves out.** Adynatos does not look for counterexamples. **`UNKNOWN` means only that no proof was found within the limits.** The claim could be true or false. The [benchmarks](benchmarks/README.md) report what the search settles and what it leaves open, with false controls that must stay unproved.
+**What it leaves out.** Adynatos does not look for counterexamples. **`UNKNOWN` means only that no proof was found within the limits.** The claim could be true or false. The [benchmarks](benchmarks/README.md) report what the search settles and what it leaves open, with false controls that must stay unproved. On [a held-out test](benchmarks/README.md#held-out-test-on-thirty-open-curves) of 30 curves that were open until 2026, it proved none, and neither did `grind` or `aesop`.
 
 ## Demonstration
 

@@ -290,3 +290,9 @@ The size $H$ sums $|c|2^d$ over monomials of coefficient $c$ and total degree $d
 ### Reproduce the transfer run
 
 Use the [same commands](#one-hundred-impossibility-problems) with `cases=benchmarks/transfer100.json` and add `--transfer` to the `benchmarks.impossible100` command. For the historical comparison, pass the same file by absolute path in both checkouts. An all-`UNKNOWN` result has no proofs to replay.
+
+## Held-out test on thirty open curves
+
+Adynatos-research holds [a test frozen before its one run](https://github.com/Porismo/Adynatos-research/blob/main/heldout/open34/README.md). Its claims are the 30 equations in two variables of size at most 34 that were open until 2026, when Bogdan Grechuk and Eugene Go [proved](https://arxiv.org/abs/2610.18916) that none of them has an integer solution. None of them guided development.
+
+At `64bae31`, with its defaults of three rounds and no supplied facts, Adynatos proved none of the 30 equations and none of their 30 controls. `grind`, `grind +suggestions` and `aesop` proved none either. The paper's proofs use quadratic identities for 25 of the equations and cubic reciprocity for the other 5. [The results](https://github.com/Porismo/Adynatos-research/blob/main/heldout/open34/README.md#results) give every equation's outcome, the timings and the outputs of the run.

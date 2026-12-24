@@ -20,6 +20,7 @@ What changed, newest first. Dates are those of the merge.
 - Theorem search finds the Lean prerequisites of its two norm laws in `lean/`, so it no longer imports research code.
 - `recheck.py` and `catalogue.py --replay` now need the folder to check. Their defaults pointed at evidence that moved.
 - `pip install git+https://github.com/Porismo/Adynatos.git` installs the `adynatos` command, which runs the engine from any Lake package that requires Adynatos. See [Run the engine from your own package](docs/reference.md#run-the-engine-from-your-own-package).
+- The [benchmarks](benchmarks/README.md#held-out-test-on-thirty-open-curves) report a held-out test on 30 curves that were open until 2026, frozen before its one run. Adynatos proved none of them, and neither did `grind` or `aesop`.
 
 ### 2026-12-22
 

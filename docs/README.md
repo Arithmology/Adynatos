@@ -12,6 +12,7 @@ Everything about Adynatos beyond the [README](../README.md), one page per purpos
 ## Results
 
 - [Benchmarks](../benchmarks/README.md): what the search settles and what it leaves open, including one hundred solved problems.
+- [Held-out test](https://github.com/Porismo/Adynatos-research/blob/main/heldout/open34/README.md): 30 curves that were open until 2026, frozen before one run that proved none of them.
 
 ## Research
 
