@@ -1,5 +1,5 @@
 import Tangent
-import Residues
+import AdynatosResidues
 
 namespace Adynatos.Tangent
 open Adynatos.Residues (memResidues residues)

@@ -100,8 +100,8 @@ def build(out):
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         src = Path(tmp)
         msg = ''
-        for mod in ('Catalogue','Inventory'):
-            shutil.copyfile(ROOT/(mod+'.lean'), src/(mod+'.lean'))
+        for mod in ('AdynatosCatalogue','Inventory'):
+            shutil.copyfile(ROOT/'lean'/(mod+'.lean'), src/(mod+'.lean'))
             msg += checked_cmd([tool('lean', env), '-j2', '-s131072', '-o', mod+'.olean',
                                 mod+'.lean'], src, env, stdout=subprocess.PIPE)
         (src/'lean.log').write_text(msg)

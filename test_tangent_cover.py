@@ -58,7 +58,7 @@ class CoverTests(unittest.TestCase):
 
 
 ENV = tool_env()
-LIBS = {m:ROOT/(m+'.lean') for m in ['Catalogue','Residues']}
+LIBS = {m:ROOT/'lean'/(m+'.lean') for m in ['AdynatosCatalogue','AdynatosResidues']}
 LIBS.update({m:ROOT/'lean'/(m+'.lean') for m in ['Jump','Tangent','TangentCover']})
 
 

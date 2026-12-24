@@ -11,7 +11,7 @@ import tangent
 
 
 def submit(ks, out):
-    libs = {'Catalogue':ROOT/'Catalogue.lean', 'Jump':ROOT/'lean/Jump.lean',
+    libs = {'AdynatosCatalogue':ROOT/'lean/AdynatosCatalogue.lean', 'Jump':ROOT/'lean/Jump.lean',
             'Tangent':ROOT/'lean/Tangent.lean'}
     inputs, claims, goals = {}, {}, {}
     weights = (1,1,1)

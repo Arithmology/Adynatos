@@ -49,9 +49,9 @@ Replay uses the pinned toolchain. It compiles the original declarations again, e
 
 Adynatos converts each implication into a way to refute inconsistent hypotheses. If a theorem proves B from A, then evidence for A and a denial of B give a contradiction. An equivalence supplies both directions. All original hypotheses, parameters and typeclass requirements stay in the proof.
 
-[`theorems.py`](../theorems.py) accepts a nonempty JSON object. Each key must start with an ASCII letter and contain only ASCII letters, digits or underscores. Each value is trusted Lean source using the imports in [Catalogue.lean](../Catalogue.lean). See [theorem_cases.json](../theorem_cases.json) for examples involving natural numbers, integers, sets and functions.
+[`theorems.py`](../theorems.py) accepts a nonempty JSON object. Each key must start with an ASCII letter and contain only ASCII letters, digits or underscores. Each value is trusted Lean source using the imports in [Catalogue.lean](../lean/AdynatosCatalogue.lean). See [theorem_cases.json](../theorem_cases.json) for examples involving natural numbers, integers, sets and functions.
 
-With no arguments, `theorems.py` reads `theorem_cases.json`, allows three rounds and writes to `theorem_run`. Choose a fresh directory for each run. [`Probe.lean`](../Probe.lean) tries increasing round limits from one to `--depth`. It enables cooperation on the final attempt, so the recorded depth is the first successful attempt under this schedule. It does not measure the shortest possible proof.
+With no arguments, `theorems.py` reads `theorem_cases.json`, allows three rounds and writes to `theorem_run`. Choose a fresh directory for each run. [`Probe.lean`](../lean/Probe.lean) tries increasing round limits from one to `--depth`. It enables cooperation on the final attempt, so the recorded depth is the first successful attempt under this schedule. It does not measure the shortest possible proof.
 
 | Output | Contents |
 |---|---|
@@ -65,26 +65,34 @@ The exporter first tries ordinary Lean proof terms. If the printed expressions d
 
 ## Use the tactic in Lean
 
-The tactic introduces the hypotheses and searches for a contradiction. This example builds the modules in an isolated directory and proves that a prime natural number exceeds its integer square root.
+The tactic introduces the hypotheses and searches for a contradiction. To call it from your own Lake package, require Adynatos in its `lakefile.toml`:
+
+```toml
+[[require]]
+name = "adynatos"
+git = "https://github.com/Porismo/Adynatos.git"
+rev = "main"
+```
+
+Your package must use Lean 4.37.0, the version in [`lean-toolchain`](../lean-toolchain), and it takes mathlib at the commit Adynatos pins. Name a commit as `rev` for a build you can repeat. Then fetch mathlib's compiled files and build:
 
 ```sh
-scratch=$(mktemp -d)
-cp Catalogue.lean Residues.lean Forward.lean AdynatosRules.lean "$scratch/"
-cat > "$scratch/Example.lean" <<'LEAN'
-import AdynatosRules
+lake update adynatos
+lake exe cache get
+lake build
+```
+
+Import `Adynatos` in any file of your package. This example proves that a prime natural number exceeds its integer square root:
+
+```lean
+import Adynatos
+
 set_option maxHeartbeats 0 in
 example (n : ℕ) (h : n.Prime) (denied : ¬ n.sqrt < n) : False := by
   adynatos 2
-LEAN
-lake env sh -ec '
-  cd "$1"
-  export LEAN_PATH=".:$LEAN_PATH"
-  for mod in Catalogue Residues Forward AdynatosRules; do
-    lean -o "$mod.olean" "$mod.lean"
-  done
-  lean Example.lean
-' sh "$scratch"
 ```
+
+Lean reports `Adynatos used [Nat.Prime.one_lt, Nat.sqrt_lt_self]`. In this repository, `lake build` builds the same library from [`lean/Adynatos.lean`](../lean/Adynatos.lean).
 
 The tactic searches for a contradiction in the local hypotheses. It unifies typed expressions, fills other premises from available facts, checks closed decidable side conditions and feeds consequences into later rounds. It tries general patterns against the initial goal and limits further expansion to premises with a fixed head. Each round permits up to 1,800 targeted attempts, 12 candidate goals per match and 64 new facts. Each forward step tries up to 100 supported matches per fact. Rounds count successive layers, so a proof can use several independent results from the same layer. The engine is incomplete. Its rules contain no reference to the pilot problems or their answers.
 
@@ -316,7 +324,7 @@ If a premise is still missing, the next forward search favors rules whose conclu
 
 For integer equalities, the engine looks for a modulus from 2 through 16 for which the sides have disjoint possible residues. It handles addition, subtraction, multiplication, negation and powers with literal exponents through 32. It treats unsupported terms and subexpressions beyond depth 16 as arbitrary integers.
 
-The first pass lets occurrences vary independently. If it finds no contradiction and a term repeats, a second pass assigns the same residue to identical terms on both sides. For example, `x^2 + x = 1` fails for both values of `x` modulo 2. The search skips moduli requiring more than 256 joint assignments. The [Lean checker](../Residues.lean) verifies that every possible assignment is covered. These checks also apply to derived equalities.
+The first pass lets occurrences vary independently. If it finds no contradiction and a term repeats, a second pass assigns the same residue to identical terms on both sides. For example, `x^2 + x = 1` fails for both values of `x` modulo 2. The search skips moduli requiring more than 256 joint assignments. The [Lean checker](../lean/AdynatosResidues.lean) verifies that every possible assignment is covered. These checks also apply to derived equalities.
 
 The [live tests](../test_discovery.py) run both checkers when the toolchain is installed. They cover the earlier missed cases, set images, composite expressions, false claims and an invalid certificate.
 

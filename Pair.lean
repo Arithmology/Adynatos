@@ -1,4 +1,4 @@
-import Adynatos
+import SquareCube
 namespace Adynatos
 
 theorem pairReduction {a b : ℕ} {k d σ : ℤ}

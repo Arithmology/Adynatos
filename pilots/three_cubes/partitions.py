@@ -36,7 +36,7 @@ def gap_claim(k,trial,witness=None):
 
 
 def submit(ks,out,control=282):
-    libs = {m:ROOT/(m+'.lean') for m in ['Catalogue','Residues']}
+    libs = {m:ROOT/'lean'/(m+'.lean') for m in ['AdynatosCatalogue','AdynatosResidues']}
     libs.update({m:ROOT/'lean'/(m+'.lean') for m in
                  ['Jump','Quotient','Exhaustive','Tangent','TangentCover','Patterns']})
     inputs,claims,goals = {},{},{}

@@ -15,6 +15,7 @@ What changed, newest first. Dates are those of the merge.
 - Replay now refuses modules that use `sorry` or native evaluation. The previous check looked for text that Lean 4.37 never prints, so it could not fire.
 - The install command fetches three more mathlib modules that the catalogue imports.
 - Every pull request now runs the tests and replays every committed proof in [continuous integration](.github/workflows/ci.yml).
+- Other Lake packages can now require Adynatos and `import Adynatos` to use [the tactic](docs/reference.md#use-the-tactic-in-lean). Its Lean modules moved into `lean/`, and the module once named `Adynatos` is now `SquareCube`.
 
 ### 2026-12-22
 

@@ -49,7 +49,7 @@ def submit(ks,out):
     for k in ks:
         inputs[str(k)],claims[str(k)] = generate(k)
         goals[str(k)] = dict(status='UNKNOWN',remaining='projections admit non-solutions')
-    libs = {m:ROOT/(m+'.lean') for m in ['Catalogue','Residues']}
+    libs = {m:ROOT/'lean'/(m+'.lean') for m in ['AdynatosCatalogue','AdynatosResidues']}
     libs.update({m:ROOT/'lean'/(m+'.lean') for m in ['Jump','Dilation','Projection']})
     libs['ProjectionTrial'] = HERE/'ProjectionTrial.lean'
     return certify(inputs,out,libs,claims,goals)

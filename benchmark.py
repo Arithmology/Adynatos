@@ -12,7 +12,7 @@ from leanpipe import require, tool, write_json
 def baseline(cases, tactic):
     """Run anonymous examples without importing other provers' proofs."""
     env = tool_env()
-    lines = [s for s in (ROOT/'Catalogue.lean').read_text().splitlines()
+    lines = [s for s in (ROOT/'lean/AdynatosCatalogue.lean').read_text().splitlines()
              if s.startswith('import ')]
     lines += ['set_option autoImplicit false', 'set_option maxHeartbeats 1000000',
               'set_option maxRecDepth 8192']

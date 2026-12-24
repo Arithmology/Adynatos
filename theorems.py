@@ -36,10 +36,10 @@ import power_cover
 import power_transport
 import split_norm
 import pure_order
-from recheck import recheck
-from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
+from recheck import recheck, source_order
+from leanpipe import checked_cmd, tool, tool_env, write_json, publish, replay, require
 
-MODULES = ['Catalogue','Residues','Forward','AdynatosRules','Probe']
+MODULES = ['AdynatosCatalogue','AdynatosResidues','AdynatosForward','AdynatosRules','Probe']
 OPTIONS = 'set_option maxHeartbeats 0\nset_option maxRecDepth 8192\n'
 
 
@@ -52,7 +52,8 @@ def import_facts(folder, src, compile_one):
     names = audit['roots']
     require(all(re.fullmatch(r'Certified\.result[0-9]+', n) for n in names),
             'expected a structured engine export')
-    for mod in [*LIB, *audit['modules'], 'Claims']:
+    # The folder's own modules, so an export made with an older module list still loads.
+    for mod in source_order(folder):
         require(re.fullmatch('[A-Za-z][A-Za-z0-9_]*',mod), 'invalid module name')
         dest = 'Facts' if mod=='Claims' else mod
         file = src/(dest+'.lean')
@@ -254,7 +255,7 @@ def using(seed, facts):
 
 
 def math_imports():
-    return ''.join(line+'\n' for line in (ROOT/'Catalogue.lean').read_text().splitlines()
+    return ''.join(line+'\n' for line in (ROOT/'lean/AdynatosCatalogue.lean').read_text().splitlines()
                    if line.startswith('import Mathlib.'))
 
 
@@ -267,7 +268,7 @@ def claims_text(rows, tactic=False, facts=()):
     has_residues = needs_steps and any(r.get('seed',{}).get('method') in ('dilation','exhaustive','quadratic_divisor','norm_factor')
                        for r in rows.values())
     if not tactic and not has_residues and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
-        checker = (ROOT/'Residues.lean').read_text()
+        checker = (ROOT/'lean/AdynatosResidues.lean').read_text()
         imports = ''.join(line for line in imports.splitlines(True) if line not in checker) + checker
     steps = 'import Steps\n' if needs_steps else ''
     shared = 'import Facts\n' if facts else ''
@@ -301,7 +302,7 @@ def search(cases, depth, out, facts_dir=None, *, targets=None, declarations=None
                                src,env,stdout=subprocess.PIPE)
         log = ''
         for mod in MODULES:
-            shutil.copyfile(ROOT/(mod+'.lean'), src/(mod+'.lean'))
+            shutil.copyfile(ROOT/'lean'/(mod+'.lean'), src/(mod+'.lean'))
             log += compile_one(mod)
         facts = import_facts(facts_dir,src,compile_one)
         imports = 'import Probe\n' + ('import Facts\n' if facts else '')

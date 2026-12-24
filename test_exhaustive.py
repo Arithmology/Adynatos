@@ -175,7 +175,7 @@ class CaseProofs(unittest.TestCase):
 
     def test_deleted_case(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for mod in ['Catalogue','Residues','lean/Jump','lean/Quotient','lean/Exhaustive',
+            for mod in ['lean/AdynatosCatalogue','lean/AdynatosResidues','lean/Jump','lean/Quotient','lean/Exhaustive',
                         'lean/Tangent','lean/TangentCover','lean/Patterns']:
                 src = ROOT/(mod+'.lean')
                 shutil.copy(src,tmp)

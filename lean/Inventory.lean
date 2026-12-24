@@ -1,4 +1,4 @@
-import Catalogue
+import AdynatosCatalogue
 open Lean Meta Elab Command Adynatos
 set_option maxHeartbeats 0
 set_option maxRecDepth 8192

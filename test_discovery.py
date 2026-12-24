@@ -73,7 +73,7 @@ class DiscoveryTests(unittest.TestCase):
                            cwd=tmp,env=ENV,check=True,stdout=subprocess.PIPE)
 
     def assert_rejected(self, example):
-        source = (ROOT/'Residues.lean').read_text() + '\nopen Adynatos.Residues\n' + example
+        source = (ROOT/'lean/AdynatosResidues.lean').read_text() + '\nopen Adynatos.Residues\n' + example
         # A local lean/ directory can shadow Lean/ on case-insensitive filesystems.
         with tempfile.TemporaryDirectory() as tmp:
             proc = subprocess.run(['lean','--stdin'], input=source, cwd=tmp, env=ENV,

@@ -73,7 +73,7 @@ def submit(batch,out):
     kinds = {row['plan']['rule']['kind'] for row in inputs.values()
              if len(row['equations'])>1 and row['plan']}
     if 'quotient' in kinds:
-        libs.update(Catalogue=ROOT/'Catalogue.lean',Jump=ROOT/'lean/Jump.lean',
+        libs.update(AdynatosCatalogue=ROOT/'lean/AdynatosCatalogue.lean',Jump=ROOT/'lean/Jump.lean',
                     Quotient=ROOT/'lean/Quotient.lean')
     if 'integrality' in kinds:
         libs['Integrality'] = ROOT/'lean/Integrality.lean'
