@@ -87,9 +87,10 @@ lake env python3 -BS theorems.py --cases theorem_cases.json --depth 3 --out "$ru
 
 ```sh
 lake env python3 -BS recheck.py "$run/batch"
+lake env python3 -BS recheck.py --rebuild "$run/batch"
 ```
 
-Nanoda checks the saved export again without Lean and without repeating the search.
+Nanoda checks the saved export again without Lean and without repeating the search. `--rebuild` also recompiles the saved Lean sources. They must reproduce the export byte for byte, and Lean must prove each statement in `audit.json` from its root theorem.
 
 ## Choose a kind of search
 

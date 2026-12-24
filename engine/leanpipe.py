@@ -64,6 +64,26 @@ def printed_root(output,name):
     return re.search(r'^theorem '+re.escape(name)+r'(?=\s*[:({\[])',output,re.M) is not None
 
 
+def untrusted(source,log):
+    """Return the first sign of sorry or native evaluation in a compiled module, or None."""
+    # Lean warns about sorry (in backticks now, in single quotes before) but says
+    # nothing about native evaluation, which is read from the code instead.
+    found=re.search(r"declaration uses [`']sorry[`']|\bsorryAx\b",log)
+    if found is None:
+        code=re.sub(r'--[^\n]*','',re.sub(r'/-.*?-/','',source,flags=re.S))
+        found=re.search(r'\bnative_decide\b|\bdecide\s*\+native\b|\bLean\.ofReduce(?:Bool|Nat)\b',code)
+    return found and found[0]
+
+
+def compile_module(src,module,env,lean):
+    """Compile one module as the pipeline does and refuse sorry or native evaluation."""
+    args=[lean,'-j','2','-s','131072','-o',module+'.olean',module+'.lean']
+    msg=checked_cmd(args,src,env,stdout=subprocess.PIPE)
+    found=untrusted((Path(src)/(module+'.lean')).read_text(),msg)
+    require(found is None,f'untrusted Lean dependency in {module}: {found}')
+    return msg
+
+
 def replay(src,modules,names,nanoda=True,threads=2,libraries=LIB,*,prefix=()):
     """Compile from text and export optional target definitions before the proof roots."""
     env=tool_env()
@@ -74,9 +94,7 @@ def replay(src,modules,names,nanoda=True,threads=2,libraries=LIB,*,prefix=()):
     version=checked_cmd([lean,'--version'],ROOT,env,stdout=subprocess.PIPE).strip()
     out=[version]
     def compile_one(module):
-        args=[lean,'-j','2','-s','131072','-o',module+'.olean',module+'.lean']
-        msg=checked_cmd(args,src,env,stdout=subprocess.PIPE)
-        require('sorryAx' not in msg and 'native_decide' not in msg,'untrusted Lean dependency')
+        msg=compile_module(src,module,env,lean)
         print('Lean checked',module,flush=True)
         return module+'\n'+msg
     for m in libraries:

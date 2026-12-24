@@ -79,6 +79,7 @@ The first command takes a minute or two and reports `"problem": "PROVED"`. The p
 | See the exact Lean statement before searching | `manifest.py compile_manifest FILE` |
 | Search a batch of Lean propositions | `theorems.py --cases FILE --depth 3 --out DIR` |
 | Check a saved proof again without searching | `recheck.py DIR` |
+| Rebuild a saved proof from its sources and check its statements | `recheck.py --rebuild DIR` |
 | Call the search from a Lean proof | [`by adynatos`](docs/reference.md#use-the-tactic-in-lean) |
 
 Run each script with `lake env python3 -BS` from the repository root.
