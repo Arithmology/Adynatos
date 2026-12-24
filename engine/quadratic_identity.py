@@ -651,13 +651,6 @@ def allowed(r, tab):
     return mask
 
 
-def _easy(q, B, C):
-    """disc(H) = B^2 - 4qC a constant times a square: every prime of H off g splits."""
-    (b0, b1), (c0, c1, c2) = B, C
-    d2, d1, d0 = b1 * b1 - 4 * q * c2, 2 * b1 * b0 - 4 * q * c1, b0 * b0 - 4 * q * c0
-    return d1 * d1 == 4 * d2 * d0
-
-
 def _signed(n):
     return (n, -n) if n else (0,)
 
@@ -687,7 +680,7 @@ def candidates(top=40):
                             a1 = 4 * q * c1 - 2 * b1 * b0
                             for c0 in _signed(r0 - abs(c1)):
                                 a0 = 4 * q * c0 - b0 * b0
-                                if a0 < 0 or a1 * a1 > 4 * a2 * a0 or _easy(q, (b0, b1), (c0, c1, c2)):
+                                if a0 < 0 or a1 * a1 > 4 * a2 * a0:
                                     continue
                                 if gcd(gcd(gcd(gcd(gcd(q, b0), b1), c2), c1), c0) == 1:
                                     yield q, trim([b0, b1]), trim([c0, c1, c2])
