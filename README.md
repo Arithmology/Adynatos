@@ -69,6 +69,12 @@ lake exe cache get Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq \
   Mathlib.NumberTheory.Padics.Hensel
 ```
 
+To run the engine from your own Lake package instead, require Adynatos as for [the tactic](docs/reference.md#use-the-tactic-in-lean) and install the `adynatos` command:
+
+```sh
+pip install git+https://github.com/Porismo/Adynatos.git
+```
+
 ## Quickstart
 
 Prove the claim above, then replay the saved proof. `--out` needs a new or empty directory. **Use only trusted input**, because Lean runs what it is given.
@@ -91,7 +97,7 @@ The first command takes a minute or two and reports `"problem": "PROVED"`. The p
 | Rebuild a saved proof from its sources and check its statements | `recheck.py --rebuild DIR` |
 | Call the search from a Lean proof | [`by adynatos`](docs/reference.md#use-the-tactic-in-lean) |
 
-Run each script with `lake env python3 -BS` from the repository root.
+Run each script with `lake env python3 -BS` from the repository root. With the package installed, `lake env adynatos manifest FILE --out DIR` runs the same script from your own Lake package, and likewise for the others. See [the reference](docs/reference.md#run-the-engine-from-your-own-package).
 
 **Full documentation:** [Guide](docs/guide.md) · [Reference](docs/reference.md) · [All pages](docs/README.md)
 

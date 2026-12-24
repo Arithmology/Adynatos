@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "adynatos"
+dynamic = ["version"]
+description = "Finds proofs that a claim is impossible and certifies them in Lean and Nanoda."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mikko Kotila" }]
+keywords = ["lean", "mathlib", "theorem proving", "number theory", "proof certificates"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.scripts]
+adynatos = "adynatos.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Porismo/Adynatos"
+Documentation = "https://github.com/Porismo/Adynatos/blob/main/docs/README.md"
+Changelog = "https://github.com/Porismo/Adynatos/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "adynatos/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["adynatos"]
+
+# The engine runs from a copy inside the package, laid out as in a checkout.
+[tool.hatch.build.targets.wheel.force-include]
+"engine" = "adynatos/_engine/engine"
+"lean" = "adynatos/_engine/lean"
+"lean-toolchain" = "adynatos/_engine/lean-toolchain"
+"theorem_cases.json" = "adynatos/_engine/theorem_cases.json"
+"benchmarks/holdout.json" = "adynatos/_engine/benchmarks/holdout.json"
+"benchmark.py" = "adynatos/_engine/benchmark.py"
+"catalogue.py" = "adynatos/_engine/catalogue.py"
+"declaration.py" = "adynatos/_engine/declaration.py"
+"manifest.py" = "adynatos/_engine/manifest.py"
+"norm_laws.py" = "adynatos/_engine/norm_laws.py"
+"recheck.py" = "adynatos/_engine/recheck.py"
+"reduce_claims.py" = "adynatos/_engine/reduce_claims.py"
+"theorems.py" = "adynatos/_engine/theorems.py"
