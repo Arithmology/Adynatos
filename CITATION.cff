@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use Adynatos in your research, please cite this software."
+message: "If you use Adynatos in your research, please cite it."
 type: software
 title: Adynatos
 authors:
@@ -8,4 +8,4 @@ authors:
 version: "0.1.0"
 date-released: 2026-12-19
 license: MIT
-repository-code: "https://github.com/Arithmology/Adynatos"
+repository-code: "https://github.com/Porismo/Adynatos"

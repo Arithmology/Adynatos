@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "unknowns": {"x": "integer", "y": "integer", "n": "integer"},
+  "constraints": ["x^2+y^2=4*n+3"],
+  "goal": {"impossible": true}
+}

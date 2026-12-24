@@ -1,0 +1,40 @@
+# Adynatos changelog
+
+What changed, newest first. Dates are those of the merge.
+
+[README](README.md) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md)
+
+## Unreleased
+
+### 2026-12-24
+
+- The project now lives at [github.com/Porismo/Adynatos](https://github.com/Porismo/Adynatos). GitHub redirects the old address.
+- The README, the documentation and this changelog follow the structure shared by every Porismo project.
+- The install command fetches three more mathlib modules that the catalogue imports.
+
+### 2026-12-22
+
+- [Paired norm reductions](research/known_cubics/transfer.md) add three automatic exclusions using supplied field laws. The [one-place repair](research/known_cubics/arguments.md#a-direct-test-of-the-affine-claim-at-71) only tests the scope of an obstruction.
+
+- [Norm descent and power substitutions](research/known_cubics/arguments.md) give five additional certified exclusions on the frozen cubic benchmark. [Paired characters](research/known_cubics/README.md#what-the-remaining-cases-taught-us) also produce necessary prime conditions. A conditional result cannot close the parent claim.
+
+- [Polynomial reductions](research/reductions/README.md) add automatic discovery, checked open cases and recomposition. A separate theorem covers both signs of all seven modular relaxations.
+
+- [Exhaustive refutation](research/refutation/README.md) adds a common proof tree, a finite constraint interface and signed sum-product search. The [limit theorem](research/refutation/Limit.lean) checks why finite parameter windows and fixed residue projections together leave all seven cube targets open.
+
+### 2026-12-20
+
+- [Exhaustive arithmetic cases](benchmarks/README.md#exhaustive-arithmetic-cases) adds checked case discovery, intersection and reuse of exclusions. The [cube pilot](pilots/three_cubes/README.md#what-must-every-solution-satisfy) derives a coprime factorization for at least one pair in every solution.
+- [Eliminating tangent directions](pilots/three_cubes/README.md#which-tangent-moves-survive) uses exact division to derive a finite divisor test. It excludes all 49 tested normals on three levels and leaves the seven representation problems open.
+- [Descent with variable divisors](benchmarks/README.md#descent-with-variable-divisors) proved six of nine selected claims. The [tangent pilot](pilots/three_cubes/README.md#integral-tangent-moves) checks exact nonlinear moves and a necessary displacement condition.
+
+### 2026-12-19
+
+- [Forced substitutions](benchmarks/README.md#integral-descent-by-substitution) added integer descent for higher-degree equations. The [cubic pilot](pilots/three_cubes/README.md#global-descent) checks two limits of descent.
+- [Cooperative search](https://github.com/Porismo/Adynatos/pull/5) added checked quadratic descent, case splits and proof reuse.
+- [Equality propagation and premise ranking](https://github.com/Porismo/Adynatos/pull/4) added shared residue assignments and a [held-out comparison](docs/reference.md#compare-proof-coverage).
+- [Global cofactor bounds](https://github.com/Porismo/Adynatos/pull/3) strengthened a necessary condition in the three-cubes pilot. [The pilot results](pilots/three_cubes/README.md#global-cofactor-test) show what the new test rules out and where it falls short.
+- [Intermediate premises and modular contradictions](https://github.com/Porismo/Adynatos/pull/1) added backward search for missing premises and a Lean checker for disjoint integer residues.
+- [Initial import](https://github.com/Porismo/Adynatos/commit/d78a5e1f7a1572540343c5f673f85773e4c71a33) included the theorem engine, proof catalogue, structured arithmetic certificates and three-cubes pilot.
+
+[Full commit history](https://github.com/Porismo/Adynatos/commits/main/)
