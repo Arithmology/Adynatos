@@ -1,10 +1,10 @@
 # Can Adynatos refute locally soluble cubic equations?
 
-The [24 inputs](cases.json) were fixed before testing the engine at [e95620d](https://github.com/Arithmology/Adynatos/commit/e95620d509e30c35efcf2a3839ad6b28141824f7). Each claim concerns unrestricted signed integers, with nonzero hypotheses shown explicitly. A success requires a proof of the original claim checked by Lean and Nanoda. Only the original statements go to theorem search. The literature, local proofs and known witnesses are kept separate.
+The [24 inputs](cases.json) were fixed before testing the engine at [e95620d](https://github.com/Porismo/Adynatos/commit/e95620d509e30c35efcf2a3839ad6b28141824f7). Each claim concerns unrestricted signed integers, with nonzero hypotheses shown explicitly. A success requires a proof of the original claim checked by Lean and Nanoda. Only the original statements go to theorem search. The literature, local proofs and known witnesses are kept separate.
 
 ## Results
 
-At depth three, automatic search refuted **16 of 17 target claims**. All seven represented controls returned UNKNOWN. The [baseline](https://github.com/Arithmology/Adynatos/tree/a30b1a8/research/known_cubics) proved eight at depths three and six. Automatic search now closes eight of its nine misses. The table below reports only automatic search. See [the published proofs and what transfers](arguments.md).
+At depth three, automatic search refuted **16 of 17 target claims**. All seven represented controls returned UNKNOWN. The [baseline](https://github.com/Porismo/Adynatos/tree/a30b1a8/research/known_cubics) proved eight at depths three and six. Automatic search now closes eight of its nine misses. The table below reports only automatic search. See [the published proofs and what transfers](arguments.md).
 
 | Group | Proved | Route used by the final proof |
 |---|---:|---|

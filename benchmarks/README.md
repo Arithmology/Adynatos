@@ -177,9 +177,9 @@ Adynatos compiled all 100 declarations and proved **80**. The remaining **20** r
 
 The [signed root bound](#exhaustive-arithmetic-cases) added nine proofs from table 7.8 to the 19 previous results at `2ff9ba3`. The search excluded all 53 branches using intervals of radius one to three. These cases guided development. The seven homogeneous cubic proofs and twelve negative Pell proofs still pass.
 
-The [quadratic divisor search](../REFERENCE.md#cooperative-search) retained all 28 proofs from `1020e8d` and added 12 from table 7.3 and one from table 7.10. These cases also guided development. Including the Jacobi symbol proofs from mathlib increased the compressed proof export from 4.7 MiB to 37 MiB.
+The [quadratic divisor search](../docs/reference.md#cooperative-search) retained all 28 proofs from `1020e8d` and added 12 from table 7.3 and one from table 7.10. These cases also guided development. Including the Jacobi symbol proofs from mathlib increased the compressed proof export from 4.7 MiB to 37 MiB.
 
-The [norm factor search](../REFERENCE.md#cooperative-search) retained all 41 proofs from `d634389` and added four from table 7.10 and eleven from table 7.11. These cases guided development. Two of the new proofs choose a different factor depending on the parameter's residue. The compressed proof export is 38 MiB.
+The [norm factor search](../docs/reference.md#cooperative-search) retained all 41 proofs from `d634389` and added four from table 7.10 and eleven from table 7.11. These cases guided development. Two of the new proofs choose a different factor depending on the parameter's residue. The compressed proof export is 38 MiB.
 
 [Repeated Vieta descent](#exhaustive-arithmetic-cases) retained the 56 proofs from `c053e94` and closed all nine remaining cases in table 7.8. Those cases guided development. Lean checked 107 signed boundary cases across the nine proofs.
 
@@ -191,7 +191,7 @@ and 18 steps respectively. These cases guided development. A
 $5u^2+4=41v^2$ being impossible uses the generated lemma. Replacing 4
 with 9 admits $(u,v)=(20,7)$ and the search leaves the claim open.
 
-[Shifted divisors of sums of two squares](../REFERENCE.md#cooperative-search)
+[Shifted divisors of sums of two squares](../docs/reference.md#cooperative-search)
 retained all 69 proof plans from `1d928d2` and added two proofs from table
 7.3 and three from table 7.10. Three of the five need the residue six
 modulo eight. One uses both $1-x$ and $1+x$ to cover the possible signs.
@@ -201,11 +201,11 @@ check both arguments and nearby solvable equations.
 Stronger residue checks retained the 74 proof plans from `e18f3d1`.
 In table 6.1, [descent](#integral-descent-by-substitution) modulo nine
 forces all three coordinates to be multiples of three. In table 7.10,
-[odd quotients of shifted divisors](../REFERENCE.md#cooperative-search)
+[odd quotients of shifted divisors](../docs/reference.md#cooperative-search)
 close the last two cases. One combines residues modulo four and nine.
 The other uses residues modulo 64. These three cases guided development.
 
-The [cubic reduction](../REFERENCE.md#a-square-and-a-cube) retained all 77
+The [cubic reduction](../docs/reference.md#a-square-and-a-cube) retained all 77
 proof plans from `d08686c`. It closed $y^2+y=x^3-n$ for $n=3,4,5$ in
 table 7.3 by completing the square and excluding 13 possibilities across
 the three equations. These cases guided development. A [separate
@@ -269,9 +269,9 @@ The new thresholds range from 8 to 26. Of 909 signed branches, 24 need modulus 2
 
 The [cube descent](#descent-on-sums-of-cubes) retained all 23 proof plans from `8798f95` and closed the ten rational cube sums. This brings the second batch to **33 proved and 67 unknown**. Among the 57 additions with new sets of monomials, coverage rose from 3 to 13 examples and from 2 to 3 of the 28 distinct sets. All ten gains use the same set. The first batch remains at 80 proved. Lean, Nanoda and replay passed for both batches. Neither set of 100 matched controls received a proof.
 
-The [quadratic search with a parameter](../REFERENCE.md#quadratic-forms-with-a-parameter) retained all 33 plans from `b065d94` and added 19 proofs across 13 sets of monomials. The second batch reached **52 proved and 48 unknown**. Eighteen gains are catalogue additions. The other, `t711_r10c1`, also raised the first batch from 80 to 81. Of the 57 additions with new sets of monomials, coverage rose from 13 to 30 examples and from 3 to 13 of the 28 distinct sets. These cases guided development. Both batches passed Lean, Nanoda and replay. Neither set of 100 matched controls received a proof.
+The [quadratic search with a parameter](../docs/reference.md#quadratic-forms-with-a-parameter) retained all 33 plans from `b065d94` and added 19 proofs across 13 sets of monomials. The second batch reached **52 proved and 48 unknown**. Eighteen gains are catalogue additions. The other, `t711_r10c1`, also raised the first batch from 80 to 81. Of the 57 additions with new sets of monomials, coverage rose from 13 to 30 examples and from 3 to 13 of the 28 distinct sets. These cases guided development. Both batches passed Lean, Nanoda and replay. Neither set of 100 matched controls received a proof.
 
-The [divisor cover](../REFERENCE.md#combining-divisor-obstructions) retained all 52 plans from `4f28770` and proved seven more catalogue problems, bringing the second batch to **59 proved and 41 unknown**. Coverage of the 57 additions with new sets of monomials rose from 30 to 37 examples and from 13 to 19 of the 28 distinct sets. The first batch stayed at 81. Both batches passed Lean, Nanoda and replay. Neither set of 100 matched controls received a proof.
+The [divisor cover](../docs/reference.md#combining-divisor-obstructions) retained all 52 plans from `4f28770` and proved seven more catalogue problems, bringing the second batch to **59 proved and 41 unknown**. Coverage of the 57 additions with new sets of monomials rose from 30 to 37 examples and from 13 to 19 of the 28 distinct sets. The first batch stayed at 81. Both batches passed Lean, Nanoda and replay. Neither set of 100 matched controls received a proof.
 
 These seven problems guided development. On a separate set of 30 targeted variants, `917616b` proved zero and the divisor cover proved 13. The variants changed a multiple of the selected divisors, a quadratic coefficient with its constant term, or the constant alone. All 30 matched controls with a solution at $(1,1,1)$ remained open.
 
