@@ -1,4 +1,4 @@
-import Residues
+import AdynatosResidues
 import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination

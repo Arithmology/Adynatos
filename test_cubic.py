@@ -128,7 +128,7 @@ class CubicProofTests(unittest.TestCase):
         bad = copy.deepcopy(plan)
         bad['steps'][0]['residues']['a'] = 1
         with tempfile.TemporaryDirectory() as tmp:
-            for src in [ROOT/'Catalogue.lean',ROOT/'Residues.lean',ROOT/'lean/Jump.lean',
+            for src in [ROOT/'lean/AdynatosCatalogue.lean',ROOT/'lean/AdynatosResidues.lean',ROOT/'lean/Jump.lean',
                         ROOT/'lean/Dilation.lean',ROOT/'lean/Secant.lean']:
                 shutil.copy(src,tmp)
                 subprocess.run(['lean','-o',src.stem+'.olean',src.name],cwd=tmp,env=ENV,check=True)

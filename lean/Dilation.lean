@@ -1,4 +1,4 @@
-import Residues
+import AdynatosResidues
 import Jump
 
 namespace Adynatos.Dilation

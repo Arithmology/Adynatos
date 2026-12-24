@@ -1,4 +1,4 @@
-import Catalogue
+import AdynatosCatalogue
 
 namespace Adynatos
 

@@ -13,7 +13,7 @@ The quotient in the first row is necessarily positive. Its formal statement deni
 
 ## What Adynatos discovers
 
-[Lean](../Probe.lean) extracts polynomial trees from equalities between integers. The [search](../engine/jump.py) tries each variable as the parameter and both equation orientations. It looks for a symmetric polynomial in two to four other variables, monic quadratic in each. It considers at most five variables, total degree eight, and parameter lower bounds from one through twelve. It uses the first matching plan per claim.
+[Lean](../lean/Probe.lean) extracts polynomial trees from equalities between integers. The [search](../engine/jump.py) tries each variable as the parameter and both equation orientations. It looks for a symmetric polynomial in two to four other variables, monic quadratic in each. It considers at most five variables, total degree eight, and parameter lower bounds from one through twelve. It uses the first matching plan per claim.
 
 Let $x$ be a largest positive coordinate and $P(x)=x^2+Bx+C$. Replacing $x$ by $-B-x$ keeps the equation true. Adynatos searches for another coordinate $y\le x$ with $P(y)<0$ and checks $B\le C$. It expands the inequalities using nonnegative gaps between sorted coordinates and the parameter’s distance from its proposed lower bound. Lean checks the expansions and covers every ordering, including ties.
 
@@ -136,7 +136,7 @@ The [nine examples](quotients.json) provide only Lean statements. Adynatos prove
 
 The first three problems and both Fermat problems use positive integers. The three binary norm equations use arbitrary integers. Selmer's problem excludes the origin. All nine false claims stayed open. Their counterexamples were checked separately and were unavailable to search.
 
-[Lean](../Probe.lean) extracts integer divisibility hypotheses. For $D\mid F$ with $D=Aab+e$ positive on the positive quadrant, the [search](../engine/quotient.py) tries $M=1,a,b,a^2,ab,b^2$. It seeks an integer polynomial identity $MF=N+DT$ leaving $N=a^2+b^2+hab+c$. A witness $F=Dw$ gives $N=D(Mw-T)$. This introduces a solution-dependent integer $k=N/D$. The search attempts quadratic descent on $N-kD=0$ and checks the remaining small quotients. Only the implication from the input to the lifted equation is needed.
+[Lean](../lean/Probe.lean) extracts integer divisibility hypotheses. For $D\mid F$ with $D=Aab+e$ positive on the positive quadrant, the [search](../engine/quotient.py) tries $M=1,a,b,a^2,ab,b^2$. It seeks an integer polynomial identity $MF=N+DT$ leaving $N=a^2+b^2+hab+c$. A witness $F=Dw$ gives $N=D(Mw-T)$. This introduces a solution-dependent integer $k=N/D$. The search attempts quadratic descent on $N-kD=0$ and checks the remaining small quotients. Only the implication from the input to the lifted equation is needed.
 
 For the 2007 problem the search picked $M=b^2$ and obtained $N=(a-b)^2$. Replacing a largest coordinate $a$ by $(4k+2)b-a$ descends for $k\ge1$. The other case forces $a=b$. For the 1988 problem the earlier benchmark supplied the quotient as an extra variable. Here the engine must introduce it.
 

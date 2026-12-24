@@ -24,7 +24,7 @@ def controls(docs):
 
 def check_witnesses(docs):
     env = tool_env()
-    lines = [s for s in (ROOT/'Catalogue.lean').read_text().splitlines() if s.startswith('import ')]
+    lines = [s for s in (ROOT/'lean/AdynatosCatalogue.lean').read_text().splitlines() if s.startswith('import ')]
     for key, statement in prepare(docs)[0].items():
         args = ['1']*len(docs[key]['unknowns']) + ['(by decide)']*len(docs[key]['constraints'])
         lines.append(f"example : ¬ ({statement}) := fun h => h {' '.join(args)}")

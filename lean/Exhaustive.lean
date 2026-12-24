@@ -1,5 +1,5 @@
 import Quotient
-import Residues
+import AdynatosResidues
 
 namespace Adynatos.Coverage
 

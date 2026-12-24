@@ -1,5 +1,5 @@
-import Catalogue
-import Residues
+import AdynatosCatalogue
+import AdynatosResidues
 open Lean Meta Elab Tactic
 namespace Adynatos
 

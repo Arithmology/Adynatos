@@ -113,7 +113,7 @@ class QuotientProofs(unittest.TestCase):
 
     def test_tampering(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for src in [ROOT/'Catalogue.lean',ROOT/'lean/Jump.lean',ROOT/'lean/Tangent.lean']:
+            for src in [ROOT/'lean/AdynatosCatalogue.lean',ROOT/'lean/Jump.lean',ROOT/'lean/Tangent.lean']:
                 shutil.copy(src,tmp)
                 subprocess.run(['lean','-o',src.stem+'.olean',src.name],cwd=tmp,env=ENV,check=True)
             a = (1,1,1)

@@ -31,6 +31,29 @@ jobs:
       - name: Replay every committed export with Nanoda
         run: python3 -BS .github/scripts/replay_exports.py
 
+  library:
+    name: Lean library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: .github/scripts/install_lean.sh
+      - name: Fetch mathlib and its build cache
+        run: lake exe cache get
+      - name: Build the library that other Lake packages import
+        run: lake build
+      - name: Prove the documented example with the library's tactic
+        run: |
+          cat > "$RUNNER_TEMP/Example.lean" <<'LEAN'
+          import Adynatos
+
+          set_option maxHeartbeats 0 in
+          example (n : ℕ) (h : n.Prime) (denied : ¬ n.sqrt < n) : False := by
+            adynatos 2
+          LEAN
+          lake env lean "$RUNNER_TEMP/Example.lean"
+
   tests:
     name: Tests ${{ matrix.shard }}/8
     runs-on: ubuntu-24.04

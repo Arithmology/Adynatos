@@ -11,7 +11,7 @@ import tangent_cover
 
 
 def submit(ks, out):
-    libs = {m:ROOT/(m+'.lean') for m in ['Catalogue','Residues']}
+    libs = {m:ROOT/'lean'/(m+'.lean') for m in ['AdynatosCatalogue','AdynatosResidues']}
     libs.update({m:ROOT/'lean'/(m+'.lean') for m in ['Jump','Tangent','TangentCover']})
     inputs, claims, goals = {}, {}, {}
     for k in ks:

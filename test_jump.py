@@ -79,7 +79,7 @@ class CooperationTests(unittest.TestCase):
         plan['separation'][''] += 1
         prop, proof = jump.emit(poly,'ab',plan)
         with tempfile.TemporaryDirectory() as tmp:
-            for src in [ROOT/'Catalogue.lean',ROOT/'lean/Jump.lean']:
+            for src in [ROOT/'lean/AdynatosCatalogue.lean',ROOT/'lean/Jump.lean']:
                 shutil.copy(src,tmp)
                 subprocess.run(['lean','-o',src.stem+'.olean',src.name],cwd=tmp,env=ENV,check=True)
             source = ('import Jump\nset_option maxHeartbeats 0\nexample : '+prop+

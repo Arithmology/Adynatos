@@ -18,7 +18,7 @@ from check import verify
 
 ROOT=Path(__file__).resolve().parents[1]
 AXIOMS=['propext','Classical.choice','Quot.sound']
-LIB=['Reduction','Sieve','Zero','Orbit','Chunks','Adynatos','Rules','Gap','Spread','FactorRule','Balance','Allocation']
+LIB=['Reduction','Sieve','Zero','Orbit','Chunks','SquareCube','Rules','Gap','Spread','FactorRule','Balance','Allocation']
 
 
 def write_json(path,x):
@@ -242,7 +242,7 @@ def export(problems,output,nanoda=False,application=None):
         rows={}
         names=[]
         claims=[]
-        imports=['Adynatos','Rules','Balance','Allocation']
+        imports=['SquareCube','Rules','Balance','Allocation']
         if application is not None:
             imports+=application.setup(src)
         for i,(key,p) in enumerate(problems.items()):

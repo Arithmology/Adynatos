@@ -1,4 +1,4 @@
-import Forward
+import AdynatosForward
 open Lean Meta Elab Command Adynatos
 
 set_option maxHeartbeats 0 in
