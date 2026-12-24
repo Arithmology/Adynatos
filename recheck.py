@@ -56,7 +56,7 @@ def recheck(folder, *, quiet=False, rebuild=False):
     for root in roots:
         require(printed_root(msg,root),'missing proof '+root)
     if rebuild:
-        bind(folder,manifest,audit,data,env)
+        bind(folder,audit,data,env)
     if not quiet:
         print(msg)
         if rebuild:
@@ -64,9 +64,10 @@ def recheck(folder, *, quiet=False, rebuild=False):
     return data
 
 
-def bind(folder,manifest,audit,data,env):
-    """Rebuild the export from the saved sources and prove each recorded statement from its root."""
-    sources={name[:-5] for name in manifest if name.endswith('.lean')}
+def source_order(folder):
+    """The saved Lean modules that Claims needs, each after the modules it imports."""
+    names=[line.split('  ',1)[1] for line in (folder/'SHA256SUMS').read_text().splitlines()]
+    sources={name[:-5] for name in names if name.endswith('.lean')}
     order=[]
     def visit(module):
         if module not in order:
@@ -75,6 +76,12 @@ def bind(folder,manifest,audit,data,env):
                     visit(dep)
             order.append(module)
     visit('Claims')
+    return order
+
+
+def bind(folder,audit,data,env):
+    """Rebuild the export from the saved sources and prove each recorded statement from its root."""
+    order=source_order(folder)
     # Searches given target statements export their definitions before the roots.
     prefix=re.findall(r'^def (\S+) : Prop :=',(folder/'Targets.lean').read_text(),re.M) if 'Targets' in order else []
     claims=(folder/'Claims.lean').read_text()

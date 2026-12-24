@@ -36,8 +36,8 @@ import power_cover
 import power_transport
 import split_norm
 import pure_order
-from recheck import recheck
-from leanpipe import LIB, checked_cmd, tool, tool_env, write_json, publish, replay, require
+from recheck import recheck, source_order
+from leanpipe import checked_cmd, tool, tool_env, write_json, publish, replay, require
 
 MODULES = ['AdynatosCatalogue','AdynatosResidues','AdynatosForward','AdynatosRules','Probe']
 OPTIONS = 'set_option maxHeartbeats 0\nset_option maxRecDepth 8192\n'
@@ -52,7 +52,8 @@ def import_facts(folder, src, compile_one):
     names = audit['roots']
     require(all(re.fullmatch(r'Certified\.result[0-9]+', n) for n in names),
             'expected a structured engine export')
-    for mod in [*LIB, *audit['modules'], 'Claims']:
+    # The folder's own modules, so an export made with an older module list still loads.
+    for mod in source_order(folder):
         require(re.fullmatch('[A-Za-z][A-Za-z0-9_]*',mod), 'invalid module name')
         dest = 'Facts' if mod=='Claims' else mod
         file = src/(dest+'.lean')
