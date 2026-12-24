@@ -64,7 +64,7 @@ class CooperationTests(unittest.TestCase):
         cases = json.loads((ROOT/'benchmarks/structured.json').read_text())
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/'proofs'
-            audit = search(cases,3,out,ROOT/'control_evidence')
+            audit = search(cases,3,out,ROOT/'examples/structured')
             self.assertEqual((audit['lean'], audit['nanoda']), ('PASS','PASS'))
             rows = audit['results']
             self.assertEqual(rows['control_assignment']['status'], 'UNKNOWN')

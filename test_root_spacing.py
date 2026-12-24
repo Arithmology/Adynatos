@@ -9,7 +9,6 @@ import unittest
 from theorems import ROOT,search,tool_env
 from leanpipe import certify
 import root_spacing as spacing
-from pilots.three_cubes import slope_trial
 
 
 def examples():
@@ -39,21 +38,6 @@ class SpacingTests(unittest.TestCase):
             self.assertLessEqual(t,c['weight']*(u-t))
         for t,y in [(2,3),(12,17),(70,99),(408,577)]:
             self.assertEqual(y*y,2*t*t+1)
-
-    def test_both_orders_and_orientations(self):
-        rules,_ = slope_trial.generate()
-        for m,n in slope_trial.SLOPES:
-            rule = rules[f'{m}/{n}']
-            self.assertEqual(rule['plan']['params'],'jk')
-            for a,b in [(8,65),(65,8)]:
-                for s,K in [(69,-651),(-69,651)]:
-                    A,B = (a,b) if s>0 else (-a,-b)
-                    t = n*s-m*B
-                    j,rem = divmod(t**3-n**3*K,B)
-                    self.assertEqual(rem,0)
-                    values = dict(j=j,k=K,t=t,y=n*n*j*A)
-                    self.assertEqual(sum(c*prod(values[v] for v in term)
-                                         for term,c in rule['poly'].items()),0)
 
 
 ENV = tool_env()

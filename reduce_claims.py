@@ -67,9 +67,7 @@ def submit(batch,out):
     names = [*reductions.MODULES,'FactorBand']
     libs = {n:ROOT/'lean'/(n+'.lean') for n in names}
     if any('patches' in row for row in inputs.values()):
-        local = ROOT/'pilots/three_cubes/verified'
-        libs.update(Links=local/'Links.lean',LocalForms=local/'LocalForms.lean',
-                    LinearPatches=ROOT/'lean/LinearPatches.lean')
+        libs.update({m:ROOT/'lean'/(m+'.lean') for m in ('Links','LocalForms','LinearPatches')})
     kinds = {row['plan']['rule']['kind'] for row in inputs.values()
              if len(row['equations'])>1 and row['plan']}
     if 'quotient' in kinds:

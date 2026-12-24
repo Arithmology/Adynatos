@@ -9,7 +9,6 @@ import unittest
 from theorems import ROOT,power_cover,search,tool_env
 import family_cover as cover
 from leanpipe import certify
-from pilots.three_cubes import coverage_trial
 
 
 def cases(name):
@@ -111,12 +110,3 @@ class FamilyProofs(unittest.TestCase):
                 self.assertEqual(row['status'],'PROVED',key)
                 self.assertEqual(row['seed']['method'],'power_cover')
                 self.assertIn(row['seed']['name'],row['used'])
-
-    def test_escape(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/'proofs'
-            report = coverage_trial.submit([114],out)
-            self.assertEqual((report['lean'],report['nanoda']),('PASS','PASS'))
-            self.assertEqual(len(report['roots']),2)
-            self.assertEqual(json.loads((out/'obligations.json').read_text())['114']['status'],
-                             'UNKNOWN')

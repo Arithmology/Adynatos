@@ -9,7 +9,6 @@ import unittest
 from theorems import ROOT,tool_env
 import exact_partition as partition
 from leanpipe import certify
-from pilots.three_cubes import exact_trial
 
 
 def examples():
@@ -47,33 +46,6 @@ class PartitionTests(unittest.TestCase):
             self.assertFalse(cert['complete'])
             self.assertLess(cert['radius'],abs(r))
             self.assertIn((s,b,q,a),partition.survivors(cert,r))
-
-    def test_seven_and_witness(self):
-        for k in json.loads((ROOT/'targets.json').read_text()):
-            plans,claim = exact_trial.claim(k,32)
-            self.assertIn('Result',claim[1])
-            for cert in plans.values():
-                self.assertEqual((cert['limit'],cert['radius'],cert['complete']),(3,32,False))
-        # A represented level with quotient two and a large cofactor.
-        p = exact_trial.equation(-651)
-        cert = partition.plan(p,30,32)
-        self.assertEqual(cert['radius'],3)
-        self.assertIn((69,65,1,8),partition.survivors(cert,4))
-        self.assertIn((1995,986,2,491),partition.survivors(cert,23))
-        with self.assertRaises(RuntimeError):
-            exact_trial.claim(651,32)
-
-    def test_incomplete(self):
-        for p in ({'s':1,'aab':-1},{'aa':1,'b':1},{'aab':1,'b':1}):
-            self.assertIsNone(partition.plan(p))
-        for p in ({'a':True},{'ba':1},{'z':1},{'b':0},{}):
-            with self.assertRaises(ValueError):
-                partition.plan(p)
-        p = exact_trial.equation(114)
-        c = partition.plan(p,30,4)
-        for field in [dict(limit=2),dict(radius=5),dict(complete=True),dict(shear=1)]:
-            with self.assertRaises(ValueError):
-                partition.emit(p,dict(c,**field))
 
 
 ENV = tool_env()

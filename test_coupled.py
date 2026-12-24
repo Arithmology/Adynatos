@@ -74,7 +74,7 @@ class CoupledSearch(unittest.TestCase):
                          ('lean','leanexport','nanoda_bin')), 'requires both proof checkers')
 class CoupledProofs(unittest.TestCase):
     def test_search(self):
-        cases = json.loads((ROOT/'research/coupled/cases.json').read_text())
+        cases = json.loads((ROOT/'benchmarks/coupled.json').read_text())
         with tempfile.TemporaryDirectory() as tmp:
             report = search(cases,3,Path(tmp)/'proofs')
         self.assertEqual((report['lean'],report['nanoda']),('PASS','PASS'))

@@ -8,7 +8,6 @@ import tempfile
 import unittest
 
 from theorems import ROOT,search,tool_env
-from pilots.three_cubes import square_families
 import local_squares
 import square_tail
 
@@ -49,22 +48,6 @@ class SquareSearch(unittest.TestCase):
         self.assertEqual(m,3*lcm(*range(1,33)))
         self.assertEqual((3*w*w-i-2)%m,0)
 
-    def test_progressions(self):
-        self.assertIsNone(square_families.find(4))
-        for k in [*json.loads((ROOT/'targets.json').read_text()),282]:
-            row = square_families.find(k)
-            K,d,s,z,q,w,M,G,t = (row[key] for key in ('K','d','s','z','q','w','M','G','t'))
-            self.assertEqual(abs(K),k)
-            self.assertEqual(M,lcm(*range(1,257)))
-            self.assertEqual(d,t**3+K)
-            self.assertEqual(4*d*(z+2*t),3*s*s+9*t**4)
-            self.assertEqual(d*q,z**3+K)
-            self.assertEqual(gcd(q,d),1)
-            self.assertEqual((4*q-d*d-3*w*w)%(3*M),0)
-            self.assertNotEqual(isqrt((4*q-d*d)//3)**2,(4*q-d*d)//3)
-            self.assertEqual((18*G*s*z*z*row['inv'])%d,1)
-            self.assertEqual((d*row['mu'])%(3*M),1)
-
 
 ENV = tool_env()
 
@@ -85,16 +68,6 @@ class SquareProofs(unittest.TestCase):
                 self.assertEqual(row['status'],'PROVED',key)
                 self.assertEqual(row['seed']['method'],'square_tail')
                 self.assertIn(row['seed']['name'],row['used'])
-
-    def test_unbounded(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/'proofs'
-            square_families.submit([114,282],out)
-            audit = json.loads((out/'audit.json').read_text())
-            self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
-            self.assertEqual(len(audit['roots']),2)
-            goals = json.loads((out/'obligations.json').read_text())
-            self.assertEqual([goals[k]['status'] for k in ('114','282')],['UNKNOWN','UNKNOWN'])
 
 
 if __name__=='__main__':

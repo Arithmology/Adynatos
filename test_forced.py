@@ -9,7 +9,6 @@ import tempfile
 import unittest
 
 from theorems import ROOT, search, tool_env
-from pilots.three_cubes import windows
 import forced
 
 
@@ -107,33 +106,6 @@ class FactorProofs(unittest.TestCase):
                 self.assertEqual(row['status'],'PROVED')
                 self.assertEqual(row['seed']['method'],'forced')
                 self.assertIn(row['seed']['name'],row['used'])
-
-    def test_unbounded(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/'proofs'
-            windows.submit([(3,114),(3,282),(5,47),(7,79)],out)
-            audit = json.loads((out/'audit.json').read_text())
-            self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
-            self.assertEqual(len(audit['roots']),4)
-            goals = json.loads((out/'obligations.json').read_text())
-            self.assertTrue(all(row['status']=='UNKNOWN' for row in goals.values()))
-
-    def test_interval(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/'proofs'
-            windows.interval([114],100,out)
-            audit = json.loads((out/'audit.json').read_text())
-            self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
-            self.assertIn('|z|≤100',audit['results']['114']['statement'])
-            for mod in ['DivisorRange','CubeRange']:
-                subprocess.run(['lean','-j2','-o',mod+'.olean',mod+'.lean'],cwd=out,env=ENV,check=True)
-            controls = ('import CubeRange\nopen SignedCubes.Range Adynatos.DivisorRange\n'
-                        'example : test 282 7=false := by decide +kernel\n'
-                        'example : slice 282 (-5)=false := by decide +kernel\n'
-                        'example : slice 27 3=false := by decide +kernel\n'
-                        'example : check 4 1 3 6 830698 24=false := by decide +kernel\n'
-                        'example : check 4 1 3 6 830698 25=true := by decide +kernel\n')
-            subprocess.run(['lean','--stdin'],text=True,input=controls,cwd=out,env=ENV,check=True)
 
     def test_corruption(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -159,7 +159,7 @@ class Replay(unittest.TestCase):
         self.assertEqual(audit['results']['control']['status'],'UNKNOWN')
 
     def test_follow(self):
-        cases = batch.read(ROOT/'research/reductions/composition.json')
+        cases = batch.read(ROOT/'benchmarks/composition.json')
         _,claims,goals = batch.propose(cases)
         self.assertEqual(list(claims),['reduce_chain'])
         self.assertEqual(len(goals['chain']['branches']),2)

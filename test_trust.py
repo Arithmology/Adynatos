@@ -12,7 +12,7 @@ from recheck import ROOT, recheck
 from leanpipe import replay, tool_env, untrusted
 
 TOOLS = all(shutil.which(x, path=tool_env()['PATH']) for x in ('lean', 'leanexport', 'nanoda_bin'))
-PILOT = 'pilots/three_cubes/links'
+EXAMPLE = 'examples/lemmas'
 
 
 def committed():
@@ -60,12 +60,12 @@ class UntrustedModules(unittest.TestCase):
 class RebuildBinding(unittest.TestCase):
     def copy(self, tmp):
         folder = Path(tmp)/'evidence'
-        shutil.copytree(ROOT/PILOT, folder)
+        shutil.copytree(ROOT/EXAMPLE, folder)
         return folder
 
     def test_committed_proofs_rebuild_from_their_sources(self):
         folders = committed()
-        self.assertIn(PILOT, folders)
+        self.assertIn(EXAMPLE, folders)
         for name in folders:
             with self.subTest(name):
                 recheck(ROOT/name, quiet=True, rebuild=True)

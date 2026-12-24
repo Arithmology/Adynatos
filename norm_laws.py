@@ -33,28 +33,17 @@ LAWS = (
 )
 
 
-def libraries(work,requested):
-    """Build only the arithmetic prerequisites of the requested laws."""
+def libraries(requested):
+    """The Lean modules the requested laws need, each after its imports. All live in lean/."""
     requested = set(requested)
     if not requested.issubset({law.module for law in LAWS}):
         raise ValueError('unknown field law')
-    from research.known_cubics import tower,surface_global
-    here = Path(__file__).resolve().parent
-    sources = {}
-    if 'PairTen' in requested:
-        sources.update(tower.libraries(work))
-    if 'PairSix' in requested:
-        data,_ = surface_global.filtration.proposed()
-        sources.update(surface_global.libraries(work,data))
-    sources['PairLaw'] = here/'lean'/'PairLaw.lean'
-    for name in sorted(requested):
-        sources[name] = here/'research'/'known_cubics'/(name+'.lean')
-    # Only follow imports reachable from a general cancellation theorem.
+    lean = Path(__file__).resolve().parent/'lean'
     needed = {}
     def include(name):
         if name in needed:
             return
-        path = sources[name]
+        path = lean/(name+'.lean')
         for line in path.read_text().splitlines():
             if line.startswith('import ') and not line.startswith('import Mathlib.'):
                 include(line.split()[1])

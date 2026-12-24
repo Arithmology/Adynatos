@@ -23,9 +23,9 @@ class DiscoveryTests(unittest.TestCase):
             baseline({'malformed': 'NotAPropositionName'}, 'grind')
 
     def test_intermediate_arguments(self):
-        pilot = ROOT / 'pilots/three_cubes'
-        cases = json.loads((pilot/'controls/inputs.json').read_text())
-        cases.update(json.loads((pilot/'links/inputs.json').read_text()))
+        # Three-cube controls: 4 and 5 fail modulo 9, while 3, 6 and 42 have solutions.
+        cases = {f'test_{k}': f'∀ x y z : ℤ, x^3+y^3+z^3 = {k} → False' for k in (4, 5, 3, 6, 42)}
+        cases.update(json.loads((ROOT/'examples/lemmas/inputs.json').read_text()))
         # A three-step chain whose first step must survive premise ranking.
         cases['preimage'] = json.loads((ROOT/'theorem_cases.json').read_text())['preimage']
         cases.update({

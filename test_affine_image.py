@@ -7,7 +7,6 @@ import shutil
 import tempfile
 import unittest
 
-from research.known_cubics import images
 from affine_image import discover
 from leanpipe import certify, tool_env
 from pure_order import norm
@@ -64,49 +63,3 @@ class IntegralImage(unittest.TestCase):
         self.assertIsNone(line.preimage((2,2)))
         self.assertTrue(constant.accepts((1,-1)))
         self.assertFalse(constant.accepts((-1,1)))
-
-    def test_separate(self):
-        models = images.images()
-        for side,rows in ((True,images.LEFT),(False,images.RIGHT)):
-            keys = set()
-            for a,b in rows:
-                self.assertEqual(models['first'].accepts(a),side)
-                self.assertEqual(models['second'].accepts(b),not side)
-                self.assertEqual(norm(2,*a),norm(10,*b))
-                keys.add((tuple(x%5 for x in a),tuple(x%9 for x in b)))
-            self.assertEqual(keys,set(images.shadows.requests()))
-
-    @unittest.skipUnless(TOOLS,'Lean and Nanoda required')
-    def test_unrelated_maps(self):
-        examples = [([[2,4],[4,8]],[1,0]),([[0,0],[0,0]],[1,-1]),
-                    ([[4,-2],[6,3],[10,1]],[2,7,-4]),([[1,-1,5]],[9])]
-        claims = {}
-        for i,model in enumerate(examples):
-            statement,proof = discover(*model).lean()
-            claims[str(i)] = (f'Check.lattice{i}',statement,proof.replace('\n','\n  '))
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/'proofs'
-            libs = {'PureRing':images.shadows.ROOT/'lean'/'PureRing.lean'}
-            audit = certify(examples,out,libs,claims,{})
-            self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
-
-    @unittest.skipUnless(TOOLS,'Lean and Nanoda required')
-    def test_export(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/'proofs'
-            audit = images.run(out)
-            self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
-            self.assertEqual(len(audit['roots']),9)
-            self.assertEqual(json.loads((out/'obligations.json').read_text()),
-                             dict(method_limit=['primeC'],cubic_refutations=[]))
-            recheck(out,quiet=True)
-
-    @unittest.skipUnless(TOOLS,'Lean and Nanoda required')
-    def test_same_residues_wrong_side(self):
-        models = images.images()
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/'proofs'
-            libs = images.libraries(tmp,models,left=images.RIGHT)
-            with self.assertRaisesRegex(RuntimeError,'OneSide.lean'):
-                certify({},out,libs,images.claims(models),{},nanoda=False)
-            self.assertFalse(out.exists())

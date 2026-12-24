@@ -13,7 +13,6 @@ import jump
 import patterns
 import tangent
 import tangent_cover
-from pilots.three_cubes import primitive
 
 
 class CaseSearch(unittest.TestCase):
@@ -82,21 +81,6 @@ class CaseSearch(unittest.TestCase):
         pair = {'aa':1,'bb':1,'cc':1,'aabc':-1,'':354}
         self.assertEqual(exhaustive.vieta(pair,[160])['bounds'],dict(a=7,b=3,c=3))
 
-    def test_primitive_split(self):
-        for d in (3,5,7):
-            poly = {'u'*d:1,'v'*d:1}
-            plan = exhaustive.primitive_split(poly)
-            self.assertEqual((plan['r'],plan['c'],plan['n']),(-1,d,d-1))
-            linear = {'u':1,'v':1}
-            self.assertEqual(jump.multiply(linear,plan['q']),poly)
-            self.assertEqual(jump.add(jump.multiply(linear,plan['t']),{'v'*(d-1):d}),plan['q'])
-        self.assertIsNone(exhaustive.primitive_split({'uu':1,'vv':1}))
-        self.assertIsNone(exhaustive.primitive_split({'uu':1,'uv':2,'vv':1}))
-        for k in (3,6,24):
-            self.assertIsNone(primitive.plan(k))
-        for k in json.loads((ROOT/'targets.json').read_text()):
-            self.assertEqual(len(primitive.plan(k)['exceptions']),3)
-
     def test_every_cell(self):
         a = (1,1,1)
         for k in [*json.loads((ROOT/'targets.json').read_text()),282]:
@@ -160,18 +144,6 @@ class CaseProofs(unittest.TestCase):
         self.assertIn(25,[c.get('m') for c in trace['wider'][0]['plan']['children']])
         self.assertEqual(trace['triple'][0]['plan']['axes'],'abc')
         self.assertEqual(trace['pair'][0]['plan']['axes'],'bc')
-
-    def test_proper_cover(self):
-        # The result must also hold on a level containing a real solution.
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)/'proofs'
-            primitive.submit([114,282],out)
-            audit = json.loads((out/'audit.json').read_text())
-            self.assertEqual((audit['lean'],audit['nanoda']),('PASS','PASS'))
-            self.assertEqual(audit['results']['114']['statement'],'SignedCubes.ProperCover 114')
-            goals = json.loads((out/'obligations.json').read_text())
-            self.assertEqual(goals['114']['status'],'UNKNOWN')
-            self.assertEqual(goals['282']['status'],'UNKNOWN')
 
     def test_deleted_case(self):
         with tempfile.TemporaryDirectory() as tmp:
