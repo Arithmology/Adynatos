@@ -96,6 +96,29 @@ Lean reports `Adynatos used [Nat.Prime.one_lt, Nat.sqrt_lt_self]`. In this repos
 
 The tactic searches for a contradiction in the local hypotheses. It unifies typed expressions, fills other premises from available facts, checks closed decidable side conditions and feeds consequences into later rounds. It tries general patterns against the initial goal and limits further expansion to premises with a fixed head. Each round permits up to 1,800 targeted attempts, 12 candidate goals per match and 64 new facts. Each forward step tries up to 100 supported matches per fact. Rounds count successive layers, so a proof can use several independent results from the same layer. The engine is incomplete. Its rules contain no reference to the pilot problems or their answers.
 
+## Run the engine from your own package
+
+The `adynatos` command runs the engine without a checkout of this repository. Install it with pip, in any environment with Python 3.10 or later:
+
+```sh
+pip install git+https://github.com/Porismo/Adynatos.git
+```
+
+Run it with `lake env` in a Lake package that requires Adynatos, as [above](#use-the-tactic-in-lean). That environment provides Lean, leanexport, Nanoda and mathlib. To try it, copy [`benchmarks/circle.json`](../benchmarks/circle.json) into your package, then prove the claim from the [quickstart](../README.md#quickstart), check it against its declaration and rebuild it from its sources:
+
+```sh
+lake env adynatos manifest circle.json --out circle-proof
+lake env adynatos verify circle.json --out circle-proof
+lake env adynatos recheck --rebuild circle-proof
+```
+
+`adynatos manifest`, `compile_manifest` and `verify` run those operations of [`manifest.py`](../manifest.py). Every other command runs the script of the same name with the same arguments:
+
+- `theorems`, `recheck`, `catalogue`, `benchmark` and `reduce_claims` from the repository root;
+- `prove`, `check`, `exact_partition`, `family_cover`, `root_spacing` and `finite_rules` from [`engine/`](../engine).
+
+`adynatos --help` lists them. The engine and the Lean modules it compiles come with the package, so they should match the Adynatos your package requires. To pin both, name the same commit in the pip URL, as `git+https://github.com/Porismo/Adynatos.git@COMMIT`, and as `rev` in your `lakefile.toml`.
+
 ## Cooperative search
 
 A branch maintains a queue of new facts, a set of proposition expressions with annotations removed, and the Lean proof of each fact. It processes new facts until the queue drains, a contradiction appears or the round budget expires. It skips duplicate expressions. This is bounded saturation. Exhausting it yields `UNKNOWN`.

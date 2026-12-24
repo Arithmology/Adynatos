@@ -19,6 +19,7 @@ What changed, newest first. Dates are those of the merge.
 - The research, the three-cubes pilot and their saved proofs moved to [Adynatos-research](https://github.com/Porismo/Adynatos-research), which pins the Adynatos commit they ran on. This repository keeps the engine, its tests, the benchmarks and two [saved proofs](examples/README.md). Its tracked files shrink from 77 MB to under 5 MB.
 - Theorem search finds the Lean prerequisites of its two norm laws in `lean/`, so it no longer imports research code.
 - `recheck.py` and `catalogue.py --replay` now need the folder to check. Their defaults pointed at evidence that moved.
+- `pip install git+https://github.com/Porismo/Adynatos.git` installs the `adynatos` command, which runs the engine from any Lake package that requires Adynatos. See [Run the engine from your own package](docs/reference.md#run-the-engine-from-your-own-package).
 
 ### 2026-12-22
 

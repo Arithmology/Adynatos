@@ -75,3 +75,29 @@ jobs:
         run: lake env sh -c 'command -v lean && command -v leanexport && command -v nanoda_bin'
       - name: Run the shard and fail on any skip
         run: lake env python3 -BS .github/scripts/run_tests.py --shard ${{ strategy.job-index }} --shards ${{ strategy.job-total }}
+
+  package:
+    name: Python package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the pinned toolchain
+        run: .github/scripts/install_lean.sh
+      - name: Fetch mathlib and its build cache
+        run: lake exe cache get
+      - name: Install the package in a fresh environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install .
+          # The command must run the copy inside the package, not this checkout.
+          "$RUNNER_TEMP/venv/bin/python" -c 'import adynatos.cli as c; print(c.ROOT); assert "site-packages" in c.ROOT.parts'
+      - name: Prove, verify and rebuild the quickstart claim with the installed command
+        run: |
+          mkdir "$RUNNER_TEMP/run"
+          cp benchmarks/circle.json "$RUNNER_TEMP/run/"
+          lake env sh -c 'set -e; cd "$RUNNER_TEMP/run"; a="$RUNNER_TEMP/venv/bin/adynatos"
+            "$a" manifest circle.json --out proof; "$a" verify circle.json --out proof; "$a" recheck --rebuild proof'
