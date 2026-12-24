@@ -1,4 +1,8 @@
-# Adynatos · Exact factorization with an additive constraint
+# Adynatos additive factorization
+
+What one extra equation says about sums of three cubes. The [proof](additive-proof.md) is a page of its own.
+
+[README](../README.md) · [Documentation](README.md) · [Guide](guide.md) · [Reference](reference.md)
 
 **All seven unrestricted problems remain open in this run.** The previous calculation left an infinite family of numerical candidates for each target. We eliminated that entire family for five targets. For the other two, we proved that two specific large divisors must each split across the three factors. The proofs also give a restriction on large divisors for every signed total.
 
@@ -20,19 +24,19 @@ To settle a target it remains necessary to rule out every solution of the exact 
 
 $$ab(a+b+6t)=9t^3-k/3,\qquad a,b,t\in\mathbb Z,$$
 
-or to produce an actual solution. The reduction and its converse were checked in Lean. [Method.md](Method.md) gives the proof, the new bound and the limitations.
+or to produce an actual solution. The reduction and its converse were checked in Lean. [The additive proof](additive-proof.md) gives the proof, the new bound and the limitations.
 
 ## What was verified
 
 | Batch | Named results | Declarations checked by Nanoda |
 |:---|---:|---:|
-| [Seven target proofs](evidence/audit.json) | 7 | 5,827 |
-| [Individual total exclusions](total_evidence/audit.json) | 9 | 4,965 |
-| [Unrelated controls](control_evidence/audit.json) | 5 | 4,751 |
+| [Seven target proofs](../evidence/audit.json) | 7 | 5,827 |
+| [Individual total exclusions](../total_evidence/audit.json) | 9 | 4,965 |
+| [Unrelated controls](../control_evidence/audit.json) | 5 | 4,751 |
 
-[Open obligations](evidence/obligations.json) distinguishes the original problem from the restricted family. [Case0](evidence/Case0.lean) and [Case4](evidence/Case4.lean) contain the statements for 114 and 732. [The direct proof for 4104](total_evidence/Case1.lean) shows the original variables. The saved modular examples were checked with exact Python arithmetic and are separate from the formal exclusions.
+[Open obligations](../evidence/obligations.json) distinguishes the original problem from the restricted family. [Case0](../evidence/Case0.lean) and [Case4](../evidence/Case4.lean) contain the statements for 114 and 732. [The direct proof for 4104](../total_evidence/Case1.lean) shows the original variables. The saved modular examples were checked with exact Python arithmetic and are separate from the formal exclusions.
 
-The general solver takes polynomial families through the new balance rule and positive product assignments through the assignment rule. See [balances.json](balances.json) for examples. The three-cubes substitutions, family and thresholds are application inputs and proof templates. No pilot target is baked into the general engine. The run used local computation, Lean and Nanoda without an external model.
+The general solver takes polynomial families through the new balance rule and positive product assignments through the assignment rule. See [balances.json](../balances.json) for examples. The three-cubes substitutions, family and thresholds are application inputs and proof templates. No pilot target is baked into the general engine. The run used local computation, Lean and Nanoda without an external model.
 
 The new rules proved three unrelated polynomial families and two divisor assignments impossible. Three controls with actual witnesses stayed open. All 14 regression tests passed, including 3,000 constructed instances of the new rules, 1,000 inverse transformations and five deliberately altered certificates. Lean also rejected a shortened list of cases for total 4104.
 
