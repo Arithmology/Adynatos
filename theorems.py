@@ -24,6 +24,7 @@ import norm_factor
 import paired_forms
 import norm_laws
 import quadratic_divisor
+import quadratic_identity
 import quadratic_gap
 import root_obstruction
 import quotient
@@ -161,6 +162,9 @@ def propose(cases, src, compile_one, imports):
             method = paired_forms
             seed = paired_forms.discover(rec['polynomials'],norm_laws.LAWS)
         if seed is None:
+            method = quadratic_identity
+            seed = quadratic_identity.discover(rec['polynomials'])
+        if seed is None:
             continue
         prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
         if prop not in definitions:
@@ -207,6 +211,8 @@ def propose(cases, src, compile_one, imports):
             methods.add('quadratic_divisor')
         if 'quadratic_divisor' in methods:
             modules.append('QuadraticDivisor')
+        if 'quadratic_identity' in methods:
+            modules.append('QuadraticIdentity')
         if 'quadratic_gap' in methods:
             modules.append('QuadraticGap')
         if 'root_obstruction' in methods:
@@ -264,7 +270,8 @@ def claims_text(rows, tactic=False, facts=()):
     # A direct proof may ignore the proposed intermediate theorem entirely.
     needs_steps = any(r.get('seed') and (tactic or r['seed']['name'] in r.get('term',''))
                       for r in rows.values() if r['status']=='PROVED')
-    has_residues = needs_steps and any(r.get('seed',{}).get('method') in ('dilation','exhaustive','quadratic_divisor','norm_factor')
+    has_residues = needs_steps and any(r.get('seed',{}).get('method') in ('dilation','exhaustive','quadratic_divisor','norm_factor',
+                                                                            'quadratic_identity')
                        for r in rows.values())
     if not tactic and not has_residues and any('Adynatos.Residues.' in row.get('term','') for row in rows.values()):
         checker = (ROOT/'lean/AdynatosResidues.lean').read_text()

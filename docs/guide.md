@@ -100,6 +100,7 @@ Nanoda checks the saved export again without Lean and without repeating the sear
 | A finite set of cases that covers every witness | [Exhaustive refutation](https://github.com/Porismo/Adynatos-research/blob/main/research/refutation/README.md), which also handles graph coloring, orthogonal frames and signed integer equations |
 | A polynomial equation in integers | [Polynomial reductions](https://github.com/Porismo/Adynatos-research/blob/main/research/reductions/README.md), which find a reduction from the coefficients and hand open cases back to the search |
 | A divisibility and a square with the same unknown | [Coupled obstructions](https://github.com/Porismo/Adynatos-research/blob/main/research/coupled/README.md) |
+| A curve $y^3+a(x)y^2+b(x)y+c(x)=0$ with $c$ of degree four | [Quadratic identities](reference.md#quadratic-identities-on-cubic-curves), found from the equation alone |
 | A quadratic or cubic norm form | [Norm descents](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/arguments.md) and [paired norm search](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/transfer.md) |
 | An equation with descent beyond quadratics | [Forced substitutions](../benchmarks/README.md#integral-descent-by-substitution) |
 
