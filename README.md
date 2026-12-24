@@ -1,14 +1,23 @@
 # Adynatos
 
-Adynatos proves that a set of conditions can never hold together, by chaining mathlib theorems into a contradiction that Lean and Nanoda check, for people who can say what should be impossible but not why.
+Adynatos proves that an equation has no integer solutions, or that some other situation can never occur, and leaves a proof that two independent checkers accept and anyone can rebuild.
 
 ## Why Adynatos?
 
-Suppose you believe an equation has no solution. Testing values never settles it, and a proof needs the right lemmas in the right order. Adynatos is for Lean users and researchers who can state the impossible situation and want the search for those lemmas done for them.
+Suppose you believe an equation has no integer solution. Testing values never settles it. The proof usually rests on one idea: a congruence that always fails, a descent that could never stop, a factorization in a number field, or a finite set of cases that each collapse. Adynatos searches for that idea and for the mathlib lemmas that make it formal. You state the claim, not the method.
 
-Lean's [`grind` tactic](https://lean-lang.org/doc/reference/latest/The--grind--tactic/) is the natural first step for one goal in an editor. Adynatos takes a batch of claims or a plain equation, searches [15,627 mathlib theorems](docs/reference.md#coverage), reports which lemmas it used and saves each proof so that a second checker can replay it.
+The search finds the arguments these problems need:
 
-**What it leaves out.** Adynatos does not look for counterexamples, and it uses no language model or network while it searches. **`UNKNOWN` means only that no proof was found within the limits.** The claim could be true or false.
+- **Congruences and finite case splits.** Lean checks that the cases cover every possible solution. [Exhaustive refutation](https://github.com/Porismo/Adynatos-research/blob/main/research/refutation/README.md) applies the same rule to graph colorings and orthogonal frames.
+- **Descent.** [Vieta descent](benchmarks/README.md#exhaustive-arithmetic-cases), [quotient cycles](benchmarks/README.md#descent-with-variable-divisors) for negative Pell equations, [cube descent](benchmarks/README.md#descent-on-sums-of-cubes) and [forced substitutions](benchmarks/README.md#integral-descent-by-substitution).
+- **Norm forms and reductions.** [Norm descents](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/arguments.md) and, given two supplied cancellation theorems, [paired norm search](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/transfer.md) bring the search to [16 of 17 cubic targets](https://github.com/Porismo/Adynatos-research/blob/main/research/known_cubics/README.md#results). [Polynomial reductions](https://github.com/Porismo/Adynatos-research/blob/main/research/reductions/README.md) are found from the coefficients alone.
+- **Known theorems.** When a claim follows from mathlib, the search chains [15,627 theorems](docs/reference.md#coverage) and reports the lemmas it used.
+
+You can check every result without trusting the search. Lean compiles each proof, and [Nanoda](https://github.com/ammkrn/nanoda_lib), a separately written kernel, replays its export. `recheck.py --rebuild` recompiles a saved proof from its sources, requires the same export byte for byte and has Lean derive each recorded statement from it. The search runs locally, with no language model or network.
+
+Lean's [`grind` tactic](https://lean-lang.org/doc/reference/latest/The--grind--tactic/) is the natural first step for one goal in an editor, and hammers suit goals that follow from the library by first-order reasoning. Adynatos is for claims whose missing step is a number-theoretic idea, when the proof must convince someone who will not rerun your search.
+
+**What it leaves out.** Adynatos does not look for counterexamples. **`UNKNOWN` means only that no proof was found within the limits.** The claim could be true or false. The [benchmarks](benchmarks/README.md) report what the search settles and what it leaves open, with false controls that must stay unproved.
 
 ## Demonstration
 
