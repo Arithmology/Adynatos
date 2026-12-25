@@ -6,6 +6,10 @@ What changed, newest first. Dates are those of the merge.
 
 ## Unreleased
 
+### 2026-12-25
+
+- The [quadratic identity search](docs/reference.md#quadratic-identities-on-cubic-curves) also takes the sign of a linear H from the discriminant of the cubic in y, where no cut works because the remainder is negative on a whole side. That lets H = y − 1 settle half of y³ + xy = x⁴ + x + 4, as in the paper. Lean now reads the residue groups of H off its residues by evaluation, not `omega`, which took minutes when many residues remain.
+
 ### 2026-12-24
 
 - The [quadratic identity search](docs/reference.md#quadratic-identities-on-cubic-curves) now proves that a linear H is positive even when completing the square leaves a remainder that is negative for some x, by showing that the curve has no integer point over those x. It also combines two identities that each settle only some residue classes modulo a power of one prime. Rerun as a [second known set](https://github.com/Porismo/Adynatos-research/blob/main/known/open34-pairs/README.md), it proves 21 of the 30 curves of the held-out test and none of their controls.

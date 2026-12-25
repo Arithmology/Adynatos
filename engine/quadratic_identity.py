@@ -625,6 +625,60 @@ def curve_sign(F, abc, cand, kappa, reach=64, window=40):
                 below=taylor(G, left, -1), above=taylor(G, right), fibres=fibres)
 
 
+def discriminant(abc):
+    """The discriminant in y of y^3 + a*y^2 + b*y + c, a polynomial in x."""
+    a, b, c = abc
+    out = []
+    for t in (mul(mul(a, a), mul(b, b)), scale(mul(b, mul(b, b)), -4), scale(mul(mul(a, mul(a, a)), c), -4),
+              scale(mul(c, c), -27), scale(mul(a, mul(b, c)), 18)):
+        out = add(out, t)
+    return out
+
+
+def disc_sign(F, abc, cand, kappa, reach=64, window=40):
+    """kappa*T0 >= 0 at integer points, through the discriminant where G is negative.
+
+    The cofactor also satisfies 4*T0 = (alpha*y + s(x))^2 + alpha^2*W with s = alpha*a - 2*beta
+    and W = 3y^2 + 2ay + 4b - a^2. At a root y of the cubic, W = -(y2 - y3)^2 for its other two
+    roots, and on the curve F_y^2*W = -D(x), where D is the discriminant in y. So W >= 0
+    wherever D < 0. -D has a positive leading coefficient, and beyond two cuts its coefficients
+    in the distance from the cut are nonnegative with a positive constant. Each x between the
+    cuts has G >= 0, D < 0 or no integer point over it."""
+    if len(cand) != 2 or kappa <= 0:
+        return None
+    a, b, _ = abc
+    alpha, beta = cand
+    t1 = add(scale(a, alpha * alpha), scale(beta, -alpha))
+    t0 = add(add(scale(b, alpha * alpha), scale(mul(a, beta), -alpha)), mul(beta, beta))
+    G = add(scale(t0, 4 * alpha * alpha), mul(t1, t1), -1)
+    nD = scale(discriminant(abc), -1)
+    if len(nD) < 2 or len(nD) % 2 == 0 or nD[-1] <= 0:
+        return None
+    ok = lambda cs: cs[0] > 0 and min(cs) >= 0
+    right = next((x for x in range(-reach, reach + 1) if ok(taylor(nD, x))), None)
+    left = next((x for x in range(reach, -reach - 1, -1) if ok(taylor(nD, x, -1))), None)
+    if right is None or left is None or right - left - 1 > window:
+        return None
+    cases = []
+    for x0 in range(left + 1, right):
+        if peval(nD, x0) > 0:
+            cases.append([x0, 'D'])
+        elif peval(G, x0) >= 0:
+            cases.append([x0, 'G'])
+        elif (p := empty_fibre(F, x0)):
+            cases.append([x0, p])
+        else:
+            return None
+    Fy = from_y([b, scale(a, 2), [3]])
+    W = from_y([add(scale(b, 4), mul(a, a), -1), scale(a, 2), [3]])
+    K, rem = reduce_y(b_add(b_mul(b_mul(Fy, Fy), W), b_x(nD), -1), F)
+    if rem:
+        return None
+    return dict(kind='disc', alpha=alpha, t1=t1, G=G, s=add(scale(a, alpha), scale(beta, -2)), D=nD,
+                Fy=Fy, W=W, K=K, left=left, right=right, below=taylor(nD, left, -1),
+                above=taylor(nD, right), cases=cases)
+
+
 def bezout(U, V):
     """E*U + G*V = N with integer E, G and positive N, when U and V are coprime."""
     g, s, t = ext_gcd(U, V)
@@ -703,7 +757,8 @@ def _checked(F, abc, cand, H, T0, kappa, d, U, V):
         if len(cand) == 3:
             sign = positivity(H)
         else:
-            sign = linear_sign(abc, cand, kappa) or curve_sign(F, abc, cand, kappa)
+            sign = (linear_sign(abc, cand, kappa) or curve_sign(F, abc, cand, kappa)
+                    or disc_sign(F, abc, cand, kappa))
         if sign is None:
             return None
     bz = bezout(U, V)
@@ -904,7 +959,13 @@ def export(xv, yv, sigma, plan):
             term = ''.join(sorted(xv * i + yv * j))
             out[term] = out.get(term, 0) + s * int(c)
         return {t: c for t, c in out.items() if c}
-    sign = plan['sign'] and {k: (_ints(v) if isinstance(v, list) else v) for k, v in plan['sign'].items()}
+    def field(key, v):
+        if isinstance(v, dict):
+            return eng(v, sigma if key == 'K' else 1)
+        if key == 'cases':
+            return [[int(x0), how if isinstance(how, str) else int(how)] for x0, how in v]
+        return _ints(v) if isinstance(v, list) else v
+    sign = plan['sign'] and {k: field(k, v) for k, v in plan['sign'].items()}
     return dict(plan, x=xv, y=yv, H=eng(plan['H']), T=eng(plan['T']), k=eng(plan['k'], sigma),
                 U=_ints(plan['U']), V=_ints(plan['V']), E=_ints(plan['E']), G=_ints(plan['G']), sign=sign)
 
@@ -990,14 +1051,23 @@ def _single(poly, plan):
             L += [f'have mem{l} : {H} % {m} ∈ {lst(loc["rs"])} := {NS}.restrict {m}',
                   f'  {fP} {fH} {lst(loc["rs"])} [{xv}, {yv}] (by decide)',
                   '  (by simp only [List.length_cons, List.length_nil]; decide +kernel) eq']
-        L.append(f'{MEM} at mem{l}')
     if d > 0:
         L += _sign(plan, H, T, xv, yv, text, fP)
     for loc in res['locs']:
-        l, c = loc['l'], loc['c']
-        alts = ' ∨ '.join(f'{H} % {l ** (v + c)} = {l ** v * u}' for v, u in loc['groups'])
-        L.append(f'have grp{l} : {alts} := by omega')
+        L += _groups(H, loc)
     return L + _cases(plan)
+
+
+def _groups(H, loc):
+    """grp: the groups at the prime, which the kernel reads off each residue of H % m in mem.
+    omega took minutes on this step when many residues remain."""
+    l, c, m = loc['l'], loc['c'], loc['m']
+    mods = [l ** (v + c) for v, _ in loc['groups']]
+    alts = ' ∨ '.join(f'{H} % {n} = {l ** v * u}' for (v, u), n in zip(loc['groups'], mods))
+    rw = ', '.join(f'← Int.emod_emod_of_dvd {H} (by norm_num : ({n}:ℤ) ∣ {m})'
+                   for n in sorted(set(mods)) if n != m)
+    return ([f'have grp{l} : {alts} := by'] + ([f'  rw [{rw}]'] if rw else [])
+            + [f'  generalize {H} % {m} = r at mem{l} ⊢', '  revert r; decide +kernel'])
 
 
 def _series(cs, t='u'):
@@ -1033,6 +1103,9 @@ def _sign(plan, H, T, xv, yv, text, fP):
         for x0, p in s['fibres']:
             out.append(f'  · exact ({NS}.off_fibre {p} {fP} ({x0}) {xv} {yv} (by decide) (by decide +kernel) h eq).elim')
         return out + [f'have pos : 0 < {H} := {NS}.right_pos iden {positive} hT']
+    if s['kind'] == 'disc':
+        return _disc_sign(s, T, xv, yv, text, fP, square) + [
+            f'have pos : 0 < {H} := {NS}.right_pos iden {positive} hT']
     out, hints = [], [square]
     G = s['G']
     if G:
@@ -1045,6 +1118,32 @@ def _sign(plan, H, T, xv, yv, text, fP):
         hints.append('hG')
     return out + [f'have hT : 0 ≤ {T} := by nlinarith [{", ".join(hints)}]',
                   f'have pos : 0 < {H} := {NS}.right_pos iden {positive} hT']
+
+
+def _disc_sign(s, T, xv, yv, text, fP, square):
+    """0 <= T by the square where G >= 0, and by W >= 0 where -D > 0: -D is positive beyond
+    each cut by its coefficients in the distance u from the cut, and each x between the cuts
+    has G >= 0, -D > 0 or no integer point over it."""
+    alts = [f'{xv} ≤ {s["left"]}', f'{s["right"]} ≤ {xv}'] + [f'{xv} = {x0}' for x0, _ in s['cases']]
+    out = [f'have region : 0 ≤ {text(s["G"])} ∨ 0 < {text(s["D"])} := by',
+           f'  rcases (show {" ∨ ".join(alts)} by omega) with ' + ' | '.join('h' for _ in alts)]
+    for cut, op, cs, gap in ((s['left'], '-', s['below'], f'({s["left"]}) - {xv}'),
+                             (s['right'], '+', s['above'], f'{xv} - ({s["right"]})')):
+        out += ['  · right',
+                f'    obtain ⟨u, hu, rfl⟩ : ∃ u : ℤ, 0 ≤ u ∧ {xv} = ({cut}) {op} u :=',
+                f'      ⟨{gap}, by omega, by omega⟩',
+                f'    have e : 0 < {_series(cs)} := by positivity',
+                '    exact e.trans_eq (by ring)']
+    for x0, how in s['cases']:
+        out.append({'G': '  · subst h; left; norm_num', 'D': '  · subst h; right; norm_num'}.get(
+            how, f'  · exact ({NS}.off_fibre {how} {fP} ({x0}) {xv} {yv} (by decide) (by decide +kernel) h eq).elim'))
+    K = jump.expr(s['K']) if s['K'] else '0'
+    return out + [f'have key : ({jump.expr(s["Fy"])}) ^ 2 * ({jump.expr(s["W"])}) = {text(s["D"])} := by',
+                  f'  linear_combination ({K}) * eq',
+                  f'have hT : 0 ≤ {T} := by',
+                  '  rcases region with hG | hD',
+                  f'  · linarith only [{square}, hG]',
+                  f'  · linarith only [sq_nonneg ({s["alpha"]}*{yv} + ({text(s["s"])})), {NS}.disc_nonneg key hD]']
 
 
 def _cases(plan):
