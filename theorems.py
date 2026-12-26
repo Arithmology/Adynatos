@@ -37,6 +37,8 @@ import power_cover
 import power_transport
 import split_norm
 import pure_order
+import compose
+import registry
 from recheck import recheck, source_order
 from leanpipe import checked_cmd, tool, tool_env, write_json, publish, replay, require
 
@@ -74,113 +76,33 @@ def propose(cases, src, compile_one, imports):
     require([r['id'] for r in records] == list(cases), 'missing polynomial records')
     seeds = {}
     definitions = {}
-    attempts = {}
-    partitions = {}
-    reductions_found = {}
+    traces = {}
     for rec in records:
-        method = jump
-        seed = jump.discover(rec['polynomials'])
+        method, seed = registry.first(rec, traces, norm_laws.LAWS)
+        steps = [(seed, method.module)] if seed else []
         if seed is None:
-            method = dilation
-            trace = []
-            seed = dilation.discover(rec['polynomials'],trace)
-            if trace:
-                attempts[rec['id']] = trace
-        if seed is None:
-            method = quotient
-            seed = quotient.discover(rec['polynomials'],rec['divides'])
-        if seed is None:
-            method = exhaustive
-            trace = []
-            seed = exhaustive.discover(rec['polynomials'],trace)
-            if trace:
-                partitions[rec['id']] = trace
-        if seed is None:
-            method = forced
-            seed = forced.discover(rec['polynomials'])
-        if seed is None:
-            method = square_tail
-            seed = square_tail.discover(rec['polynomials'])
-        if seed is None:
-            method = power_gap
-            seed = power_gap.discover(rec['polynomials'])
-        if seed is None:
-            method = quadratic_divisor
-            seed = quadratic_divisor.discover(rec['polynomials'])
-        if seed is None:
-            method = norm_factor
-            seed = norm_factor.discover(rec['polynomials'])
-        if seed is None or (method is power_gap and seed['plan']['nonneg']):
-            if full:=power_cover.discover(rec['polynomials']):
-                method,seed = power_cover,full
-        if seed is None:
-            method = quadratic_gap
-            seed = quadratic_gap.discover(rec['polynomials'])
-        if seed is None:
-            method = root_obstruction
-            seed = root_obstruction.discover(rec['polynomials'])
-        if seed is None:
-            method = cubic
-            seed = cubic.discover(rec['polynomials'])
-        if seed is None:
-            method = integrality
-            seed = integrality.discover(rec['polynomials'],rec['divides'])
-        if seed is None:
-            method = cube_descent
-            seed = cube_descent.discover(rec['polynomials'])
-        if seed is None:
-            method = power_transport
-            seed = power_transport.discover(rec['polynomials'])
-        if seed is None:
-            method = split_norm
-            seed = split_norm.discover(rec['polynomials'])
-        if seed is None:
-            method = pure_order
-            seed = pure_order.discover(rec['polynomials'])
-        if seed is None:
-            method = product_rules
-            seed = product_rules.discover(rec['polynomials'])
-        if seed is None:
-            method = conic
-            seed = conic.discover(rec['polynomials'])
-        if seed is None:
-            method = reductions
-            trace = []
-            seed = reductions.discover(rec['polynomials'],trace)
-            if trace:
-                reductions_found[rec['id']] = trace
-        if seed is None:
-            method = eliminate
-            seed = eliminate.discover(rec['polynomials'])
-        if seed is None:
-            method = divisor_cover
-            seed = divisor_cover.discover(rec['polynomials'])
-        if seed is None:
-            method = coupled
-            seed = coupled.discover(rec['polynomials'])
-        if seed is None:
-            method = paired_forms
-            seed = paired_forms.discover(rec['polynomials'],norm_laws.LAWS)
-        if seed is None:
-            method = quadratic_identity
-            seed = quadratic_identity.discover(rec['polynomials'])
-        if seed is None:
-            continue
-        prop, proof = method.emit(seed['poly'], seed['variables'], seed['plan'])
-        if prop not in definitions:
-            definitions[prop] = (f'AdynatosStep{len(definitions)}', proof)
-        seed['name'] = definitions[prop][0]
-        seeds[rec['id']] = seed
-    if reductions_found:
-        write_json(src/'reductions.json',reductions_found)
-    if attempts:
-        write_json(src/'dilation.json',attempts)
-    if partitions:
-        write_json(src/'exhaustive.json',partitions)
+            # No method has a seed for the equation as written: look for a reduction to one
+            # that a typed method takes.
+            seed = compose.discover(rec['polynomials'], registry.TYPED)
+            if seed:
+                inner = seed['plan']['seed']
+                steps = [(inner, registry.BY_NAME[inner['method']].module), (seed, compose)]
+        for step, module in steps:
+            prop, proof = module.emit(step['poly'], step['variables'], step['plan'])
+            if prop not in definitions:
+                definitions[prop] = (f'AdynatosStep{len(definitions)}', proof)
+            step['name'] = definitions[prop][0]
+        if seed:
+            seeds[rec['id']] = seed
+    for name in ('reductions', 'dilation', 'exhaustive'):
+        if name in traces:
+            write_json(src/(name+'.json'), traces[name])
     if seeds:
         modules = ['Jump']
-        methods = {s.get('method') for s in seeds.values()}
-        methods.update(s['plan']['rule']['kind'] for s in seeds.values() if s.get('method')=='eliminate')
+        # A composed step needs the Lean modules of the step it applies.
+        used = [s for seed in seeds.values() for s in compose.leaves(seed)]
+        methods = {s.get('method') for s in used}
+        methods.update(s['plan']['rule']['kind'] for s in used if s.get('method')=='eliminate')
         if 'exhaustive' in methods:
             methods.add('quotient')
         modules.extend(m for m in ['Dilation','Quotient','Exhaustive'] if m.lower() in methods)
@@ -207,7 +129,7 @@ def propose(cases, src, compile_one, imports):
         if methods & {'conic','divisor_cover'}:
             methods.update(['norm_factor','quadratic_divisor'])
         if any(s.get('method')=='norm_factor' and ('shifts' in s['plan'] or 'tables' in s['plan'])
-               for s in seeds.values()):
+               for s in used):
             methods.add('quadratic_divisor')
         if 'quadratic_divisor' in methods:
             modules.append('QuadraticDivisor')
@@ -231,7 +153,7 @@ def propose(cases, src, compile_one, imports):
             shutil.copyfile(ROOT/'lean'/(mod+'.lean'),src/(mod+'.lean'))
             compile_one(mod)
         if 'paired_forms' in methods:
-            fields = {s['plan']['module'] for s in seeds.values() if s.get('method')=='paired_forms'}
+            fields = {s['plan']['module'] for s in used if s.get('method')=='paired_forms'}
             for mod,path in norm_laws.libraries(fields).items():
                 dest = src/(mod+'.lean')
                 if dest.exists():
@@ -241,7 +163,7 @@ def propose(cases, src, compile_one, imports):
                     compile_one(mod)
             modules.extend(sorted(fields))
         source = ''.join(f'import {mod}\n' for mod in modules)+OPTIONS
-        degrees = {s['plan']['degree'] for s in seeds.values() if s.get('method')=='power_transport'}
+        degrees = {s['plan']['degree'] for s in used if s.get('method')=='power_transport'}
         for n,module in [(3,'Three'),(4,'Four')]:
             if n in degrees:
                 source = f'import Mathlib.NumberTheory.FLT.{module}\n'+source

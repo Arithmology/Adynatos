@@ -6,6 +6,11 @@ What changed, newest first. Dates are those of the merge.
 
 ## Unreleased
 
+### 2026-12-26
+
+- The engine now [composes reductions with its methods](docs/reference.md#composing-reductions-with-methods). A method can say what it reads of one polynomial. When no method has a step for an equation as written, the engine looks for a chain of at most two reductions to an equation that such a method takes and has not searched, and Lean checks each reduction with `linear_combination`. There are two reductions, the mirror y ↦ −y and the scaling Y = by that makes a·yⁿ monic, and the quadratic identity search is the first method to state its input. In development runs the engine proves 21 of the 30 known curves as the certificates repository of Grechuk and Go writes them, where the search alone proves 16. It proves 30 of the 61 curves of the first batch of the [second held-out test](https://github.com/Porismo/Adynatos-research/blob/main/heldout/size35-length12/README.md), where it proved 12. That batch had already been run, so the 30 are not a held-out result.
+- The methods sit in a [registry](engine/registry.py), in the order the engine tries them and with what each one reads. The steps the engine found before are unchanged.
+
 ### 2026-12-25
 
 - The [quadratic identity search](docs/reference.md#quadratic-identities-on-cubic-curves) also takes the sign of a linear H from the discriminant of the cubic in y, where no cut works because the remainder is negative on a whole side. That lets H = y − 1 settle half of y³ + xy = x⁴ + x + 4, as in the paper. Lean now reads the residue groups of H off its residues by evaluation, not `omega`, which took minutes when many residues remain.

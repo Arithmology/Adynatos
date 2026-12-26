@@ -211,6 +211,16 @@ def curve(poly):
     return None
 
 
+def search_key(F):
+    """A name for the curve F that it shares with F(-x, y), which the search treats alike.
+
+    The candidates H are closed under x -> -x, so both curves have the same identities at
+    the same heights. They are not closed under y -> -y: a linear H = alpha*y + beta(x) is
+    tried with alpha > 0 only, so F(x, -y) is another search."""
+    mirrored = {(i, j): c * (-1) ** i for (i, j), c in F.items()}
+    return min(tuple(sorted(F.items())), tuple(sorted(mirrored.items())))
+
+
 def parts(F):
     cs = as_y(F)
     return cs[2], cs[1], cs[0]
