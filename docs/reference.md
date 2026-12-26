@@ -217,6 +217,21 @@ The search tries $H=\alpha y+\beta(x)$ with $\deg\beta\le2$ and positive semidef
 
 The search tries the squarefree $d\ne-1$ of either sign whose primes are at most 13. It stops after 150,000 candidates $H$. The squarefree part of $r$ may have degree up to 12. Residue classes use moduli up to 64 for the prime 2 and up to 81 for odd primes, and swept primes are at most 400. The cuts for the sign, from $G$ or from the discriminant, lie within 64 of zero, at most 40 integers apart, and each empty fibre is shown modulo a prime below 200. A pair is checked modulo the smallest power of its prime that still covers every solution. These bounds limit discovery only. [Tests](../test_quadratic_identity.py) include solvable equations for which the identity of the example, the pair and a sign through the discriminant fail, and a fibre that holds an integer point.
 
+## Composing reductions with methods
+
+Each [method](../engine/registry.py) reads the polynomials of a claim and gives a step that refutes one equation. The registry lists the methods in the order the engine tries them, and the first one with a step wins. A method whose search depends on one polynomial alone can also say what it reads of that polynomial, and when two polynomials are the same search to it. The quadratic identity search says both. It reads a curve $y^3+a(x)y^2+b(x)y+c(x)=0$, and it treats $F(x,y)$ and $F(-x,y)$ alike.
+
+When no method has a step for an equation as written, the engine [looks for a reduction](../engine/compose.py) to an equation that such a method takes and has not searched. A reduction replaces $P=0$ by $Q=0$, with a substitution $s$ and an integer $c\ne0$ such that $Q(s(v))=c\,P(v)$ as polynomials. A solution of $P$ then gives a solution of $Q$, so the method's step for $Q$ refutes $P$. Lean checks the identity with `linear_combination`.
+
+There are two reductions.
+
+- **The mirror $y\mapsto-y$.** The quadratic identity search tries linear $H=\alpha y+\beta(x)$ with $\alpha>0$ only, so the mirrored curve is another search. It has no identity for $x^4+xy+y^3-y^2+1=0$ among its first 150,000 candidates. After $y\mapsto-y$ the seventh candidate, $H=y+x^2$, settles it.
+- **The scaling $Y=by$.** It applies when the only term of top degree $n\ge2$ in $y$ is $ay^n$ with $\lvert a\rvert>1$. Then $Q(Y)=(b^n/a)\,P(Y/b)$ is monic in $Y$ when $a\mid b^n$. The engine takes the least $b>0$ that also leaves every coefficient an integer, and $b=\lvert a\rvert$ always does. For $2y^3-y=x^4-4$ it takes $b=2$ and gets $Y^3-2Y=4x^4-16$, which the quadratic identity search settles.
+
+A chain has at most two reductions, so a curve can be scaled and then mirrored. The engine scales only an equation that no typed method reads, and it tries that before the mirrors. It runs a method on an image only when the method takes the image and has not searched an equation with the same reading. The mirror $x\mapsto-x$ therefore costs the quadratic identity search nothing, and an equation with no image that a typed method reads costs no search at all.
+
+Reductions run only for a claim that has no step, so they change no proof the engine found before. They can make an unproved cubic curve slower: each image is a full search. A scaled equation can also have integer solutions with $b\nmid Y$ that the original lacks. No method can refute such an image, and the claim stays unresolved. [Tests](../test_compose.py) include a solvable control for each reduction.
+
 ## A square and a cube
 
 The [cubic search](../engine/cubic.py) tries both variable orders and scales the equation to $aw^2+b=4u^3$ with positive integers $a,b$, $u=x+r$ and $w=ky+mx+n$. The scale must be integral and $k$ is one or two.
